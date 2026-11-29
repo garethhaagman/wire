@@ -40,7 +40,9 @@ export type IconName =
   | "download"
   | "file"
   | "check"
-  | "archive";
+  | "archive"
+  | "sun"
+  | "moon";
 
 const lucideIcons: Record<IconName, LucideIcon> = {
   hash: Lucide.Hash,
@@ -70,6 +72,8 @@ const lucideIcons: Record<IconName, LucideIcon> = {
   file: Lucide.File,
   check: Lucide.Check,
   archive: Lucide.Archive,
+  sun: Lucide.Sun,
+  moon: Lucide.Moon,
 };
 
 function CustomSpriteIcon({

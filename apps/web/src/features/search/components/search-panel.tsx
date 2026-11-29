@@ -1,4 +1,4 @@
-import { Input } from "@wire/ui";
+import { EmptyState, Input } from "@wire/ui";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useIcon } from "@/lib/ui-config/icon-pack.js";
@@ -84,7 +84,11 @@ export function SearchPanel({
       ) : null}
 
       {!isSearching && query.trim() && data?.items.length === 0 ? (
-        <p className="text-muted-foreground mt-4 text-sm">No results.</p>
+        <EmptyState
+          description="Try a different search term."
+          figure="query"
+          title="No results"
+        />
       ) : null}
 
       <ul className="mt-4 flex flex-col gap-1 overflow-y-auto">

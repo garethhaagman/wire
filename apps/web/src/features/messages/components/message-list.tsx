@@ -1,3 +1,4 @@
+import { EmptyState } from "@wire/ui";
 import { useMemberLookup } from "@/features/members/use-member-lookup.js";
 import { useTypingMembers } from "@/features/realtime/hooks.js";
 import { useMessages } from "../hooks.js";
@@ -53,9 +54,10 @@ export function MessageList({
 
   if (messages.length === 0) {
     return (
-      <div className="text-muted-foreground flex flex-1 items-center justify-center text-sm">
-        No messages yet — say hello.
-      </div>
+      <EmptyState
+        description="Say hello to get the conversation started."
+        title="No messages yet"
+      />
     );
   }
 

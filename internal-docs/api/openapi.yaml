@@ -2237,6 +2237,25 @@ paths:
       summary: Update the workspace-wide UI configuration layer and locks (admin only)
       tags: *a30
   /v1/workspaces/{workspaceId}/ui-config/me:
+    get:
+      operationId: get_my_ui_config_override
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Workspace id (ws_...). List the caller's workspaces with list_workspaces.
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserUiConfigOverrideResourceDto"
+      security: *a29
+      summary: Get the caller's own stored UI configuration override, unresolved (advanced editors; PATCH merges server-side)
+      tags: *a30
     patch:
       operationId: update_my_ui_config
       parameters:
@@ -2752,7 +2771,7 @@ components:
       properties:
         body:
           type: string
-          example: Shipping the v2 config schema today — now with examples.
+          example: "Shipping the v2 config schema today: now with examples."
         revision:
           type: number
           description: Expected current revision; 409 if the message has changed since
@@ -3892,6 +3911,20 @@ components:
       required:
         - override
         - locks
+    UserUiConfigOverrideResourceDto:
+      type: object
+      properties:
+        override:
+          type: object
+          additionalProperties: true
+          description:
+            The caller's raw stored override (deep-partial UiConfig), empty object if they haven't
+            set anything yet.
+          example:
+            theme:
+              mode: dark
+      required:
+        - override
     UpdateUserUiConfigRequestDto:
       type: object
       properties:

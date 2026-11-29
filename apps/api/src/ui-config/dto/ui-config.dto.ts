@@ -3,6 +3,7 @@ import type {
   UiConfigResource,
   UpdateOrgUiConfigRequest,
   UpdateUserUiConfigRequest,
+  UserUiConfigOverrideResource,
 } from "@wire/types";
 import type {
   Branding,
@@ -94,6 +95,25 @@ export class UpdateUserUiConfigRequestDto implements UpdateUserUiConfigRequest {
   })
   @IsObject()
   override!: UpdateUserUiConfigRequest["override"];
+}
+
+/**
+ * Response for GET .../ui-config/me: the caller's own stored override,
+ * unresolved (not merged with org/base). Lets a client merge a partial
+ * change into the previously stored override before PATCHing, since the
+ * PATCH endpoint replaces that layer wholesale rather than merging it.
+ */
+export class UserUiConfigOverrideResourceDto
+  implements UserUiConfigOverrideResource
+{
+  @ApiProperty({
+    type: "object",
+    additionalProperties: true,
+    description:
+      "The caller's raw stored override (deep-partial UiConfig), empty object if they haven't set anything yet.",
+    example: { theme: { mode: "dark" } },
+  })
+  override!: UserUiConfigOverrideResource["override"];
 }
 
 export class ColorModePairDto implements ColorModePair {

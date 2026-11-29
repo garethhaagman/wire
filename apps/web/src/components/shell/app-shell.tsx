@@ -1,7 +1,7 @@
 import type { Layout, SlotId, SlotPlacement } from "@wire/ui-config";
 import type { ReactNode } from "react";
 import { useUiConfig } from "@/lib/ui-config/config-provider.js";
-import { resolveSlotComponent } from "./slot-registry.js";
+import { NESTED_SLOT_IDS, resolveSlotComponent } from "./slot-registry.js";
 
 /**
  * Renders the active layout's slots by placement. This is the piece that
@@ -20,9 +20,11 @@ export function AppShell({
 
   if (!layout) {
     // Guaranteed not to happen post-resolve (resolveUiConfig snaps dangling
-    // activeLayoutId back to a real layout) — this is a last-resort guard,
-    // not an expected path.
+    // activeLayoutId back to a real layout). This is a last-resort guard
+    // against an invariant violation, not a real "nothing here yet" empty
+    // state, so EmptyState's illustration would misframe it.
     return (
+      // eslint-disable-next-line wire-ui/use-empty-state
       <div className="text-muted-foreground flex h-dvh items-center justify-center">
         No layout available.
       </div>
@@ -52,7 +54,10 @@ function renderSlotsFor(layout: Layout, placement: SlotPlacement): ReactNode {
     Layout["slots"][SlotId],
   ][];
   return entries
-    .filter(([, slot]) => slot?.placement === placement)
+    .filter(
+      ([slotId, slot]) =>
+        slot?.placement === placement && !NESTED_SLOT_IDS.has(slotId)
+    )
     .map(([slotId, slot]) => {
       if (!slot) {
         return null;

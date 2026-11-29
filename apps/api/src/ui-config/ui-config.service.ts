@@ -6,10 +6,15 @@ import {
   setOrgUiConfig,
   setUiConfigOverride,
 } from "@wire/db";
-import type { UiConfigResource } from "@wire/types";
+import type {
+  UiConfigResource,
+  UserUiConfigOverrideResource,
+} from "@wire/types";
 import {
+  deepMerge,
   lockSetSchema,
   resolveUiConfig,
+  type UiConfigOverride,
   uiConfigOverrideSchema,
 } from "@wire/ui-config";
 import { ZodError } from "zod";
@@ -42,7 +47,7 @@ function parseOrThrow<T>(
  * Org layer lives on `workspaces.ui_config` / `ui_config_locks`, the user layer on
  * `members.ui_config_override` (internal-docs/ui/config-schema.md "Storage").
  * Layers are validated on write and re-validated on read, so a schema change can
- * never make a stored layer crash resolution — an invalid layer is skipped.
+ * never make a stored layer crash resolution: an invalid layer is skipped.
  */
 @Injectable()
 export class UiConfigService {
@@ -72,7 +77,7 @@ export class UiConfigService {
     return { workspaceId: actor.workspaceId, resolved: config, warnings };
   }
 
-  /** Admin-only — see @RequirePermission("manage", "UiConfig") on the controller route. */
+  /** Admin-only: see @RequirePermission("manage", "UiConfig") on the controller route. */
   async setOrgLayer(
     actor: WorkspaceActor,
     override: unknown,
@@ -84,13 +89,38 @@ export class UiConfigService {
     });
   }
 
-  /** Always the caller's own member row — never a param. */
+  /**
+   * Always the caller's own member row, never a param. Deep-merges the
+   * incoming partial into the previously stored layer so clients can PATCH
+   * one field (e.g. theme.mode) without re-sending every other preference.
+   */
   async setUserLayer(actor: WorkspaceActor, override: unknown): Promise<void> {
+    const incoming = parseOrThrow(uiConfigOverrideSchema, override);
+    const stored = await getUiConfigOverride(this.db, actor.member.id);
+    const existing: UiConfigOverride = stored
+      ? (this.stored(uiConfigOverrideSchema, stored, "user override") ?? {})
+      : {};
     await setUiConfigOverride(
       this.db,
       actor.member.id,
-      parseOrThrow(uiConfigOverrideSchema, override)
+      deepMerge(existing, incoming)
     );
+  }
+
+  /**
+   * Raw stored override, not resolved against org/base. Useful for advanced
+   * editors that want to show/edit the layer as stored; ordinary PATCH
+   * callers do not need this: setUserLayer merges server-side.
+   */
+  async getUserLayer(
+    actor: WorkspaceActor
+  ): Promise<UserUiConfigOverrideResource> {
+    const stored = await getUiConfigOverride(this.db, actor.member.id);
+    return {
+      override: stored
+        ? (this.stored(uiConfigOverrideSchema, stored, "user override") ?? {})
+        : {},
+    };
   }
 
   private stored<T>(

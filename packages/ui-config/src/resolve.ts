@@ -77,8 +77,12 @@ function parseOverride(
   return result.data;
 }
 
-/** Recursive plain-object merge. Arrays and primitives are replaced wholesale, never concatenated. */
-function deepMerge<T>(base: T, override: unknown): T {
+/**
+ * Recursive plain-object merge. Arrays and primitives are replaced wholesale,
+ * never concatenated. Used by resolve (base→org→user) and by the API when
+ * deep-merging a partial user PATCH into the previously stored override.
+ */
+export function deepMerge<T>(base: T, override: unknown): T {
   if (override === undefined) {
     return base;
   }

@@ -1,20 +1,20 @@
 import type { REQUIRED_SLOT_IDS, SlotId } from "@wire/ui-config";
 import type { ComponentType } from "react";
+import type { SlotProps } from "./slot-types.js";
 import { ChannelListDefault } from "./slots/channel-list.js";
 import { ComposerCompact, ComposerDefault } from "./slots/composer.js";
 import { NavPrimaryDefault } from "./slots/nav-primary.js";
 import { TopbarDefault } from "./slots/topbar.js";
+import { WorkspaceSwitcherDefault } from "./slots/workspace-switcher.js";
 
-export interface SlotProps {
-  /** Arbitrary slot-local config from `layout.slots[id].props` — see slotConfigSchema. */
-  props: Record<string, unknown>;
-}
+export type { SlotProps } from "./slot-types.js";
+export { NESTED_SLOT_IDS } from "./slot-types.js";
 
 type SlotComponent = ComponentType<SlotProps>;
 
 type RequiredSlotId = (typeof REQUIRED_SLOT_IDS)[number];
 
-/** Required slots must register a `default` variant — removing one is a compile error, not a blank pane. */
+/** Required slots must register a `default` variant: removing one is a compile error, not a blank pane. */
 type SlotRegistry = {
   [K in RequiredSlotId]: { default: SlotComponent } & Record<
     string,
@@ -29,12 +29,13 @@ type SlotRegistry = {
  * of the slot contract described in @wire/ui-config's slots.ts: config can
  * only select among variants registered here, never invent a slot or
  * variant that doesn't exist in code. Registering a new variant is additive
- * — append an entry, no migration needed for configs that don't reference
- * it. An unregistered (slotId, variant) pair falls back to that slot's
+ * (append an entry, no migration needed for configs that don't reference
+ * it). An unregistered (slotId, variant) pair falls back to that slot's
  * "default" entry in resolveSlotComponent below, never a blank render.
  */
 const registry: SlotRegistry = {
   "nav.primary": { default: NavPrimaryDefault },
+  "nav.workspaceSwitcher": { default: WorkspaceSwitcherDefault },
   "sidebar.channelList": { default: ChannelListDefault },
   topbar: { default: TopbarDefault },
   composer: { default: ComposerDefault, compact: ComposerCompact },

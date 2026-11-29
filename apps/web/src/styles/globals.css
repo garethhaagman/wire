@@ -59,9 +59,46 @@
  * Background behind the auth screen shader (components/auth/auth-shader.tsx): matches
  * the shader's own background color, so the panel still reads as intended before the
  * first frame or if WebGL is unavailable. Illustration color, not a UI token.
+ *
+ * .auth-panel is the dark form-column surface on the auth screen (auth-layout.tsx):
+ * a fixed brand surface by design, deliberately independent of the user/org's
+ * light-dark-system theme choice, same spirit as .auth-shader above. It repins
+ * the *same* custom properties applyTheme() writes on :root (background,
+ * foreground, card, border, ...) to fixed dark values for everything nested
+ * inside it, so @wire/ui primitives (Button, Input, Label) render correctly
+ * dark here with zero component changes — they still only ever read theme
+ * custom properties, never a hardcoded class.
  */
 @layer components {
   .auth-shader {
-    background-color: #3a88fe;
+    background-color: #000000;
+  }
+
+  .auth-panel {
+    --background: #0a0a0a;
+    --foreground: #fafafa;
+    --card: #141414;
+    --card-foreground: #fafafa;
+    --muted: #1a1a1a;
+    --muted-foreground: #8a8a8a;
+    --border: #262626;
+    --ring: #fafafa;
+    --primary: #fafafa;
+    --primary-foreground: #0a0a0a;
+    --secondary: #1a1a1a;
+    --secondary-foreground: #fafafa;
+    --accent: #1f1f1f;
+    --accent-foreground: #fafafa;
+    color: var(--foreground);
+
+    background-color: var(--background);
+  }
+
+  .auth-panel-muted {
+    color: var(--muted-foreground);
+  }
+
+  .auth-panel-faint {
+    color: color-mix(in srgb, var(--muted-foreground) 70%, transparent);
   }
 }

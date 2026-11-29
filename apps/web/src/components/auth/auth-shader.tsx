@@ -2,15 +2,13 @@ import { cn } from "@wire/ui";
 import { useEffect, useRef } from "react";
 
 /*
- * Halftone "Waves / Bokeh / Tidepool" shader, reduced to the one shape, particle and
+ * Halftone "Plasma / Diamonds / Tidepool" shader, reduced to the one shape, particle and
  * dither it's configured with. Like the CSS fallback color in globals.css
  * (`.auth-shader`), these are illustration colors, not UI theme tokens.
  */
 const UNIFORMS = {
   uLight: [-0.493_275_735_261_899_4, 0.704_470_758_088_533_1],
-  uBg: [
-    0.227_450_980_392_156_86, 0.533_333_333_333_333_3, 0.996_078_431_372_549,
-  ],
+  uBg: [0, 0, 0],
   uC1: [
     0.121_568_627_450_980_39, 0.435_294_117_647_058_83,
     0.470_588_235_294_117_64,
@@ -58,16 +56,13 @@ float fbm(vec2 p){
   return v;
 }
 
-// Waves: open ocean
+// Plasma
 float field(vec2 p){
   vec2 c = p - vec2(0.5*uRes.x/uRes.y, 0.5) * 2.2;
   float T = uTime;
-  float h = 0.0;
-  h += sin(dot(c, vec2(0.9, 0.4))*4.0 - T*0.7);
-  h += 0.6*sin(dot(c, vec2(-0.3, 1.0))*6.0 - T*0.9);
-  h += 0.35*sin(dot(c, vec2(0.7, -0.7))*9.0 - T*1.2);
-  h += 0.2*sin(dot(c, vec2(0.2, 0.98))*14.0 - T*1.5);
-  return h / 1.6;
+  float h = sin(c.x*3.0 + T*0.5) + sin(c.y*2.5 - T*0.4)
+          + sin((c.x + c.y)*2.0 + T*0.3) + sin(length(c + vec2(sin(T*0.2), cos(T*0.3)))*4.0 - T*0.6);
+  return h / 2.5;
 }
 
 float bayer2(vec2 a){ a = floor(a); return fract(dot(a, vec2(0.5, a.y*0.75))); }
@@ -97,7 +92,9 @@ void main(){
 
   float on = step(bayer4(ci)*0.85 + 0.06, b);           // ordered 4x4 dither
   float r = mix(0.24, 0.47, b) * uFill;
-  float mask = exp(-dot(l, l) / max(r*r*0.45, 0.001));  // bokeh particle
+  vec2 al = abs(l);
+  float d = (al.x + al.y) - r*1.3;                      // diamond particle
+  float mask = 1.0 - smoothstep(-0.12, 0.12, d);
 
   float k = hash(ci + 7.0);
   vec3 col = mix(uC1, uC2, smoothstep(0.15, 0.95, b));

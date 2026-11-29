@@ -20,9 +20,19 @@ import { layoutSchema } from "./slots.js";
  */
 export const UI_CONFIG_SCHEMA_VERSION = 1;
 
+/** Canonical theme.mode values — reuse for selects/menus instead of re-listing literals. */
+export const THEME_MODES = ["light", "dark", "system"] as const;
+export type ThemeMode = (typeof THEME_MODES)[number];
+
+export const THEME_MODE_LABELS: Record<ThemeMode, string> = {
+  light: "Light",
+  dark: "Dark",
+  system: "System",
+};
+
 export const themeSchema = z.object({
   /** Which half of each color pair renders. `system` follows the OS `prefers-color-scheme`. */
-  mode: z.enum(["light", "dark", "system"]).default("light"),
+  mode: z.enum(THEME_MODES).default("dark"),
   colors: colorRolesSchema,
   radius: radiusSchema.default("md"),
   typography: typographySchema,

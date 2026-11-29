@@ -61,6 +61,11 @@ export default function SignupRoute(): React.JSX.Element {
           </Link>
         </>
       }
+      footer={
+        <>
+          By signing up, you agree to the Terms of Service and Privacy Policy.
+        </>
+      }
       title="Create account"
     >
       {checkEmail ? (

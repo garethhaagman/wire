@@ -5,13 +5,17 @@ import {
   ApiOperation,
   ApiTags,
 } from "@nestjs/swagger";
-import type { UiConfigResource } from "@wire/types";
+import type {
+  UiConfigResource,
+  UserUiConfigOverrideResource,
+} from "@wire/types";
 import { CurrentActor, type WorkspaceActor } from "../permissions/actor.js";
 import { RequirePermission } from "../permissions/require-permission.decorator.js";
 import {
   UiConfigResourceDto,
   UpdateOrgUiConfigRequestDto,
   UpdateUserUiConfigRequestDto,
+  UserUiConfigOverrideResourceDto,
 } from "./dto/ui-config.dto.js";
 import { UiConfigService } from "./ui-config.service.js";
 
@@ -52,6 +56,20 @@ export class UiConfigController {
   ): Promise<UiConfigResource> {
     await this.uiConfig.setOrgLayer(actor, body.override, body.locks);
     return this.uiConfig.resolve(actor);
+  }
+
+  @Get("me")
+  @ApiOperation({
+    operationId: "get_my_ui_config_override",
+    summary:
+      "Get the caller's own stored UI configuration override, unresolved (advanced editors; PATCH merges server-side)",
+  })
+  @RequirePermission("read", "UiConfig")
+  @ApiOkResponse({ type: UserUiConfigOverrideResourceDto })
+  getUserLayer(
+    @CurrentActor() actor: WorkspaceActor
+  ): Promise<UserUiConfigOverrideResource> {
+    return this.uiConfig.getUserLayer(actor);
   }
 
   @Patch("me")

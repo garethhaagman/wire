@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { UiConfigResource } from "@wire/types";
-import type { UiConfig, UiConfigOverride } from "@wire/ui-config";
+import type { ThemeMode, UiConfig, UiConfigOverride } from "@wire/ui-config";
 import { baseUiConfig } from "@wire/ui-config";
 import type { ReactNode } from "react";
 import { createContext, useContext, useEffect, useMemo } from "react";
@@ -9,10 +9,17 @@ import { queryKeys } from "@/lib/query-keys.js";
 import { applyTheme } from "./apply-theme.js";
 import { createIconRegistry, IconRegistryProvider } from "./icon-pack.js";
 
+const THEME_MODE_STORAGE_KEY = "wire:theme-mode";
+
 interface UiConfigContextValue {
   config: UiConfig;
-  /** True while the first server resolve is in flight — config is the base default until then. */
+  /** True while the first server resolve is in flight: config is the base default until then. */
   isResolving: boolean;
+  /**
+   * Light/dark/system via the same user-override path as other preferences
+   * (respects org locks). localStorage is only a FOUC cache for the next load.
+   */
+  setThemeMode: (mode: ThemeMode) => void;
   setUserOverride: (override: UiConfigOverride) => void;
   warnings: string[];
 }
@@ -23,8 +30,8 @@ const UiConfigContext = createContext<UiConfigContextValue | null>(null);
  * Fetches the server-resolved config (base+org+user already merged, per
  * internal-docs/ui/config-schema.md "Resolution happens on the server") for
  * the active workspace and applies it. Renders children immediately against
- * `baseUiConfig` while the fetch is in flight — see
- * internal-docs/ui/theming-and-layout.md "No flash, no blank state": the
+ * `baseUiConfig` while the fetch is in flight (see
+ * internal-docs/ui/theming-and-layout.md "No flash, no blank state"): the
  * shell is never unstyled, it just re-themes once the real config lands.
  */
 export function UiConfigProvider({
@@ -47,6 +54,15 @@ export function UiConfigProvider({
 
   useEffect(() => {
     applyTheme(config);
+    if (config.theme.mode !== "system") {
+      return;
+    }
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const onChange = (): void => {
+      applyTheme(config);
+    };
+    media.addEventListener("change", onChange);
+    return () => media.removeEventListener("change", onChange);
   }, [config]);
 
   const mutation = useMutation({
@@ -68,11 +84,41 @@ export function UiConfigProvider({
     [config.theme.iconPack]
   );
 
+  function setUserOverride(override: UiConfigOverride): void {
+    mutation.mutate(override);
+  }
+
+  function setThemeMode(mode: ThemeMode): void {
+    try {
+      window.localStorage.setItem(THEME_MODE_STORAGE_KEY, mode);
+    } catch {
+      // Storage unavailable: preference still PATCHes for this session.
+    }
+
+    queryClient.setQueryData<UiConfigResource>(
+      queryKeys.uiConfig.detail(workspaceId),
+      (current) => {
+        const resolved = current?.resolved ?? config;
+        return {
+          workspaceId,
+          warnings: current?.warnings ?? warnings,
+          resolved: {
+            ...resolved,
+            theme: { ...resolved.theme, mode },
+          },
+        };
+      }
+    );
+
+    setUserOverride({ theme: { mode } });
+  }
+
   const value: UiConfigContextValue = {
     config,
     warnings,
     isResolving: isLoading,
-    setUserOverride: (override) => mutation.mutate(override),
+    setThemeMode,
+    setUserOverride,
   };
 
   return (

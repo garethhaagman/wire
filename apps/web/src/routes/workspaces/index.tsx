@@ -1,25 +1,9 @@
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@wire/ui";
+import { EmptyState } from "@wire/ui";
 import { Link } from "react-router-dom";
-import { BrandMark } from "@/components/auth/brand-mark.js";
+import { CenteredCardLayout } from "@/components/layouts/centered-card-layout.js";
+import { WorkspaceMark } from "@/components/shell/workspace-mark.js";
 import { useWorkspaces } from "@/features/workspaces/hooks.js";
 import { useIcon } from "@/lib/ui-config/icon-pack.js";
-
-function WorkspaceInitial({ name }: { name: string }): React.JSX.Element {
-  return (
-    <span
-      aria-hidden="true"
-      className="bg-primary text-primary-foreground flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-sm font-semibold"
-    >
-      {name.slice(0, 1).toUpperCase()}
-    </span>
-  );
-}
 
 function WorkspaceList({
   workspaces,
@@ -36,7 +20,7 @@ function WorkspaceList({
             className="hover:bg-accent focus-visible:bg-accent focus-visible:ring-ring flex items-center gap-3 px-4 py-3.5 transition-colors focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
             to={`/workspaces/${ws.id}`}
           >
-            <WorkspaceInitial name={ws.name} />
+            <WorkspaceMark name={ws.name} size="lg" />
             <span className="text-foreground min-w-0 flex-1 truncate text-sm font-medium">
               {ws.name}
             </span>
@@ -87,27 +71,20 @@ export default function WorkspacesRoute(): React.JSX.Element {
     content = <WorkspaceList workspaces={workspaces} />;
   } else {
     content = (
-      <div className="px-1 py-6 text-center">
-        <p className="text-foreground text-sm font-medium">No workspaces yet</p>
-        <p className="text-muted-foreground mt-1 text-sm">
-          Ask an admin to invite you, or create one when that ships.
-        </p>
-      </div>
+      <EmptyState
+        className="py-6"
+        description="Ask an admin to invite you, or create one when that ships."
+        title="No workspaces yet"
+      />
     );
   }
 
   return (
-    <main className="bg-background flex min-h-dvh flex-col items-center justify-center px-6 py-12">
-      <div className="flex w-full max-w-md flex-col items-center gap-8">
-        <BrandMark />
-        <Card className="w-full">
-          <CardHeader>
-            <CardTitle>Workspaces</CardTitle>
-            <CardDescription>Pick a workspace to open.</CardDescription>
-          </CardHeader>
-          <CardContent>{content}</CardContent>
-        </Card>
-      </div>
-    </main>
+    <CenteredCardLayout
+      description="Pick a workspace to open."
+      title="Workspaces"
+    >
+      {content}
+    </CenteredCardLayout>
   );
 }

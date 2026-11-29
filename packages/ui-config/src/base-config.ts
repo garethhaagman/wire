@@ -12,7 +12,7 @@ import { UI_CONFIG_SCHEMA_VERSION } from "./schema.js";
 export const baseUiConfig: UiConfig = {
   schemaVersion: UI_CONFIG_SCHEMA_VERSION,
   theme: {
-    mode: "light",
+    mode: "dark",
     colors: {
       background: { light: "#f2f1ed", dark: "#0d0d0c" },
       foreground: { light: "#151514", dark: "#ecebe8" },
@@ -61,6 +61,8 @@ export const baseUiConfig: UiConfig = {
           variant: "default",
           props: {},
         },
+        // Nested under nav.primary (see NESTED_SLOT_IDS in the web shell) —
+        // AppShell does not mount this as its own column; NavPrimary does.
         "nav.workspaceSwitcher": {
           placement: "sidebar-left",
           variant: "default",

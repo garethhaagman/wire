@@ -1,6 +1,16 @@
 import type { Member } from "@wire/types";
-import { Button, Input, Label } from "@wire/ui";
+import {
+  Button,
+  Input,
+  Label,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@wire/ui";
 import { useState } from "react";
+import { COMPACT_CONTROL_WIDTH_CLASS } from "@/components/shell/shell-layout.js";
 import { useIcon } from "@/lib/ui-config/icon-pack.js";
 import {
   useCreateMember,
@@ -109,20 +119,26 @@ function MemberRow({
         <p className="text-muted-foreground text-xs">{member.email}</p>
       </div>
       <div className="flex items-center gap-2">
-        <select
-          aria-label={`Role for ${member.displayName}`}
-          className="border-border bg-background text-foreground rounded-md border px-2 py-1 text-xs"
-          onChange={(e) =>
-            updateMember.mutate({ role: e.target.value as Member["role"] })
+        <Select
+          onValueChange={(role) =>
+            updateMember.mutate({ role: role as Member["role"] })
           }
           value={member.role}
         >
-          {ROLES.map((role) => (
-            <option key={role} value={role}>
-              {role}
-            </option>
-          ))}
-        </select>
+          <SelectTrigger
+            aria-label={`Role for ${member.displayName}`}
+            className={`h-8 ${COMPACT_CONTROL_WIDTH_CLASS} text-xs`}
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {ROLES.map((role) => (
+              <SelectItem key={role} value={role}>
+                {role}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
         <Button
           aria-label={`Remove ${member.displayName}`}
           onClick={onRemove}

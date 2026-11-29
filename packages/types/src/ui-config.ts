@@ -8,7 +8,7 @@ import type { Lock, UiConfig, UiConfigOverride } from "@wire/ui-config";
  * "API request/response shape".
  */
 export interface UiConfigResource {
-  /** Resolved config for the requesting session — base + org + user already merged, locks applied. */
+  /** Resolved config for the requesting session: base + org + user already merged, locks applied. */
   resolved: UiConfig;
   /** Non-fatal recovery notes from the resolver (invalid layer dropped, slot backfilled, etc). */
   warnings: string[];
@@ -21,5 +21,14 @@ export interface UpdateOrgUiConfigRequest {
 }
 
 export interface UpdateUserUiConfigRequest {
+  override: UiConfigOverride;
+}
+
+/**
+ * The caller's own stored override layer, unresolved. Ordinary PATCH callers
+ * send partials and the server merges; this resource is for advanced editors
+ * that want to inspect or rewrite the stored layer as-is.
+ */
+export interface UserUiConfigOverrideResource {
   override: UiConfigOverride;
 }
