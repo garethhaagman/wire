@@ -62,7 +62,7 @@ export function MessageList({
   }
 
   return (
-    <div className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-4 py-3">
+    <div className="flex min-w-0 flex-1 flex-col gap-0.5 overflow-y-auto px-4 py-3">
       {hasNextPage ? (
         <button
           className="text-primary self-center text-xs font-medium hover:underline disabled:opacity-50"

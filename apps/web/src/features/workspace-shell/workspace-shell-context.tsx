@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
-import { createContext, useContext, useMemo } from "react";
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { useMatch, useNavigate } from "react-router-dom";
 
 /**
  * Shell slots (nav-primary, channel-list, topbar, composer) only receive
- * `props: Record<string, unknown>` from the layout config — see
- * components/shell/slot-registry.tsx. They still need to know which
+ * `props: Record<string, unknown>` from the layout config (see
+ * components/shell/slot-registry.tsx). They still need to know which
  * workspace/channel/thread is active to query and mutate real data, so this
  * context carries that plus the handful of navigation actions slots need,
  * sourced from the router rather than duplicated as local state.
@@ -13,6 +13,8 @@ import { useMatch, useNavigate } from "react-router-dom";
 interface WorkspaceShellContextValue {
   activeChannelId: string | null;
   activeThreadId: string | null;
+  closeSpotlight: () => void;
+  isSpotlightOpen: boolean;
   openChannel: (channelId: string) => void;
   openSearch: () => void;
   openSettings: () => void;
@@ -39,12 +41,28 @@ export function WorkspaceShellProvider({
   const activeChannelId =
     threadMatch?.params.channelId ?? channelMatch?.params.channelId ?? null;
   const activeThreadId = threadMatch?.params.threadId ?? null;
+  const [isSpotlightOpen, setIsSpotlightOpen] = useState(false);
+
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent): void {
+      const isModK =
+        (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k";
+      if (!isModK) {
+        return;
+      }
+      event.preventDefault();
+      setIsSpotlightOpen((open) => !open);
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   const value = useMemo<WorkspaceShellContextValue>(
     () => ({
       workspaceId,
       activeChannelId,
       activeThreadId,
+      isSpotlightOpen,
       openChannel: (channelId) =>
         navigate(`/workspaces/${workspaceId}/channels/${channelId}`),
       openThread: (threadRootId) => {
@@ -55,10 +73,11 @@ export function WorkspaceShellProvider({
           `/workspaces/${workspaceId}/channels/${activeChannelId}/threads/${threadRootId}`
         );
       },
-      openSearch: () => navigate(`/workspaces/${workspaceId}/search`),
+      openSearch: () => setIsSpotlightOpen(true),
+      closeSpotlight: () => setIsSpotlightOpen(false),
       openSettings: () => navigate(`/workspaces/${workspaceId}/settings`),
     }),
-    [workspaceId, activeChannelId, activeThreadId, navigate]
+    [workspaceId, activeChannelId, activeThreadId, isSpotlightOpen, navigate]
   );
 
   return (

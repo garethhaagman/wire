@@ -10,7 +10,7 @@ export default {
     type: "problem",
     docs: {
       description:
-        "Disallow the em dash (—) anywhere in source: strings, template literals, and comments.",
+        "Disallow the em dash (—) anywhere in source: strings, template literals, JSX text, and comments.",
     },
     schema: [],
     messages: {
@@ -39,6 +39,11 @@ export default {
 
     return {
       Literal: checkText,
+      JSXText(node) {
+        if (node.value.includes(EM_DASH)) {
+          context.report({ node, messageId: "emDash" });
+        }
+      },
       TemplateElement(node) {
         if (node.value.raw.includes(EM_DASH)) {
           context.report({ node, messageId: "emDash" });

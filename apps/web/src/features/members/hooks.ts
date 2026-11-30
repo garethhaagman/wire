@@ -17,11 +17,15 @@ import {
   updateMemberPreferences,
 } from "./api.js";
 
-export function useMembers(workspaceId: string, params: OffsetPageParams = {}) {
+export function useMembers(
+  workspaceId: string,
+  params: OffsetPageParams & { enabled?: boolean } = {}
+) {
+  const { enabled = true, ...listParams } = params;
   return useQuery({
-    queryKey: queryKeys.members.list(workspaceId, params),
-    queryFn: () => listMembers(workspaceId, params),
-    enabled: Boolean(workspaceId),
+    queryKey: queryKeys.members.list(workspaceId, listParams),
+    queryFn: () => listMembers(workspaceId, listParams),
+    enabled: enabled && Boolean(workspaceId),
   });
 }
 

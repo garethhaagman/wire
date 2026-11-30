@@ -58,7 +58,7 @@ export function MessageItem({
         </div>
         <p
           className={cn(
-            "text-foreground text-sm whitespace-pre-wrap",
+            "text-foreground text-sm break-words whitespace-pre-wrap",
             isDeleted && "text-muted-foreground italic"
           )}
         >

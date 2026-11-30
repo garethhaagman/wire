@@ -22,7 +22,7 @@ export function TopbarDefault(_props: SlotProps): React.JSX.Element {
             <span className="truncate">{channel.name}</span>
             {channel.topic ? (
               <span className="text-muted-foreground truncate font-normal">
-                — {channel.topic}
+                ({channel.topic})
               </span>
             ) : null}
           </>
@@ -32,11 +32,15 @@ export function TopbarDefault(_props: SlotProps): React.JSX.Element {
       </div>
       <button
         aria-label="Search"
-        className="hover:bg-accent flex h-7 w-7 shrink-0 items-center justify-center rounded-md"
+        className="border-border bg-card text-muted-foreground hover:border-muted-foreground/40 flex h-7 w-48 shrink-0 items-center gap-2 rounded-md border px-2.5 text-xs"
         onClick={openSearch}
         type="button"
       >
-        <Icon className="text-muted-foreground h-4 w-4" name="search" />
+        <Icon className="h-3.5 w-3.5 shrink-0" name="search" />
+        <span className="flex-1 truncate text-left">Search</span>
+        <kbd className="bg-muted border-border rounded border px-1 font-sans text-[10px]">
+          ⌘K
+        </kbd>
       </button>
     </div>
   );

@@ -48,7 +48,7 @@ export function WebhooksPanel({
       {revealedSecret ? (
         <div className="border-primary/30 bg-primary/5 rounded-md border px-4 py-3">
           <p className="text-foreground text-sm font-medium">
-            Signing secret (shown once — store it now)
+            Signing secret (shown once, store it now)
           </p>
           <code className="text-foreground mt-1 block text-sm break-all">
             {revealedSecret}
