@@ -1,131 +1,94 @@
-# Ultracite Code Standards
+# AGENTS.md
 
-This project uses **Ultracite**, a zero-config preset that enforces strict code quality standards through automated formatting and linting.
+This file provides guidance to AI coding agents (Claude Code, Cursor, etc.) when working with code in this repository.
 
-## Quick Reference
+## What this is
 
-- **Format code**: `bunx ultracite fix`
-- **Check for issues**: `bunx ultracite check`
-- **Diagnose setup**: `bunx ultracite doctor`
+Wire is an **API-first, AI-native** team messaging platform (Slack-like), where humans, services, and agents are peer actors in shared workspaces. The contract for the whole system is the OpenAPI spec generated from the NestJS API, every client (web app, MCP server, agent harnesses) consumes that same surface. See `README.md` for the full principles table and architecture diagram, and `internal-docs/stack/architecture.md` for target architecture including planned-but-not-built services (`worker`, `object-store`).
 
-Biome (the underlying engine) provides robust linting and formatting. Most issues are automatically fixable.
+Bun workspaces monorepo, orchestrated by Turborepo:
 
----
+- `apps/api`, NestJS REST+SSE API (the system of record for all writes; even first-party code never bypasses it).
+- `apps/web`, React 18 + Vite + React Router + Tailwind v4 + TanStack Query.
+- `apps/mcp`, Rust MCP server (`wire-mcp`), one tool per OpenAPI operation, generated via `rmcp-openapi` from the committed spec.
+- `apps/docs`, Docsify static markdown viewer.
+- `packages/db`, TypeORM entities, repositories, and raw-SQL migrations against Postgres.
+- `packages/types`, `@wire/types`, shared TS interfaces/DTO contracts used by both api and web.
+- `packages/ui` / `packages/ui-config`, `@wire/ui` design-system components (Storybook-previewed, no runtime service) and the token/theming layer.
+- `packages/observability`, `@wire/observability` SDK plus versioned Grafana/Tempo/Loki/Alloy config.
+- `packages/eslint-config`, `packages/eslint-plugin-wire-api`, `packages/eslint-plugin-wire-ui`, repo-specific lint rules enforcing the architectural conventions below (permission checks, response envelope shape, theme tokens).
 
-## Core Principles
+## Commands
 
-Write code that is **accessible, performant, type-safe, and maintainable**. Focus on clarity and explicit intent over brevity.
+```bash
+make setup          # once: bun install + .env files from .env.example
+make dev             # Postgres+Redis in Docker, migrate, seed, then api+web+docs+storybook+mcp
+make dev-api         # just the API (+ Postgres/Redis)
+make dev-web         # just the web app
+make dev-mcp         # just the MCP server (expects API at WIRE_API_URL)
+make dev-storybook   # just @wire/ui Storybook
+make help            # full target list
+```
 
-### Type Safety & Explicitness
+Requires Bun 1.1+, Rust 1.90+ (for `apps/mcp`), Docker (Postgres/Redis only, apps run natively with hot reload).
 
-- Use explicit types for function parameters and return values when they enhance clarity
-- Prefer `unknown` over `any` when the type is genuinely unknown
-- Use const assertions (`as const`) for immutable values and literal types
-- Leverage TypeScript's type narrowing instead of type assertions
-- Use meaningful variable names instead of magic numbers - extract constants with descriptive names
+```bash
+bun run typecheck    # turbo run typecheck, cached
+bun run lint         # Biome + wire-rules eslint + markdown + mcp rustfmt/clippy/drift
+bun run test         # turbo run test, cached
+bun run fix          # ultracite (Biome) autofix
+bun run knip         # find unused files/exports/deps (non-blocking in CI, known false positives)
+```
 
-### Modern JavaScript/TypeScript
+- Single workspace: `bun run --cwd apps/api typecheck`, `turbo run lint:wire-rules --filter=@wire/web`, etc.
+- After any controller/DTO change in `apps/api`: regenerate the OpenAPI spec (`cd apps/api && DATABASE_URL=... bun run openapi:export`) and commit the diff.
+- After an OpenAPI change: `make mcp-generate` to refresh `apps/mcp/tools.snapshot.json` (`make mcp-check` / CI fails on drift).
+- DB migrations: `bun run --cwd packages/db migration:generate` / `migration:run` / `migration:revert` (TypeORM CLI against `src/cli-data-source.ts`); raw SQL files live in `packages/db/migrations/`.
+- No JS/TS test files exist yet in this repo (`turbo run test` is wired but currently a no-op for most packages), don't assume a test runner or existing suite when asked to "run the tests"; check the target package first. `apps/mcp` does have Rust tests (`cargo test`).
 
-- Write functions as arrow functions assigned to `const`, and define them above where they're used
-- Prefer `for...of` loops over `.forEach()` and indexed `for` loops
-- Use optional chaining (`?.`) and nullish coalescing (`??`) for safer property access
-- Prefer template literals over string concatenation
-- Use destructuring for object and array assignments
-- Use `const` by default, `let` only when reassignment is needed, never `var`
+CI (`.github/workflows/ci.yml`) runs Biome, wire-rules eslint + markdown lint, typecheck, mcp (rustfmt/clippy/test/drift), test, knip (non-blocking), build, and a per-app docker build, all as independent parallel jobs, Biome first and alone since it needs no install.
 
-### Async & Promises
+## Architecture conventions (read before writing code)
 
-- Always `await` promises in async functions - don't forget to use the return value
-- Use `async/await` syntax instead of promise chains for better readability
-- Handle errors appropriately in async code with try-catch blocks
-- Don't use async functions as Promise executors
+This repo encodes most of its conventions as **Claude Code skills** (`.claude/skills/`), not prose docs, load the relevant skill before touching that surface rather than guessing:
 
-### React & JSX
+- **`api-design`**, every new/changed endpoint in `apps/api`. Non-obvious rules worth internalizing even before loading it in full:
+  - Response envelope (`{success, data, error, meta}`) is applied globally by `ResponseEnvelopeInterceptor`/`ApiExceptionFilter`, controllers return plain data, never hand-build the envelope. 204 is never used; deletions return 200 with `data: null`.
+  - Every handler needs exactly one of `@RequirePermission(action, subject)` or `@Public()`, lint-enforced (`wire-api/require-permission`).
+  - Never `throw new Error(...)` in `apps/api` (always 500s as `INTERNAL_ERROR`) and never leak a caught error's raw `message`/stack to the client, log server-side, throw an authored `ApiException`.
+  - Observability (access logs, OTEL traces, request-id correlation) is automatic per-request; don't add per-route logging/interceptors.
+  - The OpenAPI spec is generated, never hand-edited.
+- **`rbac-permissions`**, adding/changing a permission, role, or what admin vs. member can do (CASL-based, `apps/api/src/permissions/`).
+- **`design-system`**, any UI component, color, spacing, typography, or theming decision in `apps/web` (`@wire/ui` + `@wire/ui-config`).
+- **`ui-component-creator`**, building a genuinely new UI primitive (checks for an existing/composable match in `@wire/ui` first).
+- **`change-log`**, read at the start of, and write a `plans/` record at the end of, any new feature, architectural change, new module/service/dependency, data model/API contract change, or approach decision. Not for routine bugfixes or trivial edits.
+- **`bugtracker`**, write a record under `bugs/` immediately after fixing a real bug (not during investigation).
+- **`create-pr`** / **`create-pull-request`**, commit message and PR conventions, including how to document a breaking/non-breaking contract change.
+- **`react-doctor`**, lint/accessibility/bundle/architecture triage for React code; also backs `bun run doctor`.
+- **`humanizer`**, **`writing-guidelines`**, **`web-design-guidelines`**, prose and UI-copy/accessibility review passes.
 
-- Use function components over class components
-- Call hooks at the top level only, never conditionally
-- When a hook dependency rule fires, first check whether the effect is needed, and whether adding the dependency changes when it runs
-- Use the `key` prop for elements in iterables (prefer unique IDs over array indices)
-- Nest children between opening and closing tags instead of passing as props
-- Don't define components inside other components
-- In JSX, work out a multi-way condition in a variable or helper above the `return`, not in a chain of ternaries
+`internal-docs/` holds the longer-form design docs these skills condense (api conventions, data model, retrieval, automations, import, gtm, security-compliance), consult it for the "why" behind a convention, not as the first stop for "how do I build X."
 
-### Accessibility
+## Code style
 
-- Use semantic HTML first; add ARIA only when no native element fits
-- Provide meaningful alt text for images
-- Use proper heading hierarchy
-- Add labels for form inputs
-- Make anything clickable a `<button>` or a link, so it works from the keyboard; don't add key handlers to a `<div>`
-- Use semantic elements (`<button>`, `<nav>`, etc.) instead of divs with roles
+This project uses **Ultracite**, a zero-config preset that enforces strict code quality standards through automated formatting and linting (Biome underneath). Most issues are automatically fixable.
 
-### Error Handling & Debugging
+```bash
+bunx ultracite fix     # format + autofix
+bunx ultracite check   # check for issues
+bunx ultracite doctor  # diagnose setup
+```
 
-- Remove `console.log`, `debugger`, and `alert` statements from production code
-- Throw `Error` objects with descriptive messages, not strings or other values
-- Use `try-catch` blocks meaningfully - don't catch errors just to rethrow them
-- Prefer early returns over nested conditionals for error cases
+Write code that is **accessible, performant, type-safe, and maintainable**, favoring clarity and explicit intent over brevity. Points not caught by autofix, worth holding to deliberately:
 
-### Code Organization
+- Prefer `unknown` over `any`; use type narrowing instead of assertions.
+- Arrow functions assigned to `const`, defined above where they're used; `for...of` over `.forEach()`/indexed loops; `const` by default, `let` only when reassigned, never `var`.
+- Always `await` promises in async functions; don't catch an error just to rethrow it; prefer early returns over nested conditionals for error cases.
+- Hooks only at the top level; don't define components inside other components; resolve a multi-way JSX condition in a variable/helper above `return`, not a ternary chain.
+- A single ternary for a two-way choice; three or more outcomes use early returns or a lookup, never nested ternaries.
+- No `console.log`/`debugger`/`alert` in committed code; throw `Error` objects with descriptive messages, never strings (and never a bare `throw new Error(...)` in `apps/api` specifically, see `api-design` above).
+- No TODO/FIXME left in new code; for an existing one, either do the task and delete it, or leave it as-is, never reword it to dodge the linter.
+- Avoid barrel files (index files that only re-export) inside an app; a package's own entry point is fine.
+- Avoid import cycles; move shared code into a module both sides import.
 
-- Keep functions focused and under reasonable cognitive complexity limits
-- Extract complex conditions into well-named boolean variables
-- Use early returns to reduce nesting, and put braces around every `if` body, including a one-line guard
-- Use a single ternary for a choice between two values. For three or more outcomes, use early returns or a lookup; never nest ternaries
-- Group related code together and separate concerns
-- Avoid import cycles; move shared code into a module both sides import
-- Don't leave TODO or FIXME comments in new code. For an existing one, do the task, delete it if it's done, or leave it; never reword it to get past the linter
-
-### Security
-
-- Add `rel="noopener noreferrer"` when using `target="_blank"` on links
-- Avoid `dangerouslySetInnerHTML` unless absolutely necessary
-- Don't use `eval()` or assign directly to `document.cookie`
-- Validate and sanitize user input
-
-### Performance
-
-- Avoid spread syntax in accumulators within loops
-- Use top-level regex literals instead of creating them in loops
-- Avoid barrel files (index files that only re-export other modules) inside an app; a package's entry point is fine
-- Use proper image components (e.g., Next.js `<Image>`) over `<img>` tags
-
-### Framework-Specific Guidance
-
-**Next.js:**
-
-- Use Next.js `<Image>` component for images
-- Use `next/head` or App Router metadata API for head elements
-- Use Server Components for async data fetching instead of async Client Components
-
-**React 19+:**
-
-- Use ref as a prop instead of `React.forwardRef`
-
-**Solid/Svelte/Vue/Qwik:**
-
-- Use `class` and `for` attributes (not `className` or `htmlFor`)
-
----
-
-## Testing
-
-- Write assertions inside `it()` or `test()` blocks
-- Avoid done callbacks in async tests - use async/await instead
-- Don't use `.only` or `.skip` in committed code
-- Keep test suites reasonably flat - avoid excessive `describe` nesting
-
-## When Biome Can't Help
-
-Biome will catch most mechanical issues automatically. Focus your attention on:
-
-1. **Business logic correctness** - Biome can't validate your algorithms
-2. **Meaningful naming** - Use descriptive names for functions, variables, and types
-3. **Architecture decisions** - Component structure, data flow, and API design
-4. **Edge cases** - Handle boundary conditions and error states
-5. **User experience** - Accessibility, performance, and usability considerations
-6. **Documentation** - Add comments for complex logic, but prefer self-documenting code
-
----
-
-Most formatting and common issues are automatically fixed by Biome. Run `bunx ultracite fix` before committing to ensure compliance.
+Full checklist (accessibility, security, testing, framework-specific guidance): run `bunx ultracite doctor` or see the Ultracite docs.
