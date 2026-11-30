@@ -1,0 +1,18 @@
+<svg
+  aria-label="Wire"
+  role="img"
+  viewBox="0 0 32 32"
+  xmlns="http://www.w3.org/2000/svg"
+>
+  <rect fill="#0a0a0a" height="32" rx="8" width="32" />
+  <g
+    fill="none"
+    stroke="#fafafa"
+    stroke-linecap="round"
+    stroke-width="2.4"
+    transform="translate(4 4)"
+  >
+    <path d="M3 8h5c4 0 4 8 8 8h5" />
+    <path d="M3 16h5c1.6 0 2.5-1.3 3.3-2.8M12.7 10.8C13.5 9.3 14.4 8 16 8h5" />
+  </g>
+</svg>

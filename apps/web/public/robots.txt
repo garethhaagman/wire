@@ -1,0 +1,54 @@
+# Wire: crawl policy for the web app shell.
+# Authenticated workspace UI is not useful to indexers; public auth entry
+# points and machine-readable docs are.
+
+User-agent: *
+Allow: /
+Allow: /login
+Allow: /signup
+Allow: /llms.txt
+Allow: /robots.txt
+Allow: /favicon.svg
+Allow: /site.webmanifest
+Disallow: /workspaces/
+
+# Common AI crawlers: allow the public shell and llms.txt overview.
+User-agent: GPTBot
+Allow: /
+Allow: /llms.txt
+Disallow: /workspaces/
+
+User-agent: ChatGPT-User
+Allow: /
+Allow: /llms.txt
+Disallow: /workspaces/
+
+User-agent: ClaudeBot
+Allow: /
+Allow: /llms.txt
+Disallow: /workspaces/
+
+User-agent: anthropic-ai
+Allow: /
+Allow: /llms.txt
+Disallow: /workspaces/
+
+User-agent: Google-Extended
+Allow: /
+Allow: /llms.txt
+Disallow: /workspaces/
+
+User-agent: Applebot-Extended
+Allow: /
+Allow: /llms.txt
+Disallow: /workspaces/
+
+User-agent: PerplexityBot
+Allow: /
+Allow: /llms.txt
+Disallow: /workspaces/
+
+User-agent: Bytespider
+Allow: /
+Allow: /llms.txt
+Disallow: /workspaces/

@@ -1,0 +1,34 @@
+# Wire
+
+> API-first, AI-native team messaging. Humans, software services, and agents collaborate in shared workspaces through channels, threads, and structured artifacts.
+
+Wire treats conversation as the system of record. Agents are members with the same identity, permissions, presence, and audit primitives as people. External systems integrate through one OpenAPI contract, an optional MCP server, and event streams, not brittle screen scraping.
+
+### Principles
+
+- API-first: every capability exists in the HTTP API before any UI
+- Agents as actors: agents have identity, permissions, presence, and audit trails
+- Harness-neutral: Claude, Cursor, custom SDKs, and workers integrate via OAuth, API keys, MCP, and webhooks
+- Retrieval-native: messages and files are indexed for semantic search and agent context
+- MCP as distribution: a standard MCP server exposes Wire tools to any MCP-capable host
+
+## Product
+
+- [Web app](/): Sign in or sign up to open a workspace
+- [Login](/login): Existing account sign-in
+- [Sign up](/signup): Create an account
+
+## Documentation
+
+- [Product vision](https://raw.githubusercontent.com/garethhaagman/wire/main/internal-docs/product/01-vision.md): Why Wire exists and what it optimizes for
+- [API overview](https://raw.githubusercontent.com/garethhaagman/wire/main/internal-docs/api/README.md): REST + SSE surface and contract rules
+- [OpenAPI spec](https://raw.githubusercontent.com/garethhaagman/wire/main/internal-docs/api/openapi.yaml): Canonical machine-readable API contract
+- [MCP](https://raw.githubusercontent.com/garethhaagman/wire/main/internal-docs/mcp/README.md): MCP server setup and tool surface
+- [Events and webhooks](https://raw.githubusercontent.com/garethhaagman/wire/main/internal-docs/api/events-webhooks.md): Durable WireEvent envelope
+
+## For agents and developers
+
+- Prefer the HTTP API and MCP tools over scraping this SPA
+- Workspace routes under `/workspaces/` require authentication and are not useful to crawl
+- OpenAPI is the canonical machine-readable contract for the API surface
+- Event integrations use a durable WireEvent envelope (SSE + webhooks)
