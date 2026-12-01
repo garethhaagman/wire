@@ -23,13 +23,21 @@ export interface UpdateAgentRequest {
 /** Mirrors internal-docs/data-model/data-model.md `agent_runs` table */
 export interface AgentRun {
   agentId: `agt_${string}`;
+  /** Retry count from the worker's claim-with-lease loop; not user-facing input. */
+  attempts: number;
   channelId: string | null;
   createdAt: string;
   error: string | null;
   finishedAt: string | null;
   id: `run_${string}`;
   input: { prompt: string; context?: Record<string, unknown> };
+  /** Expiry of the current claim; a worker crash leaves this in the past so another worker can reclaim the row. */
+  leaseExpiresAt: string | null;
+  /** Opaque worker-instance identifier holding the current lease, for diagnosing stuck runs. */
+  lockedBy: string | null;
   output: string | null;
+  /** Set once, when the run transitions to "succeeded" and posts its reply: guards against a reclaimed run posting twice. */
+  replyMessageId: `msg_${string}` | null;
   startedAt: string | null;
   status: "queued" | "running" | "succeeded" | "failed";
   triggeredByMessageId: `msg_${string}` | null;

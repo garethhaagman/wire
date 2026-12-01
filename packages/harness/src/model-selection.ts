@@ -1,18 +1,25 @@
 import { anthropic } from "@ai-sdk/anthropic";
-import type { ApiEnv } from "@wire/config";
 import type { LanguageModel } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
 
 const MODEL_ID = "claude-sonnet-5";
 
+export interface ModelSelectionEnv {
+  anthropicApiKey: string | undefined;
+}
+
 /**
- * Zero-dependency default: no ANTHROPIC_API_KEY means every agent run still works
+ * Zero-dependency default: no anthropicApiKey means every agent run still works
  * end-to-end (run creation, step/trace storage, channel reply) against a canned
- * response instead of a real model call. Set ANTHROPIC_API_KEY to switch to Claude —
+ * response instead of a real model call. Set ANTHROPIC_API_KEY to switch to Claude;
  * generateText()'s call shape doesn't change either way, only the model passed in.
+ *
+ * Takes a narrow { anthropicApiKey } shape rather than the full ApiEnv so this
+ * package has no dependency on @wire/config's whole env surface (DB/auth secrets,
+ * etc.); see internal-docs/stack/monorepo-layout.md's "Agent/harness isolation".
  */
-export function selectModel(env: ApiEnv): LanguageModel {
-  if (env.ANTHROPIC_API_KEY) {
+export function selectModel(env: ModelSelectionEnv): LanguageModel {
+  if (env.anthropicApiKey) {
     return anthropic(MODEL_ID);
   }
 

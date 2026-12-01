@@ -159,6 +159,38 @@ export class AgentRunDto implements AgentRun {
 
   @ApiProperty({ example: "2026-01-15T09:30:04.000Z" })
   updatedAt!: string;
+
+  @ApiProperty({
+    example: 1,
+    description: "Number of times a worker has claimed this run.",
+  })
+  attempts!: number;
+
+  @ApiProperty({
+    nullable: true,
+    type: String,
+    example: "2026-01-15T09:33:00.000Z",
+    description:
+      "Current claim's expiry; past this time the run is reclaimable.",
+  })
+  leaseExpiresAt!: string | null;
+
+  @ApiProperty({
+    nullable: true,
+    type: String,
+    example: "worker-7f3a@host",
+    description:
+      "Opaque identifier of the worker instance holding the current lease.",
+  })
+  lockedBy!: string | null;
+
+  @ApiProperty({
+    nullable: true,
+    type: String,
+    example: "msg_01jd5x0k8f3v8q2m7n4r6t9w1y",
+    description: "The message id this run posted as its reply, once succeeded.",
+  })
+  replyMessageId!: AgentRun["replyMessageId"];
 }
 
 export class CreateAgentRunRequestDto implements CreateAgentRunRequest {

@@ -1,12 +1,13 @@
 .DEFAULT_GOAL := help
 COMPOSE := docker compose
 DOCKER_STACK := $(COMPOSE) --profile docker
-ENV_DIRS := apps/api apps/web apps/mcp packages/db
+ENV_DIRS := apps/api apps/web apps/mcp apps/worker packages/db
 
-.PHONY: help setup env dev dev-api dev-web dev-docs dev-mcp dev-storybook \
+.PHONY: help setup env dev dev-api dev-web dev-docs dev-mcp dev-storybook dev-worker \
 	db db-down migrate seed clean \
 	docker-up docker-down docker-logs docker-ps docker-rebuild \
 	observability-up observability-down \
+	kafka-up kafka-down kafka-logs \
 	install typecheck lint test knip format \
 	mcp-generate mcp-check mcp-lint
 
@@ -48,6 +49,9 @@ dev-mcp: env ## Run only the MCP server (expects the API at WIRE_API_URL)
 dev-storybook: ## Run only Storybook for the @wire/ui design system
 	bun run dev:storybook
 
+dev-worker: env db ## Run only the worker (expects Kafka; see `make kafka-up`)
+	bun run dev:worker
+
 db: ## Start Postgres and Redis in Docker and wait until they're healthy
 	bun run db:up
 
@@ -77,6 +81,24 @@ observability-up: ## Start Grafana + Tempo + Loki + Alloy (OTLP on :4318)
 
 observability-down: ## Stop Grafana/Tempo/Loki/Alloy (keeps volumes)
 	$(COMPOSE) --profile observability stop grafana alloy tempo loki
+
+kafka-up: ## Start Kafka + Kafka Connect/Debezium, then register the outbox connector
+	$(COMPOSE) --profile kafka up -d --wait kafka kafka-connect kafka-ui
+	./infra/kafka/register-debezium-connector.sh
+	@echo ""
+	@echo "  kafka         localhost:29092 (host) / kafka:9092 (containers)"
+	@echo "  kafka connect http://localhost:8083"
+	@echo "  kafka ui      http://localhost:8080"
+	@echo ""
+	@echo "  First time only: create the publication Debezium reads from:"
+	@echo "    docker compose exec postgres psql -U wire -d wire -f /dev/stdin < infra/kafka/init-publication.sql"
+	@echo "  Then: make dev-worker (see infra/kafka/README.md to verify CDC is flowing)"
+
+kafka-down: ## Stop Kafka + Kafka Connect (keeps volumes)
+	$(COMPOSE) --profile kafka stop kafka kafka-connect kafka-ui
+
+kafka-logs: ## Tail Kafka + Connect logs
+	$(COMPOSE) --profile kafka logs -f kafka kafka-connect
 
 docker-up: ## Build and start postgres, redis, api, web, docs all in Docker
 	$(DOCKER_STACK) up -d --build

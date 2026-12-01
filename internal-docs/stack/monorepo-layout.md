@@ -14,17 +14,20 @@
 wire/
 ├── apps/
 │   ├── api/                     # NestJS HTTP + SSE service; also runs background workers (RUN_WORKERS)
+│   ├── worker/                  # Bun service: durable agent-run execution, Kafka-driven mention triggering
 │   ├── web/                     # Vite + React client shell, driven by UiConfig
 │   └── docs/                    # Markdown viewer for internal-docs/
 ├── packages/
 │   ├── types/                   # @wire/types: API resource/event types, zero runtime deps
 │   ├── db/                      # @wire/db: Database (pg pools), typed query functions, migrations
 │   ├── config/                  # @wire/config: env var parsing/validation (zod), shared across apps
+│   ├── harness/                 # @wire/harness: model selection today; provider adapters later (see below)
 │   ├── ui-config/               # @wire/ui-config: UI config schema, resolver, theme projection
 │   ├── eslint-config/           # shared ESLint parser config for the wire-rules packages
 │   ├── eslint-plugin-wire-api/  # API rules (require-permission, no-bare-error-throw, no-numeric-id, etc.)
 │   └── eslint-plugin-wire-ui/   # UI rules (no-hardcoded-colors, …)
-├── infra/                       # Pulumi TypeScript program, see infra-pulumi.md
+├── infra/                       # Pulumi TypeScript program, see infra-pulumi.md (infra/kafka/ is the one
+│                                 # exception: plain committed Docker Compose/Debezium config, not Pulumi)
 ├── internal-docs/               # this spec
 ├── docker-compose.yml           # Postgres + Redis for local dev; full stack under the `docker` profile
 ├── Makefile                     # `make dev`, `make migrate`, …
@@ -32,7 +35,7 @@ wire/
 └── tsconfig.base.json
 ```
 
-Planned but not yet created: `apps/worker` (agent runs, automations, import, indexing; today the only background jobs are the outbox relay and webhook delivery, which run inside `apps/api`), `apps/mcp-server`, and `packages/harness` (provider adapters; see "Agent/harness isolation" below).
+`apps/worker` and `packages/harness` exist now, though `packages/harness` is still just `selectModel` (no persisted `Harness` entity, tool policy, or multi-provider routing yet; see "Agent/harness isolation" below). Still planned but not yet created: `apps/mcp-server` (the hand-specified resources/prompts/subscriptions MCP layer from `mcp/mcp.md`, distinct from the OpenAPI-derived `apps/mcp` that already exists).
 
 ## Types and the OpenAPI contract
 
@@ -50,4 +53,4 @@ Internal `@wire/*` packages are version-locked to the monorepo (`workspace:*` pr
 
 ## Agent/harness isolation
 
-When `@wire/harness` is built, it should have no dependency on `@wire/db` or `apps/api` internals: only provider wire formats (Anthropic Messages API, OpenAI Responses API, custom HTTP envelope per [harnesses/harnesses.md](../harnesses/harnesses.md)). This keeps vendor SDK churn out of the request path and lets harness adapters be unit-tested against fixture payloads with no running services.
+`@wire/harness` has no dependency on `@wire/db` or `apps/api` internals. Today it's just `selectModel`, taking a narrow `{ anthropicApiKey }` shape rather than the whole `ApiEnv`, specifically so it stays decoupled from apps/api's env schema. `apps/worker` is the only place that wires harness output back into Postgres rows. When the fuller harness abstraction is built (provider wire formats: Anthropic Messages API, OpenAI Responses API, custom HTTP envelope per [harnesses/harnesses.md](../harnesses/harnesses.md)), it extends this same package under this same constraint. This keeps vendor SDK churn out of the request path and lets harness adapters be unit-tested against fixture payloads with no running services.

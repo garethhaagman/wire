@@ -1,0 +1,25 @@
+{
+  "name": "@wire/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "echo 'no build step — bun runs src/main.ts directly' && exit 0",
+    "dev": "bun --watch src/main.ts",
+    "start": "bun src/main.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@wire/config": "workspace:*",
+    "@wire/db": "workspace:*",
+    "@wire/harness": "workspace:*",
+    "@wire/types": "workspace:*",
+    "ai": "^7.0.181",
+    "kafkajs": "^2.2.4",
+    "pg": "^8.13.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "typescript": "^5.7.2"
+  }
+}

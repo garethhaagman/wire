@@ -1,0 +1,3 @@
+# Debezium's Connect image ships the Postgres connector plugin and the outbox
+# event router SMT built in — no extra plugin install step needed.
+FROM debezium/connect:3.0.0.Final

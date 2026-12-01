@@ -4,13 +4,17 @@ import { newId } from "../ids.js";
 
 interface AgentRunRow {
   agent_id: string;
+  attempts: number;
   channel_id: string | null;
   created_at: Date;
   error: string | null;
   finished_at: Date | null;
   id: string;
   input: AgentRun["input"];
+  lease_expires_at: Date | null;
+  locked_by: string | null;
   output: string | null;
+  reply_message_id: string | null;
   started_at: Date | null;
   status: AgentRun["status"];
   triggered_by_message_id: string | null;
@@ -39,6 +43,10 @@ function toAgentRun(row: AgentRunRow): AgentRun {
     input: row.input,
     output: row.output,
     error: row.error,
+    attempts: row.attempts,
+    lockedBy: row.locked_by,
+    leaseExpiresAt: iso(row.lease_expires_at),
+    replyMessageId: row.reply_message_id as AgentRun["replyMessageId"],
     startedAt: iso(row.started_at),
     finishedAt: iso(row.finished_at),
     createdAt: isoRequired(row.created_at),
@@ -80,6 +88,39 @@ export async function insertAgentRun(
     ]
   );
   return toAgentRun(rows[0]!);
+}
+
+/**
+ * Mention-triggered insert, deduped on (triggered_by_message_id, agent_id): a Kafka
+ * redelivery of the same message.created event resolves to the same conflict and
+ * is a no-op rather than a second run. Returns null on conflict (run already exists).
+ */
+export async function insertAgentRunForMention(
+  db: Queryable,
+  input: {
+    workspaceId: string;
+    agentId: string;
+    triggeredByMessageId: string;
+    channelId: string | null;
+    input: AgentRun["input"];
+  }
+): Promise<AgentRun | null> {
+  const { rows } = await db.query<AgentRunRow>(
+    `insert into agent_runs (id, workspace_id, agent_id, triggered_by_message_id, channel_id, input)
+     values ($1, $2, $3, $4, $5, $6)
+     on conflict (triggered_by_message_id, agent_id) where triggered_by_message_id is not null
+     do nothing
+     returning *`,
+    [
+      newId("run"),
+      input.workspaceId,
+      input.agentId,
+      input.triggeredByMessageId,
+      input.channelId,
+      input.input,
+    ]
+  );
+  return rows[0] ? toAgentRun(rows[0]) : null;
 }
 
 export async function updateAgentRun(
@@ -173,4 +214,84 @@ export async function listAgentRunSteps(
     [runId]
   );
   return rows.map(toAgentRunStep);
+}
+
+/**
+ * Atomically claims queued-or-stale-leased runs with a lease: lease_expires_at is
+ * pushed forward so a worker that crashes mid-run doesn't strand the row: it
+ * becomes claimable again once the lease expires. SKIP LOCKED spreads work across
+ * worker replicas, mirroring webhooks.ts' claimDueDeliveries.
+ */
+export async function claimAgentRuns(
+  db: Queryable,
+  limit: number,
+  leaseSeconds: number,
+  lockedBy: string
+): Promise<AgentRun[]> {
+  const { rows } = await db.query<AgentRunRow>(
+    `with due as (
+       select id from agent_runs
+       where status = 'queued'
+          or (status = 'running' and lease_expires_at <= now())
+       order by created_at
+       limit $1
+       for update skip locked
+     )
+     update agent_runs r
+     set status = 'running',
+         locked_by = $2,
+         lease_expires_at = now() + make_interval(secs => $3),
+         started_at = coalesce(r.started_at, now()),
+         attempts = r.attempts + 1,
+         updated_at = now()
+     from due
+     where r.id = due.id
+     returning r.*`,
+    [limit, lockedBy, leaseSeconds]
+  );
+  return rows.map(toAgentRun);
+}
+
+/**
+ * Terminal success: records the reply message id (if any) in the same statement as
+ * the status flip, guarded by locked_by so a second, stale-lease execution of the
+ * same run can't overwrite a completed run or re-post a reply.
+ */
+export async function completeAgentRun(
+  db: Queryable,
+  input: {
+    id: string;
+    lockedBy: string;
+    output: string;
+    replyMessageId: string | null;
+  }
+): Promise<AgentRun | null> {
+  const { rows } = await db.query<AgentRunRow>(
+    `update agent_runs set
+       status = 'succeeded', output = $3, reply_message_id = $4,
+       finished_at = now(), updated_at = now()
+     where id = $1 and status = 'running' and locked_by = $2
+     returning *`,
+    [input.id, input.lockedBy, input.output, input.replyMessageId]
+  );
+  return rows[0] ? toAgentRun(rows[0]) : null;
+}
+
+/**
+ * Terminal failure (retry budget exhausted) vs. a transient failure (lease simply
+ * expires and claimAgentRuns reclaims it on the next poll); this function is only
+ * for the former; callers decide give-up vs. let-the-lease-lapse themselves.
+ */
+export async function failAgentRun(
+  db: Queryable,
+  input: { id: string; lockedBy: string; error: string }
+): Promise<AgentRun | null> {
+  const { rows } = await db.query<AgentRunRow>(
+    `update agent_runs set
+       status = 'failed', error = left($3, 2000), finished_at = now(), updated_at = now()
+     where id = $1 and status = 'running' and locked_by = $2
+     returning *`,
+    [input.id, input.lockedBy, input.error]
+  );
+  return rows[0] ? toAgentRun(rows[0]) : null;
 }

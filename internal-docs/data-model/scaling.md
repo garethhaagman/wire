@@ -57,6 +57,8 @@ A hot channel (thousands of posts/sec) is bounded by row-lock throughput on its 
 - Slow consumers (more than 1MB unflushed) are disconnected rather than buffered without bound.
 - Capacity: one Node/Bun process comfortably holds roughly 10-50k idle SSE connections. Hundreds of thousands of concurrent users therefore means about 10-30 replicas behind a load balancer with long idle timeouts. If one Redis becomes the bottleneck, shard pub/sub by workspace (Redis Cluster sharded pub/sub, `SSUBSCRIBE`) or move fan-out to NATS/Kafka. The outbox relay is the only producer, so that swap is local.
 
+  **Kafka has, in fact, since been introduced**, but not for this SSE/pub-sub fan-out, which is unchanged and still exactly Redis as described above. Kafka (fed by Debezium CDC on the `events` outbox) is used for a different consumer entirely: `apps/worker`'s agent-mention trigger path, by explicit architectural choice rather than because this section's stated trigger ("if one Redis becomes the bottleneck") ever fired. See [stack/architecture.md](../stack/architecture.md) and "Agent run triggering and execution" below.
+
 ## Caching
 
 | Cache                                         | Where                                                          | TTL / invalidation                                          |
@@ -65,6 +67,27 @@ A hot channel (thousands of posts/sec) is bounded by row-lock throughput on its 
 | Membership (workspace, user) → member/role    | Redis                                                          | 60s (negative: 5s); explicit invalidation on member changes |
 | Resource → workspace (channel/message/file)   | In-process LRU (200k)                                          | None needed: immutable                                      |
 | Channel type / channel member sets (realtime) | In-process                                                     | LRU / 30s plus event invalidation                           |
+
+## Agent run triggering and execution
+
+Durability comes from a Postgres claim-with-lease pattern on `agent_runs`, identical in shape to `webhook_deliveries`'s `claimDueDeliveries`: a crashed worker's claim simply expires and another worker reclaims the row. This mechanism, not Kafka, is what fixes the original problem (a worker process crashing mid-run used to leave the row stuck at `status='running'` forever):
+
+```sql
+with due as (
+  select id from agent_runs
+  where status = 'queued'
+     or (status = 'running' and lease_expires_at <= now())
+  order by created_at limit $1 for update skip locked
+)
+update agent_runs r
+set status = 'running', locked_by = $2,
+    lease_expires_at = now() + make_interval(secs => $3),
+    started_at = coalesce(r.started_at, now()), attempts = r.attempts + 1, updated_at = now()
+from due where r.id = due.id
+returning r.*
+```
+
+Two triggering paths converge on this same claim loop: a direct `POST .../agents/:id/runs` inserts the `queued` row synchronously in `apps/api` (unchanged; this path has no outbox event to wait for); a human `@mention` is resolved by `apps/worker` itself, consuming `message.created`/`thread.reply` off Kafka (fed by Debezium CDC on the `events` outbox, see [stack/architecture.md](../stack/architecture.md)) rather than `apps/api` resolving it in-process as before. Kafka's at-least-once redelivery is deduped with a partial unique index, `(triggered_by_message_id, agent_id) where triggered_by_message_id is not null`: a replayed message resolving to the same mention hits `on conflict ... do nothing` rather than creating a second run.
 
 ## Retention and background work
 
@@ -84,4 +107,4 @@ A hot channel (thousands of posts/sec) is bounded by row-lock throughput on its 
 - File blob storage (signed upload URLs to object storage), virus scanning, text extraction.
 - API keys / OAuth apps for non-session clients.
 - WebSocket transport (SSE covers server→client; client→server stays on HTTP).
-- Agent execution (runs, harnesses); agents exist as records only.
+- Agent execution now runs durably via `apps/worker` (see "Agent run triggering and execution" above); the persisted `Harness` entity, `ContextPack`/retrieval-backed context, approval flow, and delegation (`parent_run_id`) remain unbuilt.
