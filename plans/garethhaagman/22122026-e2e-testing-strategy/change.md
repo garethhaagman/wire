@@ -17,26 +17,78 @@ manually-triggered, non-blocking fourth phase.
 
 ## Implementation status
 
-Phase 1's scaffold now exists and is verified green: `apps/api/e2e/`
-(`support/`, `fixtures/`, `scenarios/`) plus the seven-shard CI matrix in
-`.github/workflows/ci.yml`. 55 scenarios across the auth-tenancy,
+Phase 1 is complete and verified green: `apps/api/e2e/` (`support/`,
+`fixtures/`, `scenarios/`) plus the seven-shard CI matrix in
+`.github/workflows/ci.yml`. 82 scenarios across the auth-tenancy,
 channels-messages, reactions-threads, rbac, resources-misc, agents-kafka,
-and realtime shards, every one run locally against a real Postgres, Redis,
-and (for the Kafka shards) a real Debezium connector shipping to a real
-Kafka topic, not simulated. Usage and the three different per-shard env
-configurations are documented in `apps/api/e2e/README.md`.
+and realtime shards, every one run locally and on real GitHub Actions CI
+against a real Postgres, Redis, and (for the Kafka shards) a real Debezium
+connector shipping to a real Kafka topic, not simulated. `resources-misc`
+now also covers files (presigned upload flow, private-channel visibility,
+virus-scan seam), search (ACL-respecting, workspace-scoped, soft-delete
+exclusion), webhooks (secret-shown-once, SSRF guard unit-tested directly
+since it's production-gated), UI config (user/org layering, admin lock),
+idempotency (`Idempotency-Key` replay and concurrent-race semantics), and
+rate limiting (headers, 429+Retry-After, per-session isolation); `rbac`
+now covers the full Agent/Bookmark permission matrix in addition to the
+original three regression scenarios. Usage and the three different
+per-shard env configurations are documented in `apps/api/e2e/README.md`.
 
-Scope actually built is narrower than the full scenario catalog below:
-`resources-misc` covers pins and member lifecycle (not yet files, search,
-webhooks, UI config, or idempotency/rate-limiting), `rbac` covers two
-matrix cells plus the three named regression scenarios (not the full
-subject × action × role matrix), and `agents-kafka` verifies the
-outbox-to-Kafka hop specifically (not the downstream `apps/worker` mention
-resolution, which needs a second running process this shard doesn't boot,
-see that shard's own file header). The rest of the catalog remains the
-target for follow-up work within Phase 1, not a gap in the design.
+Phase 2 (browser-level Playwright e2e) is also complete and verified
+green: `apps/web/e2e/` (`support/fixtures.ts`, `specs/onboarding.spec.ts`,
+`specs/messaging.spec.ts`), 4 specs driving the real `apps/web` UI against
+a real running `apps/api`, reusing Phase 1's `withAuthedUser()` /
+`withWorkspace()` / `withChannel()` fixtures directly (not rebuilt) for
+data setup, then asserting on rendered DOM rather than HTTP responses.
+Usage, the two-app boot order, and the architectural reasons the fixture
+import chain is written the way it is are documented in
+`apps/web/e2e/README.md`. Runs as its own `e2e-playwright` CI job,
+parallel to the Phase 1 `e2e`/`e2e-kafka` jobs.
 
-Two real bugs were found and fixed along the way, beyond the test code
+Getting Phase 2 working surfaced two categories of problem beyond ordinary
+test-writing:
+
+- **Cross-runtime module resolution.** Playwright's loader (Node +
+  esbuild-based transform) can't parse NestJS or TypeORM decorators, so
+  `apps/api/e2e/support/environment.ts` was split: all decorator-bearing
+  Nest-boot logic moved to `apps/api/e2e/support/boot-nest-app.ts`, reached
+  only via a dynamic `import()` that the `bun:test` path takes, so
+  `environment.ts` itself (which Playwright's fixtures touch transitively)
+  stays decorator-free. Separately, Playwright's resolver only falls back
+  from a `.js` import specifier to a `.ts` file for _relative_ imports, not
+  bare package specifiers the way Bun does, so the fixture files' imports
+  into `@wire/db` were rewritten as deep relative imports straight into
+  `packages/db/src/repositories/*.ts`, bypassing the barrel (whose
+  `index.ts` re-exports TypeORM entity files, which are themselves
+  decorator-bearing). Any future code reachable from a Playwright spec
+  needs to follow the same two conventions.
+- **A genuine React production bug**, not a test artifact: `ChannelView`
+  entered an infinite render loop ("Maximum update depth exceeded") the
+  first time a real browser exercised it, because `setLastChannelId`'s
+  identity changed every time the user-config query cache updated,
+  including as a direct side effect of calling `setLastChannelId` itself
+  (PATCH to the server, cache update, new `config` reference, new
+  `setLastChannelId` reference, effect deps changed, re-fire). Root-caused
+  via empirical render/effect-fire counting in a browser, not static
+  analysis. Memoizing `setUserOverride`/`setThemeMode`/`setLastChannelId`
+  with `useCallback` (`apps/web/src/lib/ui-config/config-provider.tsx`,
+  `apps/web/src/lib/ui-config/last-channel-state.ts`) was necessary but
+  insufficient alone; the fix that actually stopped the loop was
+  decoupling `ChannelView`'s persistence effect from `setLastChannelId`'s
+  reference entirely via a `useRef`-scoped "already persisted this
+  channelId" guard (`apps/web/src/features/channels/components/channel-view.tsx`),
+  with `setLastChannelId` deliberately excluded from the effect's
+  dependency array. This bug was real and shipping; Playwright catching it
+  is the exact value a browser-level e2e suite is supposed to add over
+  Phase 1's HTTP-level assertions.
+
+Phases 3 (import correctness) and 4 (load testing) remain deliberately
+deferred, not forgotten: there is no import pipeline in this codebase yet
+for Phase 3 to test, and Phase 4 was explicitly scoped by the user as
+manual-trigger-only and out of this rollout's initial scope (see Phasing
+below).
+
+Two real bugs were found and fixed during Phase 1, beyond the test code
 itself:
 
 - `apps/api` could not boot in this environment at all (not just under a

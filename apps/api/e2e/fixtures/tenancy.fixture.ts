@@ -1,10 +1,16 @@
+// Deep imports, not the @wire/db barrel (index.ts): the barrel re-exports
+// TypeORM entity classes (entities/*.ts, migration-CLI-only, decorator
+// metadata), which Playwright's esbuild-based TS transform (apps/web/e2e/,
+// no experimentalDecorators config) cannot parse. Plain repository
+// functions have no decorators and import cleanly either way.
+
+import type { Member, Organization, Workspace } from "@wire/types";
+import { upsertMember } from "../../../../packages/db/src/repositories/members.js";
 import {
   insertOrganization,
-  insertWorkspace,
-  upsertMember,
   upsertOrgMember,
-} from "@wire/db";
-import type { Member, Organization, Workspace } from "@wire/types";
+} from "../../../../packages/db/src/repositories/organizations.js";
+import { insertWorkspace } from "../../../../packages/db/src/repositories/workspaces.js";
 import { getTestEnvironment } from "../support/environment.js";
 import { type AuthContext, withAuthedUser } from "./auth.fixture.js";
 

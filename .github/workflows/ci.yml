@@ -275,6 +275,107 @@ jobs:
           RUN_WORKERS: ${{ matrix.area == 'realtime' && 'true' || 'false' }}
           MENTION_TRIGGER_SOURCE: kafka
 
+  # Phase 2 of plans/garethhaagman/22122026-e2e-testing-strategy/change.md.
+  # Browser-level e2e against the real apps/web UI, driving a real running
+  # apps/api underneath it (same Postgres/Redis as the e2e matrix above, no
+  # Kafka: no current Playwright spec needs it). A single shard today (4
+  # specs, ~3s), kept separate from the e2e/e2e-kafka jobs above since it
+  # boots two long-running apps instead of invoking bun:test directly.
+  # continue-on-error for the same initial-shakeout reason as the other e2e
+  # jobs.
+  e2e-playwright:
+    name: e2e (playwright)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: wire
+          POSTGRES_PASSWORD: wire_dev_password
+          POSTGRES_DB: wire
+        ports: [ "5432:5432" ]
+        options: >-
+          --health-cmd "pg_isready -U wire -d wire"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: [ "6379:6379" ]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      NODE_ENV: development
+      PORT: "3001"
+      DATABASE_URL: postgres://wire:wire_dev_password@localhost:5432/wire
+      REDIS_URL: redis://localhost:6379
+      BETTER_AUTH_SECRET: e2e-ci-secret-not-for-prod-use-only-32chars
+      APP_SECRET: e2e-ci-app-secret-not-for-prod-use-32charsmin
+      BETTER_AUTH_URL: http://localhost:3001
+      WEB_ORIGIN: http://localhost:5173
+      LOG_LEVEL: fatal
+      OTEL_SDK_DISABLED: "true"
+      RUN_WORKERS: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - name: Cache bun install
+        uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: |
+            bun-${{ runner.os }}-
+      - run: bun install --frozen-lockfile
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        id: playwright-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+      - name: Install Playwright Chromium
+        run: bunx --cwd apps/web playwright install --with-deps chromium
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+      - name: Install Playwright's OS deps (cache hit)
+        run: bunx --cwd apps/web playwright install-deps chromium
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+      - run: bun run db:migrate
+      - name: Start apps/api
+        run: nohup bun --cwd apps/api src/main.ts > /tmp/api.log 2>&1 &
+      - name: Start apps/web
+        run: nohup bun --cwd apps/web --bun vite --port 5173 > /tmp/web.log 2>&1 &
+      - name: Wait for apps/api
+        run: |
+          for _ in $(seq 1 30); do
+            curl -sf http://localhost:3001/health && exit 0
+            sleep 1
+          done
+          cat /tmp/api.log
+          exit 1
+      - name: Wait for apps/web
+        run: |
+          for _ in $(seq 1 30); do
+            curl -sf http://localhost:5173 && exit 0
+            sleep 1
+          done
+          cat /tmp/web.log
+          exit 1
+      - run: bun run --cwd apps/web e2e
+      - name: Show server logs on failure
+        if: failure()
+        run: |
+          echo "--- apps/api ---"; cat /tmp/api.log || true
+          echo "--- apps/web ---"; cat /tmp/web.log || true
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: apps/web/playwright-report/
+          retention-days: 7
+
   # Non-blocking: knip already has pre-existing false positives on main (it
   # can't see classes used only via decorator reflection, e.g. the Swagger DTO
   # classes in apps/api/src/**/dto/*.dto.ts) that are a separate cleanup task,

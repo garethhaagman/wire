@@ -1,6 +1,45 @@
-import { Kafka } from "kafkajs";
+import { Kafka, KafkaJSProtocolError } from "kafkajs";
 
 const BROKER = process.env.KAFKA_BROKER ?? "localhost:29092";
+const SUBSCRIBE_RETRY_MS = 500;
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/**
+ * Debezium only creates `wire.events.{type}` once the connector's first
+ * change event for that type actually flows (the connector registration
+ * step itself doesn't pre-create every possible topic), so a consumer
+ * subscribing immediately after registration can race the topic's own
+ * creation and get UNKNOWN_TOPIC_OR_PARTITION, a transient condition, not
+ * a real failure. Retries subscribe() through that window instead of
+ * surfacing it as a test failure.
+ */
+async function subscribeWithRetry(
+  consumer: ReturnType<Kafka["consumer"]>,
+  topic: string,
+  deadline: number
+): Promise<void> {
+  let lastErr: unknown;
+  while (Date.now() < deadline) {
+    try {
+      // biome-ignore lint/performance/noAwaitInLoops: each retry's wait depends on the previous subscribe attempt's result
+      await consumer.subscribe({ topic, fromBeginning: true });
+      return;
+    } catch (err) {
+      const isUnknownTopic =
+        err instanceof KafkaJSProtocolError &&
+        err.type === "UNKNOWN_TOPIC_OR_PARTITION";
+      if (!isUnknownTopic) {
+        throw err;
+      }
+      lastErr = err;
+      await sleep(SUBSCRIBE_RETRY_MS);
+    }
+  }
+  throw lastErr;
+}
 
 /**
  * Debezium's outbox EventRouter SMT emits a JSON-converter STRING payload,
@@ -36,10 +75,11 @@ export async function waitForKafkaEvent(
   });
 
   await consumer.connect();
-  await consumer.subscribe({
-    topic: `wire.events.${type}`,
-    fromBeginning: true,
-  });
+  await subscribeWithRetry(
+    consumer,
+    `wire.events.${type}`,
+    Date.now() + timeoutMs
+  );
 
   try {
     return await new Promise<Record<string, unknown>>((resolve, reject) => {

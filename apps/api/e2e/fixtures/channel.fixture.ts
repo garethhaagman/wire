@@ -1,5 +1,8 @@
-import { addChannelMembers, insertChannel } from "@wire/db";
 import type { Channel } from "@wire/types";
+import {
+  addChannelMembers,
+  insertChannel,
+} from "../../../../packages/db/src/repositories/channels.js";
 import { getTestEnvironment } from "../support/environment.js";
 import { type TenancyContext } from "./tenancy.fixture.js";
 

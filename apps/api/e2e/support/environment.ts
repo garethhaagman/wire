@@ -1,15 +1,15 @@
-import type { Server } from "node:http";
 import type { NestExpressApplication } from "@nestjs/platform-express";
-import { WsAdapter } from "@nestjs/platform-ws";
 import { parseApiEnv } from "@wire/config";
-import { Database } from "@wire/db";
-import type { Redis } from "ioredis";
-import { createApp } from "../../src/create-app.js";
-import { REDIS } from "../../src/redis/redis.module.js";
+// Deep, relative import, not the @wire/db package barrel (index.ts, which
+// re-exports decorator-heavy TypeORM entities) and not a @wire/db/... bare
+// specifier either (Playwright's resolver, unlike Bun's, doesn't fall back
+// from .js to .ts for package-resolved deep imports, only relative ones):
+// see boot-nest-app.ts's comment for the decorator half of this.
+import { Database } from "../../../../packages/db/src/database.js";
 
 /** @public Return type of getTestEnvironment(), inferred at call sites rather than named. */
 export interface TestEnvironment {
-  app: NestExpressApplication;
+  app: NestExpressApplication | null;
   baseUrl: string;
   db: Database;
 }
@@ -17,61 +17,55 @@ export interface TestEnvironment {
 let shared: TestEnvironment | null = null;
 
 /**
- * Boots one real Nest app (same createApp() main.ts uses) per test process,
- * listening on env.PORT. Shared across every scenario file in a
- * bun test run via module-level memoization, since the migration/connector
- * setup this depends on is a suite-level precondition, not a per-test one.
- * Scenario files never call this directly, every fixture layer composes on
- * top of apps/api/e2e/fixtures/auth.fixture.ts instead.
+ * Resolves the running apps/api this test process should talk to: an
+ * already-running server on env.PORT if one exists (Phase 2's Playwright
+ * specs, apps/web/e2e/, boot apps/api as its own process since the browser
+ * needs a real running server), otherwise boots one in-process via
+ * boot-nest-app.ts (Phase 1's bun-test path). Shared across every scenario
+ * file in one test run via module-level memoization. Scenario files never
+ * call this directly, every fixture layer composes on top of
+ * apps/api/e2e/fixtures/auth.fixture.ts instead.
+ *
+ * Deliberately has no static import of boot-nest-app.ts (which pulls in
+ * apps/api/src/create-app.ts, decorator-heavy NestJS source): Playwright's
+ * esbuild-based TS transform has no experimentalDecorators config and
+ * fails to even parse that import chain, so it must only be reached via
+ * the dynamic import() below, never evaluated when this file is bundled
+ * for the browser-test process.
  */
 export async function getTestEnvironment(): Promise<TestEnvironment> {
   if (shared) {
     return shared;
   }
 
-  const app = await createApp({ logger: false });
-
-  // main.ts sets this before app.init()/listen(); the WebSocket gateway
-  // (realtime-ws.gateway.ts) makes Nest register a socket module during
-  // init() regardless, and without an explicit adapter it falls back to
-  // @nestjs/platform-socket.io, which isn't installed, crashing init()
-  // before any route exists. Must be set before init()/listen(), same as
-  // main.ts.
-  app.useWebSocketAdapter(new WsAdapter(app));
-
-  // Nest's init hooks can issue the app's first Redis command within
-  // milliseconds of the client being constructed, a window where ioredis's
-  // socket is still connecting. With enableOfflineQueue: false
-  // (redis.module.ts's deliberate fail-fast production setting) that
-  // command throws instead of queuing. Waiting for "ready" here (test-only)
-  // closes that race without changing the production client's fail-fast
-  // behavior.
-  const redis = app.get<Redis>(REDIS);
-  if (redis.status !== "ready") {
-    await new Promise<void>((resolve, reject) => {
-      redis.once("ready", resolve);
-      redis.once("error", reject);
-    });
+  const existing = await tryExistingServer();
+  if (existing) {
+    shared = existing;
+    return shared;
   }
 
-  await app.init();
-  // Bind to env.PORT, not an OS-assigned port: LocalDiskAdapter builds
-  // upload/download URLs from `http://localhost:${env.PORT}` directly
-  // (files/storage/local-disk-adapter.ts), so a mismatch here makes the
-  // presigned-upload flow's PUT/GET calls hit a port nothing is actually
-  // listening on. Same env.PORT main.ts reads.
-  const { PORT } = parseApiEnv();
-  await app.listen(PORT, "127.0.0.1");
-
-  const server = app.getHttpServer() as Server;
-  const address = server.address();
-  if (address === null || typeof address === "string") {
-    throw new Error("Test app did not bind to a TCP port.");
-  }
-  const baseUrl = `http://127.0.0.1:${address.port}`;
-
-  const db = app.get(Database);
-
-  shared = { app, baseUrl, db };
+  const { bootNestApp } = await import("./boot-nest-app.js");
+  shared = await bootNestApp();
   return shared;
+}
+
+/**
+ * Detects an apps/api already serving on env.PORT and returns a
+ * TestEnvironment pointed at it instead of trying (and failing,
+ * EADDRINUSE) to boot a second instance. Builds its own Database
+ * connection for fixture writes, the same @wire/db entry point apps/api
+ * itself uses, not a second Nest app.
+ */
+async function tryExistingServer(): Promise<TestEnvironment | null> {
+  const env = parseApiEnv();
+  const baseUrl = `http://127.0.0.1:${env.PORT}`;
+  const isUp = await fetch(`${baseUrl}/health`)
+    .then((res) => res.ok)
+    .catch(() => false);
+  if (!isUp) {
+    return null;
+  }
+
+  const db = new Database({ url: env.DATABASE_URL, poolMax: 5 });
+  return { app: null, baseUrl, db };
 }
