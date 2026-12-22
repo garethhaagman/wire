@@ -73,6 +73,7 @@ const api = createApiService(name, {
   databaseUrl: postgres.connectionString,
   redisUrl: redis.url,
   webOrigin,
+  docsOrigin: pulumi.interpolate`http://localhost:${docsPort}`,
   authSecret,
   appSecret,
   dependsOn: [migrate, redis.container],
@@ -88,6 +89,7 @@ const web = createWebService(name, {
 const docs = createDocsService(name, {
   networkName: network.name,
   port: docsPort,
+  apiUrl: pulumi.interpolate`http://localhost:${apiPort}`,
 });
 
 export const apiUrl = pulumi.interpolate`http://localhost:${apiPort}`;

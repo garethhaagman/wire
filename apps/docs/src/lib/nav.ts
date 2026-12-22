@@ -3,7 +3,7 @@ export interface NavItem {
   path: string;
 }
 
-interface NavSection {
+export interface NavSection {
   items: NavItem[];
   title: string;
 }
@@ -209,14 +209,36 @@ export const NAV_SECTIONS: NavSection[] = [
   },
 ];
 
-const ITEMS_BY_PATH = new Map(
-  [HOME_ITEM, ...NAV_SECTIONS.flatMap((section) => section.items)].map(
-    (item) => [item.path, item]
-  )
-);
+/** Every internal page in reading order. */
+export const INTERNAL_PAGES: NavItem[] = [
+  HOME_ITEM,
+  ...NAV_SECTIONS.flatMap((section) => section.items),
+];
+const ITEMS_BY_PATH = new Map(INTERNAL_PAGES.map((item) => [item.path, item]));
 
 export const findNavItem = (path: string): NavItem | undefined =>
   ITEMS_BY_PATH.get(path);
+
+/** The section a page is listed under. The home page has none. */
+export const findNavSection = (path: string): NavSection | undefined =>
+  NAV_SECTIONS.find(({ items }) => items.some((item) => item.path === path));
+
+export interface AdjacentPages {
+  next: NavItem | undefined;
+  previous: NavItem | undefined;
+}
+
+/** The pages before and after `path` in a reading order. */
+export const adjacentPages = (
+  path: string,
+  pages: NavItem[] = INTERNAL_PAGES
+): AdjacentPages => {
+  const index = pages.findIndex((page) => page.path === path);
+  return {
+    next: index === -1 ? undefined : pages[index + 1],
+    previous: pages[index - 1],
+  };
+};
 
 /** Matches on section title too, so "mcp" keeps the whole MCP section. */
 export const filterNavSections = (query: string): NavSection[] => {

@@ -20,6 +20,7 @@ export type IconName =
   | "plus"
   | "settings"
   | "send"
+  | "chevron-down"
   | "chevron-right"
   | "chevron-left"
   | "message-square"
@@ -40,6 +41,7 @@ export type IconName =
   | "download"
   | "file"
   | "check"
+  | "copy"
   | "archive"
   | "sun"
   | "moon";
@@ -51,6 +53,7 @@ const lucideIcons: Record<IconName, LucideIcon> = {
   plus: Lucide.Plus,
   settings: Lucide.Settings,
   send: Lucide.Send,
+  "chevron-down": Lucide.ChevronDown,
   "chevron-right": Lucide.ChevronRight,
   "chevron-left": Lucide.ChevronLeft,
   "message-square": Lucide.MessageSquare,
@@ -71,6 +74,7 @@ const lucideIcons: Record<IconName, LucideIcon> = {
   download: Lucide.Download,
   file: Lucide.File,
   check: Lucide.Check,
+  copy: Lucide.Copy,
   archive: Lucide.Archive,
   sun: Lucide.Sun,
   moon: Lucide.Moon,

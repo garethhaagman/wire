@@ -1,45 +1,49 @@
-import { useState } from "react";
+import { useLocation } from "react-router-dom";
 import { useApiSpec } from "@/lib/content-queries.js";
-import { filterApiGroups } from "@/lib/openapi.js";
+import { operationPath } from "@/lib/openapi.js";
 import { MethodBadge } from "./method-badge.js";
 import {
   Sidebar,
+  SidebarGroup,
   SidebarLink,
   SidebarMessage,
   SidebarSection,
 } from "./sidebar.js";
 
 export const ApiSidebar = (): React.JSX.Element => {
-  const [query, setQuery] = useState("");
+  const { pathname } = useLocation();
   const { data: spec, isPending } = useApiSpec();
-  const groups = filterApiGroups(spec?.groups ?? [], query);
 
   return (
-    <Sidebar
-      label="API reference"
-      onQueryChange={setQuery}
-      query={query}
-      searchLabel="Search endpoints"
-    >
-      {query ? null : (
-        <ul>
-          <SidebarLink to="/api">Overview</SidebarLink>
-        </ul>
-      )}
-      {groups.map((group) => (
-        <SidebarSection key={group.tag} title={group.tag}>
-          {group.operations.map((operation) => (
-            <SidebarLink key={operation.id} to={`/api/${operation.id}`}>
-              <span className="min-w-0 flex-1">{operation.title}</span>
-              <MethodBadge method={operation.method} />
-            </SidebarLink>
-          ))}
+    <Sidebar label="API reference">
+      <SidebarSection title="Get started">
+        <SidebarLink to="/api">Overview</SidebarLink>
+      </SidebarSection>
+      {spec ? (
+        <SidebarSection title="Endpoints">
+          {spec.groups.map(({ operations, tag }) => {
+            const isActive = operations.some(
+              ({ id }) => operationPath(id) === pathname
+            );
+            return (
+              // The key opens a group when a link or search lands inside it.
+              <SidebarGroup
+                isInitiallyOpen={isActive}
+                key={`${tag}-${isActive}`}
+                title={tag}
+              >
+                {operations.map(({ id, method, title }) => (
+                  <SidebarLink key={id} to={operationPath(id)}>
+                    <MethodBadge method={method} />
+                    <span className="min-w-0 flex-1">{title}</span>
+                  </SidebarLink>
+                ))}
+              </SidebarGroup>
+            );
+          })}
         </SidebarSection>
-      ))}
-      {isPending ? <SidebarMessage>Loading…</SidebarMessage> : null}
-      {spec && groups.length === 0 ? (
-        <SidebarMessage>No endpoints match your search.</SidebarMessage>
       ) : null}
+      {isPending ? <SidebarMessage>Loading…</SidebarMessage> : null}
     </Sidebar>
   );
 };

@@ -6,14 +6,16 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/README.md",
-        "$TURBO_ROOT$/internal-docs/**"
+        "$TURBO_ROOT$/internal-docs/**",
+        "$TURBO_ROOT$/plans/**"
       ]
     },
     "test": {
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/README.md",
-        "$TURBO_ROOT$/internal-docs/**"
+        "$TURBO_ROOT$/internal-docs/**",
+        "$TURBO_ROOT$/plans/**"
       ]
     }
   }

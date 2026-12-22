@@ -11,9 +11,8 @@ import "reflect-metadata";
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import { stringify } from "yaml";
-import { declarePathParameters } from "../src/common/openapi/declare-path-parameters.js";
+import { buildOpenApiDocument } from "../src/common/openapi/build-openapi-document.js";
 import { createApp } from "../src/create-app.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -30,20 +29,7 @@ const OUTPUT_PATH = path.join(
 async function main(): Promise<void> {
   const app = await createApp();
 
-  const config = new DocumentBuilder()
-    .setTitle("Wire API")
-    .setDescription(
-      "Primary HTTP surface for the Wire AI-native team messaging platform. Generated from " +
-        "@nestjs/swagger decorators in apps/api, do not hand-edit. Regenerate with `bun run openapi:export`."
-    )
-    .setVersion("0.1.0")
-    .addCookieAuth("better-auth.session_token")
-    .build();
-
-  const document = declarePathParameters(
-    SwaggerModule.createDocument(app, config)
-  );
-  const yaml = stringify(document, { lineWidth: 100 });
+  const yaml = stringify(buildOpenApiDocument(app), { lineWidth: 100 });
 
   await writeFile(OUTPUT_PATH, yaml, "utf8");
   console.warn(`wrote ${OUTPUT_PATH}`);

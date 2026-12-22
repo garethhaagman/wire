@@ -96,7 +96,7 @@ export class ChannelDto implements Channel {
 
 export class CreateChannelRequestDto implements CreateChannelRequest {
   @ApiPropertyOptional({
-    example: "general",
+    example: "launch-planning",
     description:
       "Required for public/private channels; ignored for dm/group_dm",
   })
@@ -129,6 +129,7 @@ export class CreateChannelRequestDto implements CreateChannelRequest {
     type: [String],
     description:
       "Initial members besides you; required for dm (1) and group_dm (2-7)",
+    example: ["mem_64d9dea525ae84ef6f7bd361"],
   })
   @IsOptional()
   @IsArray()

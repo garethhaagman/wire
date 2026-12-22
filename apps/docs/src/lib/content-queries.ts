@@ -1,6 +1,7 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 import { useQuery } from "@tanstack/react-query";
-import { contentUrlFor } from "./doc-links.js";
+import type { ChangelogEntry } from "./changelog.js";
+import { contentUrlFor } from "./content-url.js";
 import type { ApiSpec } from "./openapi.js";
 import { parseApiSpec } from "./openapi.js";
 import { queryKeys } from "./query-keys.js";
@@ -15,6 +16,15 @@ const fetchText = async (url: string): Promise<string> => {
 
 const fetchApiSpec = async (): Promise<ApiSpec> =>
   parseApiSpec(await fetchText("/content/internal-docs/api/openapi.yaml"));
+
+const fetchChangelog = async (): Promise<ChangelogEntry[]> =>
+  JSON.parse(await fetchText("/content/changelog.json")) as ChangelogEntry[];
+
+export const useChangelog = (): UseQueryResult<ChangelogEntry[]> =>
+  useQuery({
+    queryKey: queryKeys.changelog.list(),
+    queryFn: fetchChangelog,
+  });
 
 export const useDoc = (pagePath: string): UseQueryResult<string> =>
   useQuery({

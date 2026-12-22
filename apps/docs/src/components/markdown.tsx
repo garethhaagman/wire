@@ -5,24 +5,32 @@ import { Link } from "react-router-dom";
 import rehypeSlug from "rehype-slug";
 import remarkGfm from "remark-gfm";
 import { resolveDocHref } from "@/lib/doc-links.js";
+import { CodeBlock } from "./code-block.js";
 import { MermaidDiagram } from "./mermaid-diagram.js";
 
 const REMARK_PLUGINS = [remarkGfm];
 const REHYPE_PLUGINS = [rehypeSlug];
 
-/** The diagram source when a fenced block is ```mermaid, otherwise undefined. */
-const mermaidSource = (node: ExtraProps["node"]): string | undefined => {
+const LANGUAGE_CLASS = /^language-(?<name>.+)$/u;
+
+/** The text and language of a fenced code block. */
+const fencedBlock = (
+  node: ExtraProps["node"]
+): { language: string; source: string } | undefined => {
   const code = node?.children[0];
   if (code?.type !== "element") {
     return;
   }
   const { className } = code.properties;
   const [text] = code.children;
-  return Array.isArray(className) &&
-    className.includes("language-mermaid") &&
-    text?.type === "text"
-    ? text.value
-    : undefined;
+  if (text?.type !== "text") {
+    return;
+  }
+  const names = Array.isArray(className) ? className : [];
+  const language = names
+    .map((name) => LANGUAGE_CLASS.exec(String(name))?.groups?.name)
+    .find((name) => name !== undefined);
+  return { language: language ?? "text", source: text.value };
 };
 
 const HeadingAnchor = ({
@@ -35,9 +43,7 @@ const HeadingAnchor = ({
       aria-label="Link to this section"
       className="heading-anchor"
       to={`#${id}`}
-    >
-      #
-    </Link>
+    />
   ) : null;
 
 const MarkdownLink = ({
@@ -78,8 +84,15 @@ const COMPONENTS: Components = {
     </h4>
   ),
   pre: ({ children, node }) => {
-    const source = mermaidSource(node);
-    return source ? <MermaidDiagram source={source} /> : <pre>{children}</pre>;
+    const block = fencedBlock(node);
+    if (!block) {
+      return <pre>{children}</pre>;
+    }
+    return block.language === "mermaid" ? (
+      <MermaidDiagram source={block.source} />
+    ) : (
+      <CodeBlock code={block.source.trimEnd()} language={block.language} />
+    );
   },
   table: ({ children }) => (
     <div className="overflow-x-auto">

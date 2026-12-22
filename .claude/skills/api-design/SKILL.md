@@ -19,6 +19,8 @@ Every endpoint in `apps/api` follows one set of conventions so an SDK only ever 
 cd apps/api && DATABASE_URL=... bun run openapi:export
 ```
 
+The export (`apps/api/src/common/openapi/`) also adds the response envelope, a full example for every request and response body, and the errors each endpoint can return. Never write those in a decorator: give each DTO field an `example` and the rest follows.
+
 ## Adding a new resource, checklist
 
 Use `internal-docs/api/workspaces` (well, `apps/api/src/workspaces/`) as the reference shape. For a resource `Foo`:
@@ -148,7 +150,7 @@ Full detail: `internal-docs/api/headers.md`.
 
 ## Pagination, filtering, sorting
 
-Collection endpoints take `@Query() query: PaginationQueryDto` (`page`, `per_page`, `sort`, `search`, all optional, typed and validated). Dynamic `filter[field]=value` params aren't bindable by a fixed DTO; read them with `parseFilterQuery(req.query)`. Full detail: `internal-docs/api/pagination.md`.
+Collection endpoints take `@Query() query: PaginationQueryDto` (`page`, `per_page`, `sort`, `search`, all optional, typed and validated). Dynamic `filter[field]=value` params aren't bindable by a fixed DTO; read them with `parseFilterQuery(req.query)`. `sort`, `search` and `filter` are accepted everywhere but left out of the spec, so declare each one the endpoint really reads with `@ApiQuery`, using `enum` or `type: Boolean` for fixed values. Full detail: `internal-docs/api/pagination.md`.
 
 ## Numeric data, number vs. string
 

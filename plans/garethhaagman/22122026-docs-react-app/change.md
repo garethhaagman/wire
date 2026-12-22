@@ -6,7 +6,7 @@
 
 ## Description of change
 
-A React app replaces the Docsify docs site. The header links to the internal docs and to an API reference. The app builds the API reference from the committed OpenAPI spec.
+A React app replaces the Docsify docs site. The header links to the internal docs and to an API reference. The app builds the API reference from the committed OpenAPI spec. A signed-in reader can send requests from it. The site also has a changelog built from `plans/`, and an `llms.txt` file that links to every page as Markdown.
 
 ## Implementation details
 
@@ -17,6 +17,12 @@ A React app replaces the Docsify docs site. The header links to the internal doc
 - `packages/ui/.storybook`, uses the shared theme and provides the icon registry. Its duplicate theme generator is gone.
 - `packages/eslint-config/react-app.js`, new shared lint rules for UI apps. `apps/web` and `apps/docs` both use it.
 - `apps/web`, imports the moved code from `@wire/ui`. Its appearance does not change.
+- `apps/api/src/common/openapi`, adds the response envelope, examples and errors to the exported spec. Responses from the API do not change.
+- `apps/api` query decorators, now list only the options an endpoint reads. No endpoint reads `sort`, three read `search`, and only `list_channels` reads filters. The API still accepts the others.
+- `apps/docs/src/lib/record-options.ts`, finds the list endpoint for each id in the spec. The request form uses it to offer the reader's own workspaces, channels and messages.
+- `DOCS_ORIGIN`, a new optional API setting. It lets the docs site sign in and send requests.
+- `packages/ui`, gains the spotlight search parts and `PasswordInput`, moved from `apps/web`.
+- `apps/mcp`, reads the data schema from inside the envelope.
 
 ## Trade-offs
 
@@ -29,6 +35,9 @@ A React app replaces the Docsify docs site. The header links to the internal doc
 - **Chosen:** one deployment for both sections, because the current docs service already exists. The site must stay private, because a public site would expose the internal docs too.
 - **Rejected:** a separate public API site, because nobody asked for public hosting yet.
 - **Chosen:** the existing Storybook in `packages/ui`, because it already covers the design system.
+- **Chosen:** examples built from the DTO fields at export, because the fields already have them. **Rejected:** examples written by hand for each endpoint, because they would go out of date.
+- **Chosen:** sign-in with the API's own session cookie, because it needs no new kind of credential. Requests act on real data, so the form says so and never preselects what a DELETE removes.
+- **Chosen:** optional filters start empty in the form, because a filter copied from an example can hide every result. The cURL example still shows them.
 
 ## User input
 
@@ -47,3 +56,19 @@ The user required the same tooling and no duplicate code:
 The user then replaced the switch with header links:
 
 > "also lets not have this be a switch, lets have a proper header with a link for the api reference"
+
+The user asked for readable pages, examples and live requests:
+
+> "also lets make the docs easier to read with syntax highlighting and pretty viewing. also lets make sure this api reference is generated from jsut the opneapi reference. include examples of the request and response (those should potenitally be in the openapi yaml already if not ) and if i log in to the site it lets me send requests."
+
+The user asked for the layout of a docs site they like, `llms.txt` and the changelog:
+
+> "incorporate styling elements (page layout, headers, effectively things that make this more readable, easeier to use etc, easily navigable). also autmoatically generate the llms.txt with the links for all the individual pages of the docs so that an agent can easily navigate the docs. like this for the docs site - including the changelog from out internal changelog on this repo"
+
+The user corrected the method badges:
+
+> "these labels should be the same width and centered text"
+
+The user then corrected the endpoint pages and the request form:
+
+> "we dont need to inline the example line if we show the ocmplete example on the right.remove these. also  on endpoints that require authentication indicate this more ssublty and in. adiferent place - also prettify example requests so they done overflow the container as they do now. send request should be better lcocated and we should prefill the request not show an empty modal. we should have dropdowns where there are clear enumu options for example and supported options"

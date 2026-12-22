@@ -2,34 +2,91 @@ import { readdirSync, readFileSync } from "node:fs";
 import { relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Plugin } from "vite";
+import {
+  API_MARKDOWN_URL,
+  apiOverviewMarkdown,
+  operationMarkdown,
+  operationMarkdownUrl,
+} from "./src/lib/api-markdown.js";
+import {
+  CHANGELOG_MARKDOWN_URL,
+  changelogMarkdown,
+  isChangelogRecord,
+  newestFirst,
+  parseChangelogEntry,
+} from "./src/lib/changelog.js";
+import { buildLlmsTxt } from "./src/lib/llms-txt.js";
+import { parseApiSpec } from "./src/lib/openapi.js";
 
 const REPO_ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const INTERNAL_DOCS_DIR = resolve(REPO_ROOT, "internal-docs");
+const CHANGELOG_DIR = resolve(REPO_ROOT, "plans");
+const README = resolve(REPO_ROOT, "README.md");
+const SPEC_FILE = "internal-docs/api/openapi.yaml";
 const PUBLISHED_EXTENSION = /\.(?:md|yaml)$/u;
-const CONTENT_PREFIX = "/content/";
 
-/**
- * The full allowlist of repo files the site exposes, as repo-relative POSIX
- * paths. Nothing outside this list is ever served, so a crafted URL cannot
- * reach .env files or source.
- */
-const listContentFiles = (): string[] => {
-  const internalDocs = readdirSync(INTERNAL_DOCS_DIR, {
-    recursive: true,
-    withFileTypes: true,
-  })
-    .filter((entry) => entry.isFile() && PUBLISHED_EXTENSION.test(entry.name))
+const readRepoFile = (file: string): string =>
+  readFileSync(resolve(REPO_ROOT, file), "utf8");
+
+/** Every file under a directory, as repo-relative POSIX paths. */
+const listFiles = (directory: string): string[] =>
+  readdirSync(directory, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
     .map((entry) =>
       relative(REPO_ROOT, resolve(entry.parentPath, entry.name))
         .split(sep)
         .join("/")
     );
-  return ["README.md", ...internalDocs];
+
+/**
+ * Everything the site publishes besides the app, keyed by its path on the site.
+ * Nothing outside this map is ever served, so a crafted URL cannot reach .env
+ * files or source.
+ */
+export const buildSiteContent = async (): Promise<Map<string, string>> => {
+  const records = listFiles(CHANGELOG_DIR).filter(isChangelogRecord);
+  const repoFiles = [
+    "README.md",
+    ...listFiles(INTERNAL_DOCS_DIR).filter((file) =>
+      PUBLISHED_EXTENSION.test(file)
+    ),
+    ...records,
+  ];
+  const content = new Map(
+    repoFiles.map((file) => [`content/${file}`, readRepoFile(file)])
+  );
+
+  const changelog = newestFirst(
+    records.map((file) => parseChangelogEntry(file, readRepoFile(file)))
+  );
+  content.set("content/changelog.json", JSON.stringify(changelog));
+  content.set(CHANGELOG_MARKDOWN_URL.slice(1), changelogMarkdown(changelog));
+
+  const spec = await parseApiSpec(readRepoFile(SPEC_FILE));
+  content.set(API_MARKDOWN_URL.slice(1), apiOverviewMarkdown(spec));
+  for (const operation of spec.groups.flatMap((group) => group.operations)) {
+    content.set(
+      operationMarkdownUrl(operation.id).slice(1),
+      operationMarkdown(operation, spec)
+    );
+  }
+
+  content.set(
+    "llms.txt",
+    buildLlmsTxt({
+      changelog,
+      readPage: (path) =>
+        readRepoFile(path === "/" ? "README.md" : path.slice(1)),
+      spec,
+    })
+  );
+  return content;
 };
 
 /**
- * Publishes the repo's README, internal-docs markdown, and OpenAPI spec under
- * `/content/*`: read from disk in dev, copied into `dist/content` on build.
+ * Publishes the repo's docs, changelog and OpenAPI spec under `/content/*`,
+ * with a Markdown page per endpoint and `/llms.txt` generated from them: built
+ * on request in dev, written into `dist` on build.
  *
  * The prefix keeps raw files apart from page routes. A page lives at
  * `/internal-docs/api/errors.md`, so serving the raw file at that same URL
@@ -38,7 +95,7 @@ const listContentFiles = (): string[] => {
 export const wireContentPlugin = (): Plugin => ({
   name: "wire-content",
   configureServer(server) {
-    server.watcher.add([INTERNAL_DOCS_DIR, resolve(REPO_ROOT, "README.md")]);
+    server.watcher.add([INTERNAL_DOCS_DIR, CHANGELOG_DIR, README]);
     server.watcher.on("change", (file) => {
       if (PUBLISHED_EXTENSION.test(file)) {
         server.ws.send({ type: "full-reload" });
@@ -47,27 +104,36 @@ export const wireContentPlugin = (): Plugin => ({
 
     server.middlewares.use((req, res, next) => {
       const { pathname } = new URL(req.url ?? "/", "http://docs.local");
-      if (!pathname.startsWith(CONTENT_PREFIX)) {
+      if (!(pathname.startsWith("/content/") || pathname === "/llms.txt")) {
         next();
         return;
       }
-      const file = pathname.slice(CONTENT_PREFIX.length);
-      if (!listContentFiles().includes(file)) {
-        res.statusCode = 404;
-        res.end("Not found");
-        return;
-      }
-      res.setHeader("Content-Type", "text/plain; charset=utf-8");
-      res.end(readFileSync(resolve(REPO_ROOT, file)));
+      buildSiteContent()
+        .then((content) => {
+          const source = content.get(pathname.slice(1));
+          res.statusCode = source === undefined ? 404 : 200;
+          res.setHeader("Content-Type", "text/plain; charset=utf-8");
+          res.end(source ?? "Not found");
+        })
+        .catch(next);
     });
   },
-  generateBundle() {
-    for (const file of listContentFiles()) {
-      this.emitFile({
-        type: "asset",
-        fileName: `content/${file}`,
-        source: readFileSync(resolve(REPO_ROOT, file)),
-      });
+  configurePreviewServer(server) {
+    // Without a charset, browsers guess one and can garble the Markdown.
+    server.middlewares.use((req, res, next) => {
+      const { pathname } = new URL(req.url ?? "/", "http://docs.local");
+      const isMarkdown =
+        pathname === "/llms.txt" ||
+        (pathname.startsWith("/content/") && pathname.endsWith(".md"));
+      if (isMarkdown) {
+        res.setHeader("Content-Type", "text/plain; charset=utf-8");
+      }
+      next();
+    });
+  },
+  async generateBundle() {
+    for (const [fileName, source] of await buildSiteContent()) {
+      this.emitFile({ type: "asset", fileName, source });
     }
   },
 });

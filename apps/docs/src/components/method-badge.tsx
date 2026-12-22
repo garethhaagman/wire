@@ -13,13 +13,14 @@ const VARIANT_BY_METHOD: Record<
   put: "outline",
 };
 
+/** Every method gets the width of the longest one, so lists of them line up. */
 export const MethodBadge = ({
   method,
 }: {
   method: HttpMethod;
 }): React.JSX.Element => (
   <Badge
-    className="shrink-0 font-mono uppercase"
+    className="w-14 shrink-0 px-0 font-mono text-[0.6875rem] uppercase"
     variant={VARIANT_BY_METHOD[method]}
   >
     {method}

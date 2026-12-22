@@ -1,10 +1,8 @@
+import { isChangelogRecord } from "./changelog.js";
+
 const REPO_URL = "https://github.com/garethhaagman/wire/blob/main";
 const HAS_SCHEME = /^[a-z][a-z\d+.-]*:/iu;
 const ORIGIN = "http://docs.local";
-
-/** The page at `/` renders the repo README; every other page path is a repo path. */
-export const contentUrlFor = (pagePath: string): string =>
-  pagePath === "/" ? "/content/README.md" : `/content${pagePath}`;
 
 /**
  * Maps a link written for the repo on disk to where it lives on this site.
@@ -20,6 +18,9 @@ export const resolveDocHref = (pagePath: string, href: string): string => {
   }
   if (pathname === "/internal-docs/api/openapi.yaml") {
     return "/api";
+  }
+  if (isChangelogRecord(pathname.slice(1))) {
+    return `${pathname}${hash}`;
   }
   if (!pathname.startsWith("/internal-docs/")) {
     return `${REPO_URL}${pathname}${hash}`;

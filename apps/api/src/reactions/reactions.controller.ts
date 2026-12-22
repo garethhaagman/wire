@@ -72,7 +72,13 @@ export class ReactionsController {
   })
   @RequirePermission("delete", "Reaction")
   @HttpCode(HttpStatus.OK)
-  @ApiQuery({ name: "emoji", required: true })
+  @ApiQuery({
+    name: "emoji",
+    required: true,
+    type: String,
+    description: "The emoji to remove",
+    example: "👍",
+  })
   @ApiOkResponse({ schema: { type: "null" } })
   async remove(
     @CurrentActor() actor: WorkspaceActor,

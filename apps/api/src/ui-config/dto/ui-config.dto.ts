@@ -538,6 +538,6 @@ export class UiConfigResourceDto implements UiConfigResource {
   })
   resolved!: UiConfigResource["resolved"];
 
-  @ApiProperty({ type: [String] })
+  @ApiProperty({ type: [String], example: [] })
   warnings!: string[];
 }

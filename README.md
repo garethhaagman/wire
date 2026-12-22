@@ -81,6 +81,8 @@ make dev     # Postgres + Redis in Docker, migrations, seed, then api + web + do
 | Storybook (`@wire/ui`) | [http://localhost:6006](http://localhost:6006)           |
 | MCP (streamable HTTP)  | [http://127.0.0.1:3002/mcp](http://127.0.0.1:3002/mcp)   |
 
+To send requests from the docs site, the API must list the site in `DOCS_ORIGIN`. New `.env` files have it. Add `DOCS_ORIGIN=http://localhost:3000` to an older `apps/api/.env`, because `make setup` never changes a file that exists.
+
 Run `make help` for every target, including `make dev-api`, `make dev-web`, `make dev-mcp`, `make dev-storybook` to run a single app, and `make docker-up` to run the whole stack in containers instead (no hot reload). After OpenAPI changes, run `make mcp-generate` so `apps/mcp/tools.snapshot.json` stays in sync (`make mcp-check` / CI fail on drift).
 
 ### Checks

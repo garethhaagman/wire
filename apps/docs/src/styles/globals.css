@@ -7,7 +7,7 @@
  */
 @layer components {
   .doc-prose {
-    @apply text-foreground text-sm leading-7 wrap-break-word;
+    @apply text-foreground text-[0.9375rem] leading-7 wrap-break-word;
   }
 
   .doc-prose > * + * {
@@ -15,7 +15,7 @@
   }
 
   .doc-prose :is(h1, h2, h3, h4) {
-    @apply scroll-mt-20 font-semibold tracking-tight;
+    @apply scroll-mt-28 font-semibold tracking-tight;
   }
 
   .doc-prose h1 {
@@ -23,15 +23,15 @@
   }
 
   .doc-prose h2 {
-    @apply border-border mt-10 border-b pb-2 text-xl;
+    @apply border-border mt-12 border-b pb-2 text-xl;
   }
 
   .doc-prose h3 {
-    @apply mt-8 text-base;
+    @apply mt-8 text-lg;
   }
 
   .doc-prose h4 {
-    @apply mt-6 text-sm;
+    @apply mt-6 text-base;
   }
 
   .doc-prose a:not(.heading-anchor) {
@@ -40,6 +40,11 @@
 
   .doc-prose .heading-anchor {
     @apply text-muted-foreground ml-2 opacity-0 focus-visible:opacity-100;
+  }
+
+  /* Generated, so the heading's own text stays clean for the page contents. */
+  .doc-prose .heading-anchor::before {
+    content: "#";
   }
 
   .doc-prose :is(h2, h3, h4):hover .heading-anchor {
@@ -54,8 +59,12 @@
     @apply list-decimal pl-6;
   }
 
+  .doc-prose :is(ul, ol) {
+    @apply marker:text-muted-foreground;
+  }
+
   .doc-prose li + li {
-    @apply mt-1;
+    @apply mt-1.5;
   }
 
   .doc-prose blockquote {
@@ -71,22 +80,26 @@
   }
 
   .doc-prose :not(pre) > code {
-    @apply bg-muted rounded-sm px-1 py-0.5 font-mono text-xs;
-  }
-
-  .doc-prose pre {
-    @apply border-border bg-card overflow-x-auto rounded-lg border p-4 font-mono text-xs leading-6;
+    @apply bg-muted rounded-sm px-1.5 py-0.5 font-mono text-[0.85em];
   }
 
   .doc-prose table {
-    @apply w-full border-collapse text-left;
+    @apply w-full border-collapse text-left text-sm leading-6;
   }
 
   .doc-prose :is(th, td) {
-    @apply border-border border-b px-3 py-2 align-top;
+    @apply border-border border-b px-3 py-2.5 align-top;
   }
 
   .doc-prose th {
-    @apply text-muted-foreground text-xs font-medium;
+    @apply bg-muted/50 text-xs font-medium;
+  }
+
+  .code-token {
+    color: var(--shiki-light);
+  }
+
+  .dark .code-token {
+    color: var(--shiki-dark);
   }
 }

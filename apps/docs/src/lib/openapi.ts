@@ -1,3 +1,5 @@
+import type { NavItem } from "./nav.js";
+
 export type HttpMethod = "delete" | "get" | "patch" | "post" | "put";
 
 const HTTP_METHODS: readonly HttpMethod[] = [
@@ -34,35 +36,64 @@ export interface ParameterObject {
   schema?: SchemaObject;
 }
 
-type JsonContent = Record<string, { schema?: SchemaObject }>;
+type JsonContent = Record<string, { example?: unknown; schema?: SchemaObject }>;
+
+interface SecurityScheme {
+  description?: string;
+  in?: string;
+  name?: string;
+  type: string;
+}
+
+interface ResponseObject {
+  $ref?: string;
+  content?: JsonContent;
+  description?: string;
+}
 
 interface OperationObject {
   operationId: string;
   parameters?: ParameterObject[];
   requestBody?: { content: JsonContent; required?: boolean };
-  responses: Record<string, { content?: JsonContent; description?: string }>;
+  responses: Record<string, ResponseObject>;
   security?: Record<string, string[]>[];
   summary?: string;
   tags?: string[];
 }
 
 interface OpenApiDocument {
-  components: { schemas: Record<string, SchemaObject> };
-  info: { title: string; version: string };
+  components: {
+    responses?: Record<string, ResponseObject>;
+    schemas: Record<string, SchemaObject>;
+    securitySchemes?: Record<string, SecurityScheme>;
+  };
+  info: { description?: string; title: string; version: string };
   paths: Record<string, Partial<Record<HttpMethod, OperationObject>>>;
 }
 
+/** A failure the endpoint can answer with. Every one has the same body shape. */
+export interface ApiError {
+  code: string;
+  description: string;
+  status: string;
+}
+
 export interface ApiResponse {
+  description: string;
+  example: unknown;
   schema: SchemaObject | undefined;
   status: string;
 }
 
 export interface ApiOperation {
+  errors: ApiError[];
   id: string;
   method: HttpMethod;
   parameters: ParameterObject[];
   path: string;
-  requestBody: { required: boolean; schema: SchemaObject } | undefined;
+  requestBody:
+    | { example: unknown; required: boolean; schema: SchemaObject }
+    | undefined;
   requiresAuth: boolean;
   responses: ApiResponse[];
   summary: string;
@@ -76,14 +107,20 @@ export interface ApiTagGroup {
 }
 
 export interface ApiSpec {
+  /** Markdown, shown as the overview page. */
+  description: string;
   groups: ApiTagGroup[];
   schemas: Record<string, SchemaObject>;
+  /** The cookie that carries the session, when the spec declares one. */
+  sessionCookie: { description: string; name: string } | undefined;
   title: string;
   version: string;
 }
 
 const JSON_MEDIA_TYPE = "application/json";
+const RESPONSE_REF_PREFIX = "#/components/responses/";
 const SCHEMA_REF_PREFIX = "#/components/schemas/";
+const SUCCESS_STATUS = /^2/u;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null;
@@ -101,30 +138,50 @@ const titleFromOperationId = (operationId: string): string => {
   return `${words.charAt(0).toUpperCase()}${words.slice(1)}`;
 };
 
+const errorCodeOf = (example: unknown): string =>
+  isRecord(example) && isRecord(example.error)
+    ? String(example.error.code ?? "")
+    : "";
+
 const toApiOperation = (
+  components: OpenApiDocument["components"],
   path: string,
   method: HttpMethod,
   operation: OperationObject
 ): ApiOperation => {
-  const bodySchema = operation.requestBody?.content[JSON_MEDIA_TYPE]?.schema;
+  const body = operation.requestBody?.content[JSON_MEDIA_TYPE];
+  const responses = Object.entries(operation.responses).map(
+    ([status, response]) => {
+      const { content, description = "" } = response.$ref
+        ? (components.responses?.[
+            response.$ref.replace(RESPONSE_REF_PREFIX, "")
+          ] ?? {})
+        : response;
+      const { example, schema } = content?.[JSON_MEDIA_TYPE] ?? {};
+      return { description, example, schema, status };
+    }
+  );
   return {
+    errors: responses
+      .filter(({ status }) => !SUCCESS_STATUS.test(status))
+      .map(({ description, example, status }) => ({
+        code: errorCodeOf(example),
+        description,
+        status,
+      })),
     id: operation.operationId,
     method,
     parameters: operation.parameters ?? [],
     path,
-    requestBody: bodySchema
+    requestBody: body?.schema
       ? {
+          example: body.example,
           required: operation.requestBody?.required ?? false,
-          schema: bodySchema,
+          schema: body.schema,
         }
       : undefined,
     requiresAuth: (operation.security ?? []).length > 0,
-    responses: Object.entries(operation.responses).map(
-      ([status, response]) => ({
-        status,
-        schema: response.content?.[JSON_MEDIA_TYPE]?.schema,
-      })
-    ),
+    responses: responses.filter(({ status }) => SUCCESS_STATUS.test(status)),
     summary: operation.summary ?? "",
     tag: operation.tags?.[0] ?? "Other",
     title: titleFromOperationId(operation.operationId),
@@ -139,17 +196,32 @@ const toApiSpec = (document: OpenApiDocument): ApiSpec => {
       if (!operation) {
         continue;
       }
-      const apiOperation = toApiOperation(path, method, operation);
+      const apiOperation = toApiOperation(
+        document.components,
+        path,
+        method,
+        operation
+      );
       const group = operationsByTag.get(apiOperation.tag) ?? [];
       group.push(apiOperation);
       operationsByTag.set(apiOperation.tag, group);
     }
   }
+  const cookieScheme = Object.values(
+    document.components.securitySchemes ?? {}
+  ).find((scheme) => scheme.type === "apiKey" && scheme.in === "cookie");
   return {
+    description: document.info.description ?? "",
     groups: [...operationsByTag]
       .map(([tag, operations]) => ({ tag, operations }))
       .sort((a, b) => a.tag.localeCompare(b.tag)),
     schemas: document.components.schemas,
+    sessionCookie: cookieScheme?.name
+      ? {
+          description: cookieScheme.description ?? "",
+          name: cookieScheme.name,
+        }
+      : undefined,
     title: document.info.title,
     version: document.info.version,
   };
@@ -166,6 +238,21 @@ export const parseApiSpec = async (source: string): Promise<ApiSpec> => {
   }
   return toApiSpec(document);
 };
+
+/** The page an operation is documented on. */
+export const operationPath = (operationId: string): string =>
+  `/api/${operationId}`;
+
+/** Every API reference page in reading order. */
+export const apiPages = (spec: ApiSpec): NavItem[] => [
+  { label: "Overview", path: "/api" },
+  ...spec.groups.flatMap(({ operations }) =>
+    operations.map(({ id, title }) => ({
+      label: title,
+      path: operationPath(id),
+    }))
+  ),
+];
 
 export const findOperation = (
   spec: ApiSpec,

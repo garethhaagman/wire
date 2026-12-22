@@ -2,7 +2,12 @@ import { describe, expect, test } from "bun:test";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { resolveDocHref } from "./doc-links.js";
-import { filterNavSections, findNavItem, NAV_SECTIONS } from "./nav.js";
+import {
+  adjacentPages,
+  filterNavSections,
+  findNavItem,
+  NAV_SECTIONS,
+} from "./nav.js";
 
 const REPO_ROOT = resolve(import.meta.dir, "../../../..");
 const MARKDOWN_LINK = /\]\((?<href>[^)\s]+)\)/gu;
@@ -13,6 +18,12 @@ const internalDocs = readdirSync(resolve(REPO_ROOT, "internal-docs"), {
 })
   .map((file) => `/internal-docs/${String(file)}`)
   .filter((path) => path.endsWith(".md"));
+
+const changelogRecords = readdirSync(resolve(REPO_ROOT, "plans"), {
+  recursive: true,
+})
+  .map((file) => `/plans/${String(file)}`)
+  .filter((path) => path.endsWith("/change.md"));
 
 describe("nav", () => {
   test("lists every internal-docs page exactly once", () => {
@@ -31,6 +42,16 @@ describe("nav", () => {
     ]);
     expect(filterNavSections("mcp")[0]?.items.length).toBe(4);
     expect(filterNavSections("no such page")).toEqual([]);
+  });
+});
+
+test("pages link to the ones before and after them", () => {
+  const [first, second] = NAV_SECTIONS[0]?.items ?? [];
+  expect(adjacentPages("/")).toEqual({ next: first, previous: undefined });
+  expect(adjacentPages(first?.path ?? "").next).toEqual(second);
+  expect(adjacentPages("/missing")).toEqual({
+    next: undefined,
+    previous: undefined,
   });
 });
 
@@ -63,14 +84,16 @@ describe("doc links", () => {
 
   test("every in-app link in the docs points at a page that exists", () => {
     const broken: string[] = [];
-    for (const page of ["/", ...internalDocs]) {
+    for (const page of ["/", ...internalDocs, ...changelogRecords]) {
       const file = resolve(REPO_ROOT, page === "/" ? "README.md" : `.${page}`);
       const source = readFileSync(file, "utf8").replace(FENCED_CODE, "");
       for (const { groups } of source.matchAll(MARKDOWN_LINK)) {
         const target = resolveDocHref(page, groups?.href ?? "");
         const [path = ""] = target.split("#");
         const isInApp = path.startsWith("/") && path !== "/api";
-        if (isInApp && !findNavItem(path)) {
+        const isPublished =
+          findNavItem(path) ?? existsSync(resolve(REPO_ROOT, `.${path}`));
+        if (isInApp && !isPublished) {
           broken.push(`${page} -> ${groups?.href}`);
         }
       }

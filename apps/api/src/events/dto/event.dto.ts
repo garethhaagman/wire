@@ -1,5 +1,9 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
-import type { PresenceEntry, WireEvent } from "@wire/types";
+import {
+  type PresenceEntry,
+  WIRE_EVENT_TYPES,
+  type WireEvent,
+} from "@wire/types";
 import { Transform, Type } from "class-transformer";
 import {
   IsArray,
@@ -64,7 +68,8 @@ function toStringArray(value: unknown): string[] | undefined {
 
 export class StreamQueryDto {
   @ApiPropertyOptional({
-    type: [String],
+    enum: [...WIRE_EVENT_TYPES, "typing", "presence.online"],
+    isArray: true,
     description: "Only deliver these event types (comma-separated or repeated)",
   })
   @IsOptional()

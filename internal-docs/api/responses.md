@@ -95,4 +95,6 @@ Controllers return plain data; the envelope is applied automatically by `Respons
 
 For paginated collections, return a `PaginatedResult` (`apps/api/src/common/dto/paginated-result.ts`) instead of a raw array; the interceptor reads it to populate `meta.pagination`.
 
+The OpenAPI spec shows the full body too. `apps/api/src/common/openapi/` wraps every documented JSON response in the envelope and builds its example from the `example` on each DTO field when the spec is exported, so controllers and DTOs still describe only the data they return.
+
 `@wire/eslint-plugin-wire-api`'s `no-manual-envelope` rule flags any controller/service that hand-builds an object shaped like the envelope: that always indicates a bug (double-wrapping) rather than intentional code.

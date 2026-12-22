@@ -1,7 +1,8 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
-import type {
-  CreateWebhookEndpointRequest,
-  WebhookEndpoint,
+import {
+  type CreateWebhookEndpointRequest,
+  type WebhookEndpoint,
+  WIRE_EVENT_TYPES,
 } from "@wire/types";
 import {
   ArrayMaxSize,
@@ -23,7 +24,10 @@ export class WebhookEndpointDto implements WebhookEndpoint {
   @ApiProperty({ example: "https://example.com/webhooks/wire" })
   url!: string;
 
-  @ApiProperty({ type: [String] })
+  @ApiProperty({
+    type: [String],
+    example: ["message.created", "thread.reply"],
+  })
   enabledEvents!: string[];
 
   @ApiProperty({
@@ -62,7 +66,8 @@ export class CreateWebhookEndpointRequestDto
   url!: string;
 
   @ApiProperty({
-    type: [String],
+    enum: [...WIRE_EVENT_TYPES, "*"],
+    isArray: true,
     example: ["message.created", "thread.reply"],
     description: 'Event types, or "*" for all',
   })
@@ -75,6 +80,7 @@ export class CreateWebhookEndpointRequestDto
   @ApiPropertyOptional({
     type: [String],
     description: "Only deliver channel events from these channels",
+    example: ["ch_01jd5x0k8f3v8q2m7n4r6t9w1y"],
   })
   @IsOptional()
   @IsArray()

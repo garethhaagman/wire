@@ -17,6 +17,7 @@ import {
   ApiHeader,
   ApiOkResponse,
   ApiOperation,
+  ApiQuery,
   ApiTags,
 } from "@nestjs/swagger";
 import type { Organization, OrgMember, Workspace } from "@wire/types";
@@ -158,6 +159,13 @@ export class OrganizationsController {
       "List the members of the organization, optionally filtered by a search term",
   })
   @RequirePermission("read", "OrgMember")
+  @ApiQuery({
+    name: "search",
+    required: false,
+    type: String,
+    description: "Only members whose name or email contains this text",
+    example: "ada",
+  })
   @ApiOkResponse({ type: OrgMemberDto, isArray: true })
   async listMembers(
     @CurrentOrgActor() actor: OrgActor,

@@ -37,7 +37,7 @@ export const PageNotFound = ({
         <Link to={homePath}>{homeLabel}</Link>
       </Button>
     }
-    description="It may have moved. Search the sidebar to find it."
+    description="It may have moved. Press / to search for it."
     figure="query"
     title="No page at this address"
   />

@@ -30,6 +30,11 @@ export default [
     },
   },
   {
+    // Documents the envelope for the OpenAPI spec, and never sends one.
+    files: ["src/common/openapi/**/*.ts"],
+    rules: { "wire-api/no-manual-envelope": "off" },
+  },
+  {
     files: ["src/**/dto/*.dto.ts"],
     plugins: { "wire-api": wireApi },
     rules: {

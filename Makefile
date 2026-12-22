@@ -1,7 +1,7 @@
 .DEFAULT_GOAL := help
 COMPOSE := docker compose
 DOCKER_STACK := $(COMPOSE) --profile docker
-ENV_DIRS := apps/api apps/web apps/mcp apps/worker packages/db
+ENV_DIRS := apps/api apps/web apps/docs apps/mcp apps/worker packages/db
 
 .PHONY: help setup env dev dev-api dev-web dev-docs dev-mcp dev-storybook dev-worker \
 	db db-down migrate seed clean \
@@ -40,7 +40,7 @@ dev-api: env db ## Run only the API (plus Postgres + Redis)
 dev-web: env ## Run only the web app
 	bun run dev:web
 
-dev-docs: ## Run only the docs site (internal docs + API reference)
+dev-docs: env ## Run only the docs site (internal docs + API reference)
 	bun run dev:docs
 
 dev-mcp: env ## Run only the MCP server (expects the API at WIRE_API_URL)

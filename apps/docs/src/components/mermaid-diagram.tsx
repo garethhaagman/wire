@@ -1,11 +1,15 @@
 import { useEffect, useRef, useState } from "react";
+import { useIsDark } from "@/lib/theme.js";
 
 /** Mermaid computes shades from its theme colors, so it needs real values, not `var(--card)`. */
-const readThemeVariables = (): Record<string, string> => {
+const readThemeVariables = (
+  isDark: boolean
+): Record<string, string | boolean> => {
   const styles = getComputedStyle(document.documentElement);
   const token = (name: string): string => styles.getPropertyValue(name).trim();
   return {
     background: token("--background"),
+    darkMode: isDark,
     fontFamily: token("--font-sans"),
     lineColor: token("--muted-foreground"),
     primaryBorderColor: token("--border"),
@@ -19,6 +23,7 @@ const readThemeVariables = (): Record<string, string> => {
 const renderInto = async (
   container: HTMLElement,
   source: string,
+  isDark: boolean,
   isCurrent: () => boolean
 ): Promise<void> => {
   // Large, and only two pages have diagrams.
@@ -29,7 +34,7 @@ const renderInto = async (
   mermaid.initialize({
     startOnLoad: false,
     theme: "base",
-    themeVariables: readThemeVariables(),
+    themeVariables: readThemeVariables(isDark),
   });
   container.textContent = source;
   delete container.dataset.processed;
@@ -41,6 +46,7 @@ export const MermaidDiagram = ({
 }: {
   source: string;
 }): React.JSX.Element => {
+  const isDark = useIsDark();
   const containerRef = useRef<HTMLDivElement>(null);
   const [hasFailed, setHasFailed] = useState(false);
 
@@ -50,7 +56,7 @@ export const MermaidDiagram = ({
       return;
     }
     let isCurrent = true;
-    renderInto(container, source, () => isCurrent).catch(() => {
+    renderInto(container, source, isDark, () => isCurrent).catch(() => {
       if (isCurrent) {
         setHasFailed(true);
       }
@@ -58,7 +64,7 @@ export const MermaidDiagram = ({
     return () => {
       isCurrent = false;
     };
-  }, [source]);
+  }, [isDark, source]);
 
   if (hasFailed) {
     return (

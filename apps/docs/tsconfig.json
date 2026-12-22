@@ -13,5 +13,10 @@
     },
     "types": ["vite/client", "bun"]
   },
-  "include": ["src", "vite.config.ts", "vite-plugin-content.ts"]
+  "include": [
+    "src",
+    "vite.config.ts",
+    "vite-plugin-content.ts",
+    "vite-plugin-content.test.ts"
+  ]
 }

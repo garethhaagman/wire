@@ -7,6 +7,7 @@ export interface ApiServiceArgs {
   authSecret: pulumi.Input<string>;
   databaseUrl: pulumi.Input<string>;
   dependsOn?: pulumi.Resource[];
+  docsOrigin: pulumi.Input<string>;
   networkName: pulumi.Input<string>;
   port: pulumi.Input<number>;
   redisUrl: pulumi.Input<string>;
@@ -42,6 +43,7 @@ export function createApiService(
         pulumi.interpolate`APP_SECRET=${args.appSecret}`,
         pulumi.interpolate`BETTER_AUTH_URL=http://localhost:${args.port}`,
         pulumi.interpolate`WEB_ORIGIN=${args.webOrigin}`,
+        pulumi.interpolate`DOCS_ORIGIN=${args.docsOrigin}`,
       ],
       ports: [{ internal: INTERNAL_PORT, external: args.port }],
       networksAdvanced: [{ name: args.networkName, aliases: ["api"] }],
