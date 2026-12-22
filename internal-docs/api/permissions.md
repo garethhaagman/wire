@@ -54,12 +54,12 @@ One subject per controller/resource. `manage` is CASL's wildcard action (implies
 
 ## Role composition
 
-Workspace member roles `owner` and `admin` map to the CASL `admin` role; `member` and `guest` map to `member`.
+Workspace member roles `owner` and `admin` map to the CASL `admin` role; `member` and `guest` map to `member`. On an org-scoped route, org roles `owner` and `admin` map to `admin` the same way (see Organization scope below).
 
 | Subject          | admin  | member                                                                                                                    |
 | ---------------- | ------ | ------------------------------------------------------------------------------------------------------------------------- |
-| Organization     | manage | create, read (renaming needs the org-level admin/owner role, checked in the service)                                      |
-| OrgMember        | manage | read (inviting, re-roling, and removing need the org-level admin/owner role)                                              |
+| Organization     | manage | create, read (a plain org member cannot rename; org owner/admin resolves to `admin`)                                      |
+| OrgMember        | manage | read (inviting, re-roling, and removing need org owner/admin, which resolves to `admin`)                                  |
 | Workspace        | manage | create, read                                                                                                              |
 | Member           | manage | read, update (**not** create; inviting is admin-only); the service limits non-admins to their own `displayName`           |
 | Channel          | manage | create, read, update (archive/unarchive (`delete`) is admin-only; renaming requires channel membership)                   |
@@ -119,4 +119,6 @@ Sources: `workspace` / `channel` / `message` / `file` (route param), `bodyChanne
 
 One layer up the tenancy tree, a route with an `:orgId` param (or an explicit `@OrgScope({ from: "org", param })` / `@OrgScope({ from: "bodyOrg", field })`) additionally requires an active **organization** membership, resolved by `OrgMemberResolverService` with the same Redis caching and email-claim behaviour as workspace membership. Non-members get 404, not 403, for the same reason. Handlers read it with `@CurrentOrgActor()`, which fails loudly with `INTERNAL_ERROR` if the route declared no org scope.
 
-**Org-level roles are not CASL roles.** `defineAbilityFor(role)` receives a role derived from _workspace_ membership, so it cannot express "admin of this organization". The `Organization`/`OrgMember` CASL rules therefore gate only the _kind_ of operation; whether the caller is an org admin or owner is checked in `OrganizationsService` against `actor.orgMember.role` (helper: `isOrgAdmin`). This mirrors the existing split where per-row rules ("own message", "last owner") live in services rather than in CASL.
+Org role maps into the same two CASL roles as workspace role: an org `owner` or `admin` resolves to `admin`, a plain org `member` to `member`. Most org-scoped routes carry no workspace, so without this an org owner would fall through to the default `member` role and be denied its own admin-only routes. Which organization that `admin` role applies to is already pinned by the resolved `orgId`, so it grants nothing outside that org.
+
+CASL still only decides whether the _kind_ of operation is allowed. Rules needing the specific org role beyond admin-vs-member, "only an owner can grant the owner role" and "an organization must keep at least one owner", stay in `OrganizationsService` against `actor.orgMember.role` (helper: `isOrgAdmin`), the same way per-row workspace rules ("own message", "last owner") live in `MembersService`.

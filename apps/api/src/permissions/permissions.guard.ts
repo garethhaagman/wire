@@ -115,6 +115,13 @@ export class PermissionsGuard implements CanActivate {
       if (!orgMember) {
         throw new NotFoundException("The requested resource does not exist.");
       }
+      // An org-scoped route usually has no workspace, so `role` would otherwise
+      // stay "member" and CASL would deny an org owner its own admin-only routes.
+      // Org owner/admin maps to the CASL admin role exactly as workspace
+      // owner/admin does; which org it applies to is already pinned by orgId.
+      if (orgMember.role === "owner" || orgMember.role === "admin") {
+        role = "admin";
+      }
     }
 
     req.actor = {

@@ -50,14 +50,16 @@ members and their own roles.
 - **Rejected:** reusing `members` with a nullable `workspace_id`. Cheaper to
   write, but it removes a real database guarantee and makes every existing
   workspace-scoped query subtly wrong unless it adds a null check.
-- **Chosen:** org role checks in `OrganizationsService`, not CASL. The CASL
-  ability is built from workspace membership, so it cannot express "admin of this
-  org". This matches how per-row rules ("own message", "last owner") already live
-  in services.
-- **Rejected:** adding org roles to the CASL `Role` union. That union is derived
-  from `Member.role` in the guard; a third value would need a second, parallel
-  role-resolution path through the same ability factory, and the two would be easy
-  to confuse at a call site.
+- **Chosen:** map org `owner`/`admin` onto the existing CASL `admin` role in the
+  guard, and keep the finer rules in `OrganizationsService`. Live testing caught a
+  real bug here: the first version left org role out of CASL entirely, so an
+  org-scoped route (which has no workspace) fell through to the default `member`
+  role and denied an org owner its own admin-only routes. The role is scoped to the
+  resolved `orgId`, so it grants nothing outside that org.
+- **Rejected:** adding a third value to the CASL `Role` union. That union is
+  derived from `Member.role` in the guard; a third value would need a second,
+  parallel role-resolution path through the same ability factory, and the two
+  would be easy to confuse at a call site.
 - **Chosen:** backfill rather than drop. Wire is pre-launch, so the only rows are
   dev fixtures, but a backfilling migration is the same amount of work and does
   not require anyone to reset their local database.

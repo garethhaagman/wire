@@ -21,16 +21,15 @@ export function defineAbilityFor(role: Role): AppAbility {
 
   // member
   // Any authenticated user may found an organization (that is how a brand-new
-  // account gets its first tenancy root) and read the orgs they belong to.
-  // Renaming an org, or creating a workspace inside one, is admin-only at the org
-  // level, OrganizationsService checks the caller's org role for those, since CASL
-  // resolves roles from workspace membership and has no view of org membership.
+  // account gets its first tenancy root) and read the orgs they belong to. An org
+  // owner/admin resolves to the "admin" role above on org-scoped routes (see
+  // PermissionsGuard), so update and the member-management actions are covered
+  // there; a plain org member gets only these two.
   can("create", "Organization");
   can("read", "Organization");
 
-  // Org membership is readable by any org member; inviting, re-roling, and
-  // removing org members is restricted to org admins/owners in
-  // OrganizationsService for the same reason as above.
+  // Read-only for a plain org member. Inviting, re-roling, and removing org
+  // members need the org owner/admin role, which maps to "admin" above.
   can("read", "OrgMember");
 
   can("create", "Workspace");

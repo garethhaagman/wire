@@ -75,9 +75,9 @@ Organizations carry their own role vocabulary, separate from workspace roles.
 | `member` | Read the org and its membership                          |
 
 An organization always keeps at least one active owner, the same invariant
-workspaces hold. Org role checks live in `OrganizationsService`, not CASL: the
-CASL ability is built from _workspace_ membership and has no view of org
-membership.
+workspaces hold. On an org-scoped route, `owner` and `admin` map to the CASL
+`admin` role, scoped to that organization. Checks that need the exact role,
+granting the owner role and the last-owner rule, live in `OrganizationsService`.
 
 ## Multi-workspace
 
