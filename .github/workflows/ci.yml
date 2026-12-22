@@ -348,6 +348,8 @@ jobs:
         run: nohup bun --cwd apps/api src/main.ts > /tmp/api.log 2>&1 &
       - name: Start apps/web
         run: nohup bun --cwd apps/web --bun vite --port 5173 > /tmp/web.log 2>&1 &
+        env:
+          VITE_API_URL: http://localhost:3001
       - name: Wait for apps/api
         run: |
           for _ in $(seq 1 30); do
