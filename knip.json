@@ -6,8 +6,13 @@
       "project": []
     },
     "apps/api": {
-      "entry": ["src/common/**/*.ts", "src/**/dto/*.ts", "scripts/*.ts"],
-      "project": ["src/**/*.ts", "scripts/**/*.ts"]
+      "entry": [
+        "src/common/**/*.ts",
+        "src/**/dto/*.ts",
+        "scripts/*.ts",
+        "e2e/**/*.test.ts"
+      ],
+      "project": ["src/**/*.ts", "scripts/**/*.ts", "e2e/**/*.ts"]
     },
     "packages/eslint-plugin-wire-api": {
       "project": ["*.js", "rules/**/*.js"]

@@ -1,3 +1,4 @@
+import { useCallback } from "react";
 import { useUiConfig } from "./config-provider.js";
 
 /**
@@ -32,18 +33,21 @@ export function useLastChannel(workspaceId: string): {
     readLastChannelExtension(config.extensions).byWorkspaceId ?? {};
   const lastChannelId = byWorkspaceId[workspaceId] ?? null;
 
-  function setLastChannelId(channelId: string): void {
-    if (byWorkspaceId[workspaceId] === channelId) {
-      return;
-    }
-    setUserOverride({
-      extensions: {
-        lastChannel: {
-          byWorkspaceId: { ...byWorkspaceId, [workspaceId]: channelId },
+  const setLastChannelId = useCallback(
+    (channelId: string): void => {
+      if (byWorkspaceId[workspaceId] === channelId) {
+        return;
+      }
+      setUserOverride({
+        extensions: {
+          lastChannel: {
+            byWorkspaceId: { ...byWorkspaceId, [workspaceId]: channelId },
+          },
         },
-      },
-    });
-  }
+      });
+    },
+    [byWorkspaceId, workspaceId, setUserOverride]
+  );
 
   return { lastChannelId, setLastChannelId };
 }

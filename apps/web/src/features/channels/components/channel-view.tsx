@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { MessageList } from "@/features/messages/components/message-list.js";
 import { ThreadPanel } from "@/features/messages/components/thread-panel.js";
@@ -20,14 +20,27 @@ export function ChannelView({
     channelId
   );
   const { setLastChannelId } = useLastChannel(workspaceId);
+  // setLastChannelId's own identity changes whenever the underlying
+  // ui-config query data changes, including as a direct result of calling
+  // it (it PATCHes, which updates the query, which recreates this
+  // callback). Keying the effect on `setLastChannelId` therefore re-runs
+  // it on every config update, not just on a genuine channel switch. A ref
+  // scoped to "last channelId actually persisted" decouples this from that
+  // reference churn.
+  const persistedChannelIdRef = useRef<string | null>(null);
 
   useEffect(() => {
     markChannelRead({});
   }, [markChannelRead]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: setLastChannelId is intentionally excluded, see persistedChannelIdRef's comment above
   useEffect(() => {
+    if (persistedChannelIdRef.current === channelId) {
+      return;
+    }
+    persistedChannelIdRef.current = channelId;
     setLastChannelId(channelId);
-  }, [channelId, setLastChannelId]);
+  }, [channelId]);
 
   return (
     <div className="flex min-h-0 flex-1">
