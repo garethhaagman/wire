@@ -1,14 +1,14 @@
 import { useLocation } from "react-router-dom";
 import { Markdown } from "@/components/markdown.js";
-import { PageFooter, PageTopBar } from "@/components/page-chrome.js";
+import { PageLayout } from "@/components/page-layout.js";
 import {
   PageError,
   PageLoading,
   PageNotFound,
 } from "@/components/page-states.js";
-import { ReadingLayout } from "@/components/reading-layout.js";
 import { useChangelog, useDoc } from "@/lib/content-queries.js";
 import { contentUrlFor } from "@/lib/content-url.js";
+import { bodyOf, titleOf } from "@/lib/markdown-text.js";
 import type { NavItem } from "@/lib/nav.js";
 import {
   adjacentPages,
@@ -38,15 +38,15 @@ const DocContent = ({
     return <PageLoading />;
   }
   return (
-    <ReadingLayout>
-      <PageTopBar
-        markdown={source}
-        markdownUrl={contentUrlFor(item.path)}
-        trail={trail}
-      />
-      <Markdown pagePath={item.path} source={source} />
-      <PageFooter {...adjacentPages(item.path, pages)} />
-    </ReadingLayout>
+    <PageLayout
+      {...adjacentPages(item.path, pages)}
+      markdown={source}
+      markdownUrl={contentUrlFor(item.path)}
+      title={titleOf(source) ?? item.label}
+      trail={trail}
+    >
+      <Markdown pagePath={item.path} source={bodyOf(source)} />
+    </PageLayout>
   );
 };
 

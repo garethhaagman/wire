@@ -2,7 +2,7 @@ import { applyTheme } from "@wire/ui";
 import { baseUiConfig } from "@wire/ui-config";
 import { useSyncExternalStore } from "react";
 
-type ThemeMode = "dark" | "light";
+export type ThemeMode = "dark" | "light";
 
 const STORAGE_KEY = "wire-docs:theme:v1";
 const listeners = new Set<() => void>();

@@ -2,9 +2,8 @@ import { Badge } from "@wire/ui";
 import { Link } from "react-router-dom";
 import { Markdown } from "@/components/markdown.js";
 import { MethodBadge } from "@/components/method-badge.js";
-import { PageFooter, PageTopBar } from "@/components/page-chrome.js";
+import { PageLayout } from "@/components/page-layout.js";
 import { PageError, PageLoading } from "@/components/page-states.js";
-import { ReadingLayout } from "@/components/reading-layout.js";
 import { API_MARKDOWN_URL, apiOverviewMarkdown } from "@/lib/api-markdown.js";
 import { useApiSpec } from "@/lib/content-queries.js";
 import { adjacentPages } from "@/lib/nav.js";
@@ -23,16 +22,14 @@ export const ApiOverviewPage = (): React.JSX.Element => {
   }
 
   return (
-    <ReadingLayout>
-      <PageTopBar
-        markdown={apiOverviewMarkdown(spec)}
-        markdownUrl={API_MARKDOWN_URL}
-        trail={[{ label: "API reference" }]}
-      />
-      <header className="mb-4 flex items-center gap-3">
-        <h1 className="text-3xl font-semibold tracking-tight">{spec.title}</h1>
-        <Badge variant="outline">{spec.version}</Badge>
-      </header>
+    <PageLayout
+      {...adjacentPages("/api", apiPages(spec))}
+      badge={<Badge variant="outline">{spec.version}</Badge>}
+      markdown={apiOverviewMarkdown(spec)}
+      markdownUrl={API_MARKDOWN_URL}
+      title={spec.title}
+      trail={[{ label: "API reference" }]}
+    >
       <Markdown pagePath="/api" source={spec.description} />
       <section className="mt-12">
         <h2
@@ -63,7 +60,6 @@ export const ApiOverviewPage = (): React.JSX.Element => {
           </section>
         ))}
       </section>
-      <PageFooter {...adjacentPages("/api", apiPages(spec))} />
-    </ReadingLayout>
+    </PageLayout>
   );
 };

@@ -19,6 +19,10 @@ export const titleOf = (markdown: string): string | undefined => {
   return title === undefined ? undefined : toPlainText(title);
 };
 
+/** The page below its `# Title`, for layouts that draw the title themselves. */
+export const bodyOf = (markdown: string): string =>
+  markdown.replace(TITLE, "").trimStart();
+
 /** The first sentence of the first paragraph, as plain text. */
 export const summaryOf = (markdown: string): string => {
   const paragraph = markdown

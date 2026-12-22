@@ -20,6 +20,9 @@ A React app replaces the Docsify docs site. The header links to the internal doc
 - `apps/api/src/common/openapi`, adds the response envelope, examples and errors to the exported spec. Responses from the API do not change.
 - `apps/api` query decorators, now list only the options an endpoint reads. No endpoint reads `sort`, three read `search`, and only `list_channels` reads filters. The API still accepts the others.
 - `apps/docs/src/lib/record-options.ts`, finds the list endpoint for each id in the spec. The request form uses it to offer the reader's own workspaces, channels and messages.
+- `apps/docs/src/components/page-layout.tsx`, the one layout that every page uses. It draws the title, the text column, the side column and the footer. The changelog now has a sidebar like the other two sections.
+- `apps/docs/src/components/account-controls.tsx`, shows a profile picture that opens a menu. The menu holds the theme choice and the log out button.
+- `packages/ui/src/icon-pack.tsx`, gains a `github` icon for the header link.
 - `DOCS_ORIGIN`, a new optional API setting. It lets the docs site sign in and send requests.
 - `packages/ui`, gains the spotlight search parts and `PasswordInput`, moved from `apps/web`.
 - `apps/mcp`, reads the data schema from inside the envelope.
@@ -38,6 +41,8 @@ A React app replaces the Docsify docs site. The header links to the internal doc
 - **Chosen:** examples built from the DTO fields at export, because the fields already have them. **Rejected:** examples written by hand for each endpoint, because they would go out of date.
 - **Chosen:** sign-in with the API's own session cookie, because it needs no new kind of credential. Requests act on real data, so the form says so and never preselects what a DELETE removes.
 - **Chosen:** optional filters start empty in the form, because a filter copied from an example can hide every result. The cURL example still shows them.
+- **Chosen:** one layout that always keeps space for the side column, because the text then stays in the same place on every page. **Rejected:** a separate layout for endpoint pages, because the title and text moved between sections.
+- **Chosen:** the "Sign in" and theme buttons stay in the header for a signed-out reader, because there is no profile picture to hold them.
 
 ## User input
 
@@ -72,3 +77,11 @@ The user corrected the method badges:
 The user then corrected the endpoint pages and the request form:
 
 > "we dont need to inline the example line if we show the ocmplete example on the right.remove these. also  on endpoints that require authentication indicate this more ssublty and in. adiferent place - also prettify example requests so they done overflow the container as they do now. send request should be better lcocated and we should prefill the request not show an empty modal. we should have dropdowns where there are clear enumu options for example and supported options"
+
+The user asked for one layout, a GitHub link and an account menu:
+
+> "remove the internal documentation banner from everywhere. force all pages in the app to share a common shared layout"
+
+> "have a link to the github with the github icon in the header."
+
+> "also instead of showing the user email in the corner have there be a profile picture in the top right with the pop out have the dark light selector and the log out button on it"

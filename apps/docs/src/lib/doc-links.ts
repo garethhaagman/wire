@@ -1,6 +1,6 @@
 import { isChangelogRecord } from "./changelog.js";
 
-const REPO_URL = "https://github.com/garethhaagman/wire/blob/main";
+export const REPO_URL = "https://github.com/garethhaagman/wire";
 const HAS_SCHEME = /^[a-z][a-z\d+.-]*:/iu;
 const ORIGIN = "http://docs.local";
 
@@ -23,7 +23,7 @@ export const resolveDocHref = (pagePath: string, href: string): string => {
     return `${pathname}${hash}`;
   }
   if (!pathname.startsWith("/internal-docs/")) {
-    return `${REPO_URL}${pathname}${hash}`;
+    return `${REPO_URL}/blob/main${pathname}${hash}`;
   }
   return pathname.endsWith("/")
     ? `${pathname}README.md${hash}`

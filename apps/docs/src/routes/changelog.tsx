@@ -1,9 +1,8 @@
 import { Badge } from "@wire/ui";
 import { Link } from "react-router-dom";
 import { Markdown } from "@/components/markdown.js";
-import { PageFooter, PageTopBar } from "@/components/page-chrome.js";
+import { PageLayout } from "@/components/page-layout.js";
 import { PageError, PageLoading } from "@/components/page-states.js";
-import { ReadingLayout } from "@/components/reading-layout.js";
 import type { ChangelogEntry } from "@/lib/changelog.js";
 import {
   CHANGELOG_MARKDOWN_URL,
@@ -50,15 +49,14 @@ export const ChangelogPage = (): React.JSX.Element => {
     return <PageLoading />;
   }
   return (
-    <ReadingLayout>
-      <PageTopBar
-        markdown={changelogMarkdown(entries)}
-        markdownUrl={CHANGELOG_MARKDOWN_URL}
-        trail={[{ label: "What changed in Wire" }]}
-      />
-      <h1 className="text-3xl font-semibold tracking-tight">Changelog</h1>
+    <PageLayout
+      markdown={changelogMarkdown(entries)}
+      markdownUrl={CHANGELOG_MARKDOWN_URL}
+      title="Changelog"
+      trail={[{ label: "What changed in Wire" }]}
+    >
       {groupByMonth(entries).map((month) => (
-        <section className="mt-10" key={month.id}>
+        <section className="not-first:mt-10" key={month.id}>
           <h2
             className="scroll-mt-28 text-xl font-semibold tracking-tight"
             id={month.id}
@@ -72,7 +70,6 @@ export const ChangelogPage = (): React.JSX.Element => {
           </div>
         </section>
       ))}
-      <PageFooter />
-    </ReadingLayout>
+    </PageLayout>
   );
 };

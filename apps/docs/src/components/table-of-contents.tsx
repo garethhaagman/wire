@@ -63,10 +63,7 @@ export const TableOfContents = ({
     return null;
   }
   return (
-    <nav
-      aria-label="On this page"
-      className="sticky top-24 hidden max-h-[calc(100dvh-6rem)] self-start overflow-y-auto py-8 xl:block"
-    >
+    <nav aria-label="On this page" className="hidden xl:block">
       <p className="text-sm font-medium">On this page</p>
       <ul className="border-border mt-3 border-l">
         {headings.map(({ id, isNested, text }) => (

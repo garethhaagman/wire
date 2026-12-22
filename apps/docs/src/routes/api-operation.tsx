@@ -4,7 +4,7 @@ import { useParams } from "react-router-dom";
 import { CodeBlock } from "@/components/code-block.js";
 import { CopyButton } from "@/components/copy-button.js";
 import { MethodBadge } from "@/components/method-badge.js";
-import { PageFooter, PageTopBar } from "@/components/page-chrome.js";
+import { PageLayout } from "@/components/page-layout.js";
 import {
   PageError,
   PageLoading,
@@ -55,10 +55,7 @@ const OperationExamples = ({
   operation: ApiOperation;
   spec: ApiSpec;
 }): React.JSX.Element => (
-  <aside
-    aria-label="Examples"
-    className="flex min-w-0 flex-col gap-4 xl:sticky xl:top-32 xl:max-h-[calc(100dvh-10rem)] xl:self-start xl:overflow-y-auto"
-  >
+  <section aria-label="Examples" className="flex min-w-0 flex-col gap-4">
     <CodeBlock
       className="[overflow-wrap:anywhere] whitespace-pre-wrap"
       code={toCurl(
@@ -85,7 +82,7 @@ const OperationExamples = ({
         />
       )
     )}
-  </aside>
+  </section>
 );
 
 const ErrorsSection = ({
@@ -184,7 +181,7 @@ const ARTICLES = /\b(?:an?|the) /giu;
 const repeatsTitle = (summary: string, title: string): boolean =>
   summary.replace(ARTICLES, "").toLowerCase() === title.toLowerCase();
 
-const OperationHeader = ({
+const EndpointBar = ({
   operation,
   spec,
 }: {
@@ -192,16 +189,12 @@ const OperationHeader = ({
   spec: ApiSpec;
 }): React.JSX.Element => {
   const Icon = useIcon();
-  const { method, path, requiresAuth, responses, summary, title } = operation;
+  const { method, path, requiresAuth, responses } = operation;
   // Streams and file downloads have no JSON response to show in the form.
   const isSendable = responses.some((response) => response.schema);
   return (
-    <header className="mb-10">
-      <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
-      {summary && !repeatsTitle(summary, title) ? (
-        <p className="text-muted-foreground mt-3 text-[0.9375rem]">{summary}</p>
-      ) : null}
-      <div className="border-border bg-card mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border p-2 pl-3">
+    <>
+      <div className="border-border bg-card flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border p-2 pl-3">
         <MethodBadge method={method} />
         <code className="min-w-0 flex-1 basis-48 font-mono text-sm break-all">
           <span className="text-muted-foreground">{API_URL}</span>
@@ -216,7 +209,7 @@ const OperationHeader = ({
         {requiresAuth ? <Icon name="lock" /> : null}
         {requiresAuth ? "Requires sign-in" : "No sign-in needed"}
       </p>
-    </header>
+    </>
   );
 };
 
@@ -236,23 +229,25 @@ export const ApiOperationPage = (): React.JSX.Element => {
     return <PageNotFound homeLabel="Go to the API overview" homePath="/api" />;
   }
   return (
-    <article key={operation.id}>
-      <PageTopBar
-        markdown={operationMarkdown(operation, spec)}
-        markdownUrl={operationMarkdownUrl(operation.id)}
-        trail={[
-          { label: "API reference", path: "/api" },
-          { label: operation.tag },
-        ]}
-      />
-      <OperationHeader operation={operation} spec={spec} />
-      <div className="grid gap-10 xl:grid-cols-[minmax(0,1fr)_minmax(0,28rem)]">
-        <OperationReference operation={operation} spec={spec} />
-        <OperationExamples operation={operation} spec={spec} />
-      </div>
-      <PageFooter
-        {...adjacentPages(operationPath(operation.id), apiPages(spec))}
-      />
-    </article>
+    <PageLayout
+      {...adjacentPages(operationPath(operation.id), apiPages(spec))}
+      description={
+        repeatsTitle(operation.summary, operation.title)
+          ? undefined
+          : operation.summary
+      }
+      headerExtra={<EndpointBar operation={operation} spec={spec} />}
+      key={operation.id}
+      markdown={operationMarkdown(operation, spec)}
+      markdownUrl={operationMarkdownUrl(operation.id)}
+      side={<OperationExamples operation={operation} spec={spec} />}
+      title={operation.title}
+      trail={[
+        { label: "API reference", path: "/api" },
+        { label: operation.tag },
+      ]}
+    >
+      <OperationReference operation={operation} spec={spec} />
+    </PageLayout>
   );
 };
