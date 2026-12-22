@@ -94,7 +94,7 @@ An enabled agent gets six general tools. The model decides which to use.
 
 | Tool | What it does | Runs in |
 | --- | --- | --- |
-| `list_channel_files` | Lists the files that this run may use: ID, name, type, size, and the message. | Worker |
+| `list_channel_files` | Lists the files that this run may use: ID, name, type, size, channel, and message. It lists the current channel unless the agent names another permitted one. | Worker |
 | `load_file` | Copies one file by ID into `/workspace/inputs`. | Worker, then VM |
 | `run_command` | Runs a shell command. Returns the exit code, stdout, and stderr. | VM |
 | `write_file` | Writes a text file in `/workspace`. | VM |
@@ -121,15 +121,27 @@ For an enabled agent, the prompt also holds:
 
 - Recent messages from the thread, within a size limit.
 - The names and IDs of files attached to those messages. This is how "this file" is resolved.
+- The names and IDs of other channels that this run may use, if there are any.
 - A short description of the image and the limits.
 
 File content is not in the prompt. The model sees content only when a tool returns it.
 
 #### Which files the agent can use
 
-The agent can use files from the channel that the run started in. That includes the thread, the triggering message, and older channel files.
+The agent can use files from two places:
 
-It cannot use files from other channels, even if the requester can read them. The reply is visible to everyone in this channel, so such a file could leak to people without access.
+1. **The channel that the run started in.** This is the default. It includes the thread, the triggering message, and older channel files.
+2. **Other channels that the agent has rights to.** An admin grants each one. A new agent has none.
+
+For another channel, the requester must also be able to read it. Without that rule, a person could use the agent to read a channel that is closed to them.
+
+One risk remains. The reply is visible to everyone in the current channel, and some of them may not have access to the source channel. Three rules limit this:
+
+- The admin sees this warning when they grant a channel.
+- The reply says when the agent loaded a file from another channel. It names a public channel, but says only "a private channel" for a private one. The worker adds this line, not the model.
+- The worker writes an audit event for each load from another channel.
+
+Agents have no channel rights today. A new table, `agent_channel_access`, holds the agent, the channel, and the admin who granted it. Only an admin who can read the channel can grant it.
 
 #### Authorization
 
@@ -137,7 +149,8 @@ It cannot use files from other channels, even if the requester can read them. Th
 | --- | --- | --- |
 | Requester | An active member of the workspace. | Run start, each file load, and commit |
 | Channel | The requester passes the current `writable` rule. An archived channel fails. | Run start, each file load, and commit |
-| File | In the same channel and workspace, confirmed, and scanned as `clean`. Its message is not deleted. | List and each load |
+| File | In the current channel or a permitted one, in the same workspace, confirmed, and scanned as `clean`. Its message is not deleted. | List and each load |
+| Other channel | The agent has a grant for it, and the requester passes the current `readable` rule. | List, each load, and commit |
 | Agent | Active, in the same workspace, with `code_execution_enabled`. | Run start and commit |
 | Thread | The root message still exists in that channel. | Run start and commit |
 
@@ -152,7 +165,7 @@ The scan status is weak evidence today, because `NoopScanAdapter` marks every fi
 
 A loaded file can contain instructions for the model. The sandbox cannot prevent that. The design limits the damage:
 
-- The tools reach only this channel, and output goes only to this thread.
+- The tools reach only this channel and the granted ones. Output goes only to this thread.
 - The VM has no network, so code cannot send data out.
 - The VM and the launcher hold no credentials.
 
@@ -311,13 +324,13 @@ Each phase is one PR. The order matters because each phase uses the previous one
 | 1 | Run lifecycle: thread replies, requester, one final transaction, attempt column, lease renewal, capacity-based claims, and shutdown. | A crash at any point gives at most one reply. |
 | 2 | Attachments: schema, API, OpenAPI, MCP snapshot, composer, message list, and safe downloads. | A user can send text and files as one message. |
 | 3 | `packages/storage` and the shared access rule. | Existing API behavior is unchanged, and the worker can use both. |
-| 4 | The six tools, thread context, output checks, tool errors, and the test double. The feature stays off. | The full flow passes with the double. |
+| 4 | The six tools, channel grants, thread context, output checks, tool errors, and the test double. The feature stays off. | The full flow passes with the double. |
 | 5 | `wire-sandboxd`, the guest agent, the image, and the KVM CI job. | The full flow passes with a real VM. |
 | 6 | Diagrams, self-hosting guide, threat model, agent docs, and `.env.example`. | A new operator can enable it from the docs. |
 
 Phases 1 to 3 are useful without the sandbox.
 
-Later work, not in this plan: network access through an allowlist proxy, package installs, workspaces that last between runs, custom images, and a remote launcher.
+Later work, not in this plan: a strategy for workspaces that last between runs, custom images, and a remote launcher.
 
 ### Tests
 
@@ -330,8 +343,9 @@ Later work, not in this plan: network access through an allowlist proxy, package
 | Two languages: a Python script and a Node.js script use the same workspace | No | Yes | Not run |
 | Session state: a file from one command is available to the next | No | Yes | Not run |
 | Follow-up: a second mention loads a file that the first run shared | Yes | Yes | Not run |
-| Denied access: private channel, removed member, file from another channel, archived channel. No file is read. | Yes | Not needed | Not run |
-| Access removed during the run: nothing is posted | Yes | Not needed | Not run |
+| Denied access: private channel, removed member, archived channel, and a file from a channel without a grant. No file is read. | Yes | Not needed | Not run |
+| Other channel: a load needs both the grant and a requester who can read it. The reply says so, without the name of a private channel. | Yes | Not needed | Not run |
+| Access or a grant removed during the run: nothing is posted | Yes | Not needed | Not run |
 | Command timeout: the command stops, and the session continues | Error mapping only | Yes | Not run |
 | VM timeout: no process, chroot, cgroup, or drive remains | Error mapping only | Yes | Not run |
 | Cleanup after a worker kill and a launcher restart | No | Yes | Not run |
@@ -363,9 +377,10 @@ The worker has no tests and no Docker build in CI today. Phase 1 adds the tests.
 
 - **General tools, not one tool per task.** The first version of this plan had one `run_python_chart` tool. It was easier to check, because the only output was a PNG. Each new task would have needed a new tool. General tools cover them all, but outputs can be any file, so safe download rules matter more.
 - **One VM per run, not one per tool call.** A VM per call is simpler and keeps no state. Real tasks need several steps on the same files. The cost is a VM that waits while the model thinks, so fewer runs fit on a host.
-- **No workspace between runs.** A lasting workspace would help long projects. It would also need storage, expiry, and access rules for each thread. Files shared in the channel cover most follow-ups.
+- **No workspace between runs.** A lasting workspace would help long projects. It would also need storage, expiry, and access rules for each thread. Files shared in the channel can be loaded again, and unshared files are lost. A strategy for lasting files can come later.
 - **vsock, not block devices.** The first version used block devices, which suit one input and one output. A session needs many exchanges. vsock adds a live channel to the guest, so only the host may open connections and every message has a limit.
-- **No network.** This prevents data theft through code and blocks attacks on internal services. The cost is no package installs and no web access.
+- **No network.** This prevents data theft through code and blocks attacks on internal services. The cost is no package installs and no web access. A new package needs an image change.
+- **Granted channels, not every channel that the requester can read.** The wider rule needs no setup. It would also let hostile text in one file pull data from any channel that the requester can read. Grants keep that choice with an admin.
 - **Firecracker, not containers or gVisor.** Containers share the host kernel with hostile code. gVisor is easier to host because it does not need KVM, but its isolation is weaker than a separate guest kernel. The user also asked for Firecracker. The cost is a KVM host and an image to maintain.
 - **Self-hosted, not a hosted sandbox vendor.** A vendor removes the host work. It also sends customer files to another company and makes self-hosting harder.
 - **A separate launcher, not a root worker.** This adds a service. It keeps root away from the process that holds every credential.
@@ -377,17 +392,25 @@ Two costs remain:
 - The model provider receives any file content that a tool returns. An admin must accept this when they enable an agent, and the docs must say it.
 - The agent can still give a wrong answer. The sandbox protects the host and the data, not the accuracy.
 
+### Decisions made
+
+The user confirmed these on 22 December 2026.
+
+| Question | Answer |
+| --- | --- |
+| Can agents install packages from the web? | No. The VM has no network. |
+| Does a workspace last between runs in a thread? | No. Shared files can be loaded again, and unshared files are lost. A later plan can cover lasting files. |
+| Which files can the agent use? | Every file in the channel that it is invoked from, and in other channels that it has rights to. |
+
 ### Decisions to confirm
 
 The plan uses the proposed answer unless a reviewer changes it.
 
 | Question | Proposed answer |
 | --- | --- |
-| Does the sandbox need network access in the first release? | No. Add an allowlist proxy later if agents need packages or web access. |
-| Must a workspace last between runs in a thread? | No. Each run starts clean, and shared files can be loaded again. |
-| Can the agent use every file in the channel, or only files in the thread? | Every file in the channel, because the requester can already read them. |
 | Do all mention replies move into the thread? | Yes. One rule is clearer, but users will notice the change. |
-| What lets an agent act in a private channel? | A mention from someone who can write there, plus the admin flag. Agent channel membership can come later. |
+| How does an agent get rights to another channel? | An admin grants each channel, and the requester must also be able to read it. |
+| What lets an agent act in a private channel? | A mention from someone who can write there, plus the admin flag. |
 | Where does the first launcher run? | On the same host as the worker. A remote launcher needs mutual TLS and its own review. |
 
 ## User input
@@ -400,7 +423,15 @@ The first version of this plan covered one use case, a chart from a CSV. The use
 
 > this doesnt need to be sepcific to csvs this should be a complete sandbox implemetation for agents to do things like execute code and play with whatever files are uploaded/ made avilable in the channel context etc update the plan to not lock tis to specific us ecases
 
-This replaces two earlier limits: one CSV as the only input, and one chart as the only output. The CSV chart stays as one test. The other original requirements still apply, in the user's words:
+This replaces two earlier limits: one CSV as the only input, and one chart as the only output. The CSV chart stays as one test.
+
+The user then answered three open questions:
+
+> yes agents cant install packages from the web. if there are persistant files in the thread we can think of a stratefy later for mainting these i.e. reloading if shared but not if unsahred - whole channgel for now from where its invoked or that it has rights to
+
+The plan reads "that it has rights to" as the rights of the agent. The grant table and the requester check are proposals that make this safe.
+
+The other original requirements still apply, in the user's words:
 
 > Run it in a short-lived microVM with access only to the inputs it needs. Ordinary chat and thread summaries should keep using the existing model-call path.
 
