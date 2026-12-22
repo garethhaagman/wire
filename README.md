@@ -37,9 +37,11 @@ flowchart LR
         web["web (React + Vite)\nTailwind + shadcn shell"]
         docs["docs (docsify)\nmarkdown viewer"]
         api["api (NestJS)\nREST + SSE, auth, RBAC"]
-        postgres[("Postgres\nsystem of record")]
+        worker["worker (Bun)\nagent-run executor,\nmention consumer"]
+        postgres[("Postgres\nsystem of record +\noutbox table")]
         redis[("Redis\nsessions, rate limits,\npresence, pub/sub")]
         objectStore[("Object store\nGarage, S3-compatible\noptional")]
+        kafka[("Kafka + Debezium CDC\noptional, `kafka` profile")]
     end
 
     browser -- "HTTP" --> web
@@ -51,9 +53,13 @@ flowchart LR
     api -- "raw SQL (pg)\nTypeORM migrations only" --> postgres
     api -- "cache, idempotency,\npresence, pub/sub fan-out" --> redis
     api -- "file uploads/downloads\nfalls back to local disk" --> objectStore
+
+    postgres -- "CDC on outbox table" --> kafka
+    kafka -- "mention events" --> worker
+    worker -- "reads/writes\nagent runs, messages" --> postgres
 ```
 
-`packages/ui` ships as a design-system package (`@wire/ui`), consumed by `web` and previewed in Storybook; it has no runtime service of its own. `apps/mcp` is the OpenAPI-derived MCP server (`wire-mcp`). See [internal-docs/stack/architecture.md](./internal-docs/stack/architecture.md) for the full target architecture, including the planned `worker` service not yet built.
+`packages/ui` ships as a design-system package (`@wire/ui`), consumed by `web` and previewed in Storybook; it has no runtime service of its own. `apps/mcp` is the OpenAPI-derived MCP server (`wire-mcp`). `apps/worker` consumes agent-mention events off a Kafka topic fed by Debezium CDC on Postgres's outbox table (opt-in via `make kafka-up` / the `kafka` compose profile; see [infra/kafka/README.md](./infra/kafka/README.md)) and executes agent runs with the Anthropic API via `@wire/harness`. See [internal-docs/stack/architecture.md](./internal-docs/stack/architecture.md) for the full target architecture.
 
 ## Setup
 
