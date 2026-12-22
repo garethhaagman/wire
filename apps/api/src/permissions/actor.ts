@@ -19,7 +19,7 @@ export interface RequestActor {
   workspaceId: string | null;
 }
 
-/** An actor on a workspace-scoped route — membership is guaranteed by the guard. */
+/** An actor on a workspace-scoped route, membership is guaranteed by the guard. */
 export interface WorkspaceActor extends RequestActor {
   member: ResolvedMember;
   workspaceId: string;

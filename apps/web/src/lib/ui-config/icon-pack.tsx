@@ -13,7 +13,7 @@ import { createContext, useContext } from "react";
  * (code) separate. `custom` packs resolve to a generic <img>-based renderer
  * against the org's sprite sheet instead of a bundled component set.
  */
-export type IconName =
+type IconName =
   | "hash"
   | "lock"
   | "search"
@@ -92,7 +92,7 @@ function CustomSpriteIcon({
   );
 }
 
-export interface IconRegistry {
+interface IconRegistry {
   Icon: (props: { name: IconName; className?: string }) => React.JSX.Element;
 }
 

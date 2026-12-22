@@ -10,7 +10,7 @@ import { API_ENV } from "../config/env.provider.js";
 
 /**
  * One Database (primary pool + optional read replica) per process, shared by every
- * service and by Better Auth — see packages/db/src/database.ts.
+ * service and by Better Auth, see packages/db/src/database.ts.
  */
 @Global()
 @Module({

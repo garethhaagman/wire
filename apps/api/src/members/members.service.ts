@@ -179,7 +179,7 @@ export class MembersService {
   }
 
   /**
-   * Fire-and-forget after the invite commits — never blocks member creation, never
+   * Fire-and-forget after the invite commits: never blocks member creation, never
    * retried on failure (a missed send just means the invitee doesn't get an email;
    * they can still be told directly or re-invited).
    */
@@ -189,7 +189,7 @@ export class MembersService {
   ): Promise<void> {
     const workspace = await findWorkspace(this.db, workspaceId);
     const workspaceName = workspace?.name ?? "a Wire workspace";
-    // No dedicated accept-invite page exists yet in apps/web — this links to the
+    // No dedicated accept-invite page exists yet in apps/web, this links to the
     // web app's root with the workspace id, which is enough to land a signed-in or
     // sign-up flow in the right place today, but a real invite-accept route is a
     // frontend gap, not something this backend task builds.

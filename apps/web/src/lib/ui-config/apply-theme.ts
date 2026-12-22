@@ -4,7 +4,7 @@ import { toCssVariables } from "@wire/ui-config";
 /**
  * Writes the resolved theme onto :root as CSS custom properties, and toggles
  * the `dark` class per `theme.mode` (OS preference only when "system"). This is the one place config
- * becomes actual pixels — see internal-docs/ui/theming-and-layout.md
+ * becomes actual pixels, see internal-docs/ui/theming-and-layout.md
  * "How resolution becomes pixels". Re-run whenever the resolved config
  * changes (new org policy, user picked a different theme, etc).
  */

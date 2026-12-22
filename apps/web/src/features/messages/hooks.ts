@@ -9,18 +9,14 @@ import type {
   CreateMessageRequest,
   CreateThreadReplyRequest,
   Message,
-  UpdateMessageRequest,
 } from "@wire/types";
 import { queryKeys } from "@/lib/query-keys.js";
 import {
   createMessage,
-  deleteMessage,
   getMessage,
   listMessages,
   listThreadMessages,
-  markThreadRead,
   replyToThread,
-  updateMessage,
 } from "./api.js";
 
 export function useMessage(channelId: string | null, messageId: string | null) {
@@ -31,7 +27,7 @@ export function useMessage(channelId: string | null, messageId: string | null) {
   });
 }
 
-/** Newest-first infinite list — `fetchNextPage` walks further into the past via `next_cursor`. */
+/** Newest-first infinite list: `fetchNextPage` walks further into the past via `next_cursor`. */
 export function useMessages(channelId: string | null) {
   return useInfiniteQuery({
     queryKey: queryKeys.messages.all(channelId ?? ""),
@@ -145,39 +141,6 @@ export function useCreateMessage(channelId: string) {
   });
 }
 
-export function useUpdateMessage(channelId: string, messageId: string) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (body: UpdateMessageRequest) =>
-      updateMessage(channelId, messageId, body),
-    onSuccess: (message) => {
-      queryClient.setQueryData(
-        queryKeys.messages.detail(channelId, messageId),
-        message
-      );
-      void queryClient.invalidateQueries({
-        queryKey: queryKeys.messages.all(channelId),
-      });
-    },
-  });
-}
-
-export function useDeleteMessage(channelId: string) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (messageId: string) => deleteMessage(channelId, messageId),
-    onSuccess: (_data, messageId) => {
-      queryClient.removeQueries({
-        queryKey: queryKeys.messages.detail(channelId, messageId),
-        exact: true,
-      });
-      void queryClient.invalidateQueries({
-        queryKey: queryKeys.messages.all(channelId),
-      });
-    },
-  });
-}
-
 export function useReplyToThread(threadRootId: string) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -196,11 +159,5 @@ export function useReplyToThread(threadRootId: string) {
         queryKey: queryKeys.messages.all(message.channelId),
       });
     },
-  });
-}
-
-export function useMarkThreadRead(threadRootId: string) {
-  return useMutation({
-    mutationFn: (seq?: number) => markThreadRead(threadRootId, seq),
   });
 }

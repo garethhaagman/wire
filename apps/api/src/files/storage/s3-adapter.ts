@@ -13,7 +13,7 @@ const SIGNED_URL_TTL_SECONDS = 10 * 60;
 
 /**
  * Real S3 by default. Setting S3_ENDPOINT (+ S3_FORCE_PATH_STYLE=true) points the
- * exact same client at a local Garage instance instead — Garage speaks the S3 API,
+ * exact same client at a local Garage instance instead, Garage speaks the S3 API,
  * so no separate adapter is needed for local-vs-prod, only different env vars.
  */
 export class S3Adapter implements StorageAdapter {
@@ -42,7 +42,7 @@ export class S3Adapter implements StorageAdapter {
         secretAccessKey: env.S3_SECRET_ACCESS_KEY,
       },
       // The SDK defaults to attaching a CRC32 request checksum, baked into the
-      // presigned URL's query string as a signed param — but a presigned PUT is
+      // presigned URL's query string as a signed param, but a presigned PUT is
       // sent by an arbitrary HTTP client (browser fetch, curl) that doesn't know
       // to compute that checksum, so the upload is rejected by the server with a
       // checksum mismatch before any bytes are even read. Presigned requests must

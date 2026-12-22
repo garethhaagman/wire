@@ -5,7 +5,7 @@ import { createPgPool } from "./pg-pool.js";
 
 /**
  * Better Auth owns its own schema independently of TypeORM (it uses its own Kysely/pg
- * adapter, not TypeORM entities) — see packages/db/migrations/0002_create_auth_tables.sql
+ * adapter, not TypeORM entities), see packages/db/migrations/0002_create_auth_tables.sql
  * header for why these columns must stay camelCase. This script just applies that one
  * file idempotently; app-table migrations go through TypeORM (`migration:run`).
  */

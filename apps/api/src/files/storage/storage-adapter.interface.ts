@@ -6,7 +6,7 @@
  * agents/model-selection.ts's selectModel()).
  */
 export interface StorageAdapter {
-  /** Verifies the object exists post-upload and returns its actual size — never trust the client-claimed size. */
+  /** Verifies the object exists post-upload and returns its actual size, never trust the client-claimed size. */
   confirmUpload: (input: {
     key: string;
   }) => Promise<{ exists: boolean; sizeBytes: number }>;

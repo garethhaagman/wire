@@ -36,7 +36,7 @@ const DELIVERY_RETENTION_SECONDS = 7 * 24 * 60 * 60;
  * `Wire-Signature: t=<unix>,v1=<hex HMAC-SHA256 of "<t>.<body>">`; receivers
  * should reject stale timestamps and dedupe on `Wire-Event-Id` (delivery is
  * at-least-once). Non-2xx and network errors retry with jittered exponential
- * backoff for up to 72h. Every replica may run this — claims use SKIP LOCKED.
+ * backoff for up to 72h. Every replica may run this: claims use SKIP LOCKED.
  */
 @Injectable()
 export class WebhookDeliveryWorker

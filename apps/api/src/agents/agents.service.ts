@@ -18,7 +18,7 @@ import { OutboxRelayService } from "../events/outbox-relay.service.js";
 import type { WorkspaceActor } from "../permissions/actor.js";
 
 /**
- * Agent records — identity and configuration. Execution (harnesses, runs) is
+ * Agent records: identity and configuration. Execution (harnesses, runs) is
  * internal-docs/product/04-implementation-roadmap.md Phase 2.
  */
 @Injectable()
@@ -85,7 +85,7 @@ export class AgentsService {
     return this.write(actor, id, input);
   }
 
-  /** Soft delete — the handle becomes reusable, the row stays for message provenance. */
+  /** Soft delete: the handle becomes reusable, the row stays for message provenance. */
   async remove(actor: WorkspaceActor, id: string): Promise<void> {
     await this.write(actor, id, { status: "deleted" });
   }

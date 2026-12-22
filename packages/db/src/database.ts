@@ -5,7 +5,7 @@ import {
   type QueryResultRow,
 } from "pg";
 
-/** Anything that can run a parameterized query — a Pool, or a PoolClient inside a transaction. */
+/** Anything that can run a parameterized query: a Pool, or a PoolClient inside a transaction. */
 export interface Queryable {
   query: <R extends QueryResultRow = QueryResultRow>(
     text: string,
@@ -80,7 +80,7 @@ export class Database {
 
   /**
    * Runs `fn` in a READ COMMITTED transaction, retrying on serialization failures
-   * and deadlocks. `fn` must be safe to re-run — keep side effects outside it.
+   * and deadlocks. `fn` must be safe to re-run, keep side effects outside it.
    */
   async tx<T>(fn: (client: PoolClient) => Promise<T>): Promise<T> {
     // biome-ignore lint/style/noIncrementDecrement: plain retry counter

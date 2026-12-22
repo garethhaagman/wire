@@ -15,7 +15,7 @@ const CURSOR_PATTERN = /^(?<dir>[ab]):(?<seq>\d{1,15})$/u;
 const OPAQUE_CURSOR_PATTERN = /^[A-Za-z0-9_-]{1,64}$/u;
 
 /**
- * Marker wrapper for keyset-paginated collections — the response interceptor
+ * Marker wrapper for keyset-paginated collections: the response interceptor
  * attaches meta.cursor instead of meta.pagination. See internal-docs/api/pagination.md.
  */
 export class CursorPaginatedResult<T> {

@@ -1,7 +1,7 @@
 import type { MigrationInterface, QueryRunner } from "typeorm";
 
 /**
- * Agent execution — a run is one harness invocation (human message mention, or a
+ * Agent execution: a run is one harness invocation (human message mention, or a
  * direct POST .../agents/:id/runs), agent_run_steps is its internal trace
  * (model calls, tool calls/results, the final answer). audit_events.agent_run_id
  * (added in CreateMessagingSchema) already anticipates this table.

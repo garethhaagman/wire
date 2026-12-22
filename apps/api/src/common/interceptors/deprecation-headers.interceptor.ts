@@ -15,7 +15,7 @@ import {
 
 /**
  * Sets Deprecation/Sunset/Link headers on routes marked with @Deprecated().
- * Headers only — migration documentation itself lives at the Link target, never
+ * Headers only: migration documentation itself lives at the Link target, never
  * substituted by the header alone. See internal-docs/api/versioning.md.
  */
 @Injectable()
