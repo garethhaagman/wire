@@ -47,7 +47,8 @@ export class AgentRunExecutor {
 
   constructor(
     private readonly db: Database,
-    private readonly anthropicApiKey: string | undefined
+    private readonly anthropicApiKey: string | undefined,
+    private readonly nodeEnv: "development" | "test" | "production"
   ) {
     this.lockedBy = `worker-${process.pid}-${crypto.randomUUID()}`;
   }
@@ -111,7 +112,10 @@ export class AgentRunExecutor {
 
       if (!replyMessageId) {
         const result = await generateText({
-          model: selectModel({ anthropicApiKey: this.anthropicApiKey }),
+          model: selectModel({
+            anthropicApiKey: this.anthropicApiKey,
+            nodeEnv: this.nodeEnv,
+          }),
           prompt: run.input.prompt,
           abortSignal: AbortSignal.timeout(MODEL_CALL_TIMEOUT_MS),
         });

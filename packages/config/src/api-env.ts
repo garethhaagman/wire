@@ -99,15 +99,15 @@ export const apiEnvSchema = z
       .transform((value) => value === "true"),
     RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(1000),
     /**
-     * "inline" (default): apps/api resolves @mentions and runs agents in-process,
-     * as it always has. "kafka": apps/api stops doing either; apps/worker takes
-     * over both, consuming message.created/thread.reply off Kafka via Debezium
-     * CDC on the events outbox. Flip only once apps/worker is deployed and its own
-     * MENTION_TRIGGER_SOURCE is flipped in the same deploy: a half-flipped state
-     * means mentions are silently dropped or double-handled. See
-     * internal-docs/stack/architecture.md.
+     * "kafka" (default): apps/api does not resolve @mentions; apps/worker takes
+     * over, consuming message.created/thread.reply off Kafka via Debezium CDC on
+     * the events outbox. "inline" is the opt-in legacy/rollback mode, where
+     * apps/api resolves @mentions in-process as it originally did; use it only to
+     * roll back off the Kafka pipeline. apps/worker must be set to the same value
+     * in the same deploy: a half-flipped state means mentions are silently dropped
+     * or double-handled. See internal-docs/stack/architecture.md.
      */
-    MENTION_TRIGGER_SOURCE: z.enum(["inline", "kafka"]).default("inline"),
+    MENTION_TRIGGER_SOURCE: z.enum(["inline", "kafka"]).default("kafka"),
     /**
      * Pending invites are claimed by email on first sign-in. Requiring a verified
      * email stops someone signing up with an invitee's address to take their seat.

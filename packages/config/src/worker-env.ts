@@ -25,14 +25,20 @@ export const workerEnvSchema = z.object({
   KAFKA_CLIENT_ID: z.string().min(1).default("wire-worker"),
   KAFKA_CONSUMER_GROUP_ID: z.string().min(1).default("wire-worker"),
   /**
-   * Mirrors apps/api's MENTION_TRIGGER_SOURCE: in "inline" mode (the default
-   * during rollout) the worker's Kafka consumer resolves mentions but does not
-   * insert/claim agent_runs rows; it only proves the Kafka/Debezium plumbing
-   * against real traffic. Flip to "kafka" once apps/api stops inserting
-   * mention-triggered runs itself; see internal-docs/stack/architecture.md.
+   * Mirrors apps/api's MENTION_TRIGGER_SOURCE. "kafka" (the default) is the real
+   * pipeline: this worker's Kafka consumer resolves mentions and inserts
+   * agent_runs rows itself. "inline" is the opt-in legacy/rollback mode, where
+   * apps/api resolves mentions in-process instead and this worker's consumer
+   * only logs what it saw without touching agent_runs. Both services must be set
+   * to the same value in the same deploy: a half-flipped state means mentions are
+   * dropped or double-handled. See internal-docs/stack/architecture.md.
    */
-  MENTION_TRIGGER_SOURCE: z.enum(["inline", "kafka"]).default("inline"),
-  /** Agent harness LLM backend. Unset means agent runs use the deterministic mock harness. */
+  MENTION_TRIGGER_SOURCE: z.enum(["inline", "kafka"]).default("kafka"),
+  /**
+   * Agent harness LLM backend. Required in production: selectModel() throws
+   * rather than serving mock replies when this is unset and NODE_ENV=production.
+   * Outside production, unset means agent runs use the deterministic mock harness.
+   */
   ANTHROPIC_API_KEY: optionalString,
   LOG_LEVEL: z
     .enum(["fatal", "error", "warn", "info", "debug", "trace"])

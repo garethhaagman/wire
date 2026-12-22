@@ -56,6 +56,19 @@ The queue is **Postgres-backed** (`SKIP LOCKED` job tables: `events` outbox, `we
 3. `apps/worker`'s claim-with-lease loop picks up the `queued` run (whether created by step 2's mention path or by a direct `POST .../agents/:id/runs` call, which still inserts synchronously in `apps/api`, see [data-model/scaling.md](../data-model/scaling.md)), calls the harness provider (`@wire/harness`'s `selectModel` today, no persisted `Harness`/`context_pack` yet, see `product/03-agents.md`/`harnesses/harnesses.md`), writes `AgentRunStep`s.
 4. On completion, `apps/worker` posts the reply message via `insertMessage` directly, **not** through the same `api` write path as this doc previously stated as the target. "Agents never bypass the HTTP contract internally" remains the eventual goal but is not true today; flagged here deliberately rather than silently corrected, since closing this gap is a separate, larger change than what landed with the Kafka/worker pipeline.
 
+### `MENTION_TRIGGER_SOURCE` (who resolves `@mentions`)
+
+Step 2 above is the **default**. `MENTION_TRIGGER_SOURCE` selects which service resolves `@mentions`, and both `apps/api` and `apps/worker` read it (`packages/config/src/api-env.ts`, `packages/config/src/worker-env.ts`):
+
+| Value                 | `apps/api`                                         | `apps/worker`                                               |
+| --------------------- | -------------------------------------------------- | ----------------------------------------------------------- |
+| `kafka` **(default)** | Does not resolve mentions                          | Consumes off Kafka, resolves mentions, inserts `agent_runs` |
+| `inline` (rollback)   | Resolves mentions in-process, as it originally did | Consumes, logs a warning, inserts nothing                   |
+
+Exactly one service resolves a given mention; they are never both on. **Set both services to the same value in the same deploy**: a half-flipped state either drops every mention (`api=kafka`, `worker=inline`) or handles each one twice (`api=inline`, `worker=kafka`, which the `(triggered_by_message_id, agent_id)` dedupe index blunts but does not make correct).
+
+`inline` is the opt-in legacy mode, kept only as a rollback path if the Kafka pipeline needs to be taken out of the loop without reverting code. It is not a staging step for new deploys: a fresh deploy defaults to `kafka` and does real work immediately. This default was deliberately inverted. It previously defaulted to `inline`, so a correctly deployed worker silently discarded every Kafka message and no mention was ever resolved by the worker, with no error raised.
+
 ## Why Postgres for everything (v1)
 
 `pgvector` and native FTS are good enough for the retrieval scale in [retrieval/retrieval.md](../retrieval/retrieval.md) (P95 &lt; 300ms target at &lt;10M chunks) without a second database. One backup/restore story, one connection pool to size, one thing to patch. Revisit only when a workspace's chunk count or query shape actually demands a dedicated vector/search engine, don't pre-build that path.

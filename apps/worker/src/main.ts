@@ -12,7 +12,11 @@ async function bootstrap(): Promise<void> {
     poolMax: env.DATABASE_POOL_MAX,
   });
 
-  const executor = new AgentRunExecutor(db, env.ANTHROPIC_API_KEY);
+  const executor = new AgentRunExecutor(
+    db,
+    env.ANTHROPIC_API_KEY,
+    env.NODE_ENV
+  );
   executor.start();
 
   const consumer = new KafkaMentionConsumer(db, env);

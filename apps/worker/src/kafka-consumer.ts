@@ -86,11 +86,13 @@ export class KafkaMentionConsumer {
         }
 
         if (this.env.MENTION_TRIGGER_SOURCE === "inline") {
-          // Shadow mode (see internal-docs/stack/architecture.md): prove the
-          // Kafka/Debezium/consumer-group plumbing against real traffic without
-          // touching agent_runs; apps/api is still the one creating those rows.
-          console.log(
-            `[shadow] consumed ${topic} for message ${payload.message.id}; mention resolution is live once MENTION_TRIGGER_SOURCE=kafka`
+          // Legacy/rollback mode only (see internal-docs/stack/architecture.md):
+          // apps/api is resolving mentions in-process, so this consumer must not
+          // also insert agent_runs rows or every mention would be handled twice.
+          // "kafka" is the default; reaching this branch means someone opted back
+          // out deliberately.
+          console.warn(
+            `MENTION_TRIGGER_SOURCE=inline: skipping ${topic} for message ${payload.message.id}; apps/api is resolving this mention instead`
           );
           return;
         }

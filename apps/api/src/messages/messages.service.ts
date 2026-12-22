@@ -152,11 +152,12 @@ export class MessagesService {
 
     this.relay.kick();
 
-    // "kafka": apps/worker resolves mentions itself, consuming this same
-    // message.created/thread.reply event off Kafka via Debezium CDC on the
-    // events outbox; see internal-docs/stack/architecture.md. Only flip this
-    // once apps/worker's own MENTION_TRIGGER_SOURCE is "kafka" too; a
-    // half-flipped state means mentions are dropped or double-handled.
+    // "kafka" (the default): apps/worker resolves mentions itself, consuming this
+    // same message.created/thread.reply event off Kafka via Debezium CDC on the
+    // events outbox, so this path stays off; see
+    // internal-docs/stack/architecture.md. "inline" is the legacy/rollback mode
+    // and must be set on apps/worker too in the same deploy; a half-flipped state
+    // means mentions are dropped or double-handled.
     if (this.env.MENTION_TRIGGER_SOURCE === "inline") {
       this.triggerMentionedAgents(actor, message).catch((err: unknown) => {
         this.logger.error(
