@@ -336,10 +336,12 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('bun.lock') }}
       - name: Install Playwright Chromium
-        run: bunx --cwd apps/web playwright install --with-deps chromium
+        working-directory: apps/web
+        run: bunx playwright install --with-deps chromium
         if: steps.playwright-cache.outputs.cache-hit != 'true'
       - name: Install Playwright's OS deps (cache hit)
-        run: bunx --cwd apps/web playwright install-deps chromium
+        working-directory: apps/web
+        run: bunx playwright install-deps chromium
         if: steps.playwright-cache.outputs.cache-hit == 'true'
       - run: bun run db:migrate
       - name: Start apps/api
