@@ -15,6 +15,11 @@ import {
   MemberResolverService,
   type ResolvedMember,
 } from "./member-resolver.service.js";
+import {
+  OrgMemberResolverService,
+  type ResolvedOrgMember,
+} from "./org-member-resolver.service.js";
+import { OrgScope, type OrgScopeSource } from "./org-scope.decorator.js";
 import type { Role } from "./permission.types.js";
 import { PermissionMetadata } from "./require-permission.decorator.js";
 import { ScopeResolverService } from "./scope-resolver.service.js";
@@ -32,7 +37,13 @@ import {
  * configuration bug, not an open route (see internal-docs/api/permissions.md); the
  * lint rule is the real enforcement, this guard fails closed as defense in depth.
  *
- * Non-members get 404, not 403, so workspace and channel ids can't be probed.
+ * Org-scoped routes (a `:orgId` param or an explicit @OrgScope) additionally
+ * require an active org membership, resolved the same way one layer up the tenancy
+ * tree. An org owner/admin maps to the CASL admin role, scoped to that org. Checks
+ * needing the exact org role stay in OrganizationsService.
+ *
+ * Non-members get 404, not 403, so organization, workspace, and channel ids can't
+ * be probed.
  */
 @Injectable()
 export class PermissionsGuard implements CanActivate {
@@ -41,7 +52,8 @@ export class PermissionsGuard implements CanActivate {
   constructor(
     private readonly reflector: Reflector,
     private readonly scopes: ScopeResolverService,
-    private readonly members: MemberResolverService
+    private readonly members: MemberResolverService,
+    private readonly orgMembers: OrgMemberResolverService
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -92,6 +104,26 @@ export class PermissionsGuard implements CanActivate {
         member.role === "owner" || member.role === "admin" ? "admin" : "member";
     }
 
+    const orgId = this.orgId(context, req);
+    let orgMember: ResolvedOrgMember | null = null;
+    if (orgId) {
+      orgMember = await this.orgMembers.resolve(orgId, {
+        id: user.id,
+        email: user.email,
+        emailVerified: user.emailVerified,
+      });
+      if (!orgMember) {
+        throw new NotFoundException("The requested resource does not exist.");
+      }
+      // An org-scoped route usually has no workspace, so `role` would otherwise
+      // stay "member" and CASL would deny an org owner its own admin-only routes.
+      // Org owner/admin maps to the CASL admin role exactly as workspace
+      // owner/admin does; which org it applies to is already pinned by orgId.
+      if (orgMember.role === "owner" || orgMember.role === "admin") {
+        role = "admin";
+      }
+    }
+
     req.actor = {
       userId: user.id,
       email: user.email,
@@ -99,6 +131,8 @@ export class PermissionsGuard implements CanActivate {
       emailVerified: user.emailVerified,
       workspaceId: workspaceId ?? null,
       member,
+      orgId: orgId ?? null,
+      orgMember,
       role,
     };
 
@@ -112,6 +146,31 @@ export class PermissionsGuard implements CanActivate {
     }
 
     return true;
+  }
+
+  /**
+   * The organization a request is scoped to, from the route's @OrgScope, or the
+   * conventional `:orgId` param. Unlike a workspace scope this never needs a
+   * lookup: both sources carry the id directly.
+   */
+  private orgId(
+    context: ExecutionContext,
+    req: AuthedRequest
+  ): string | undefined {
+    const declared: OrgScopeSource | undefined =
+      this.reflector.getAllAndOverride(OrgScope, [
+        context.getHandler(),
+        context.getClass(),
+      ]);
+    if (declared?.from === "bodyOrg") {
+      const body = req.body as Record<string, unknown> | undefined;
+      const value = body?.[declared.field];
+      return typeof value === "string" && value ? value : undefined;
+    }
+    const param = declared?.from === "org" ? declared.param : "orgId";
+    const value = req.params[param];
+    const id = Array.isArray(value) ? value[0] : value;
+    return id || undefined;
   }
 
   private scopeSource(

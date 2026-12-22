@@ -14,7 +14,7 @@ interface WorkspaceRow {
 function toWorkspace(row: WorkspaceRow): Workspace {
   return {
     id: row.id as Workspace["id"],
-    orgId: row.org_id,
+    orgId: row.org_id as Workspace["orgId"],
     name: row.name,
     dataRegion: row.data_region,
     createdAt: isoRequired(row.created_at),
@@ -48,6 +48,30 @@ export async function listWorkspacesForUser(
   };
 }
 
+/** Workspaces inside one organization, for org-scoped admin views. */
+export async function listWorkspacesInOrg(
+  db: Queryable,
+  orgId: string,
+  page: number,
+  perPage: number
+): Promise<{ items: Workspace[]; total: number }> {
+  const [rows, count] = await Promise.all([
+    db.query<WorkspaceRow>(
+      `select * from workspaces where org_id = $1
+       order by created_at desc limit $2 offset $3`,
+      [orgId, perPage, (page - 1) * perPage]
+    ),
+    db.query<{ total: number }>(
+      "select count(*)::int as total from workspaces where org_id = $1",
+      [orgId]
+    ),
+  ]);
+  return {
+    items: rows.rows.map(toWorkspace),
+    total: count.rows[0]?.total ?? 0,
+  };
+}
+
 export async function findWorkspace(
   db: Queryable,
   id: string
@@ -73,7 +97,7 @@ export interface WorkspaceOwnerInput {
 export async function insertWorkspace(
   tx: Queryable,
   input: {
-    orgId: string;
+    orgId: Workspace["orgId"];
     name: string;
     dataRegion: string;
     owner: WorkspaceOwnerInput;

@@ -8,6 +8,7 @@ export * from "./file.js";
 export * from "./health.js";
 export * from "./member.js";
 export * from "./message.js";
+export * from "./organization.js";
 export * from "./pagination.js";
 export * from "./pin.js";
 export * from "./reaction.js";

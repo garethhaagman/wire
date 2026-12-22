@@ -32,9 +32,9 @@ import {
 import { WorkspacesService } from "./workspaces.service.js";
 
 /**
- * Skeleton-scope simplification: org_id is derived from the session user's id.
- * Real org/workspace tenancy per internal-docs/api/auth-tenancy.md (Organization -> Workspace)
- * is not implemented here: see internal-docs/data-model/data-model.md for the target shape.
+ * A workspace lives inside an organization (internal-docs/api/auth-tenancy.md:
+ * Organization -> Workspace -> Channels). Creating one requires an `orgId` the
+ * caller is an admin or owner of, enforced in WorkspacesService.
  * Access to a single workspace is gated on membership by PermissionsGuard.
  */
 @ApiTags("Workspaces")

@@ -12,6 +12,7 @@ import type {
   UpdateWorkspaceRequest,
   Workspace,
 } from "@wire/types";
+import { OrganizationsService } from "../organizations/organizations.service.js";
 import type { RequestActor } from "../permissions/actor.js";
 import { MemberResolverService } from "../permissions/member-resolver.service.js";
 
@@ -19,7 +20,8 @@ import { MemberResolverService } from "../permissions/member-resolver.service.js
 export class WorkspacesService {
   constructor(
     @Inject(Database) private readonly db: Database,
-    private readonly members: MemberResolverService
+    private readonly members: MemberResolverService,
+    private readonly organizations: OrganizationsService
   ) {}
 
   /** Workspaces the caller belongs to; pending invites for their email are claimed first. */
@@ -56,17 +58,19 @@ export class WorkspacesService {
   }
 
   /**
-   * Skeleton-scope tenancy: org_id is the creating user's id (see
-   * WorkspacesController). The creator becomes the owner member and joins #general
-   * in the same transaction.
+   * Creates a workspace inside an organization the caller administers. The creator
+   * becomes the owner member and joins #general in the same transaction, so a
+   * workspace never exists without an owner who can administer it.
    */
   async create(
     actor: RequestActor,
     input: CreateWorkspaceRequest
   ): Promise<Workspace> {
+    await this.organizations.assertCanCreateWorkspace(input.orgId, actor);
+
     const { workspace } = await this.db.tx((tx) =>
       insertWorkspace(tx, {
-        orgId: actor.userId,
+        orgId: input.orgId,
         name: input.name,
         dataRegion: input.dataRegion,
         owner: {

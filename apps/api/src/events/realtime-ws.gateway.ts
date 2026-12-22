@@ -170,6 +170,9 @@ export class RealtimeWsGateway
         role: member.role,
         displayName: member.displayName,
       },
+      // The realtime stream is workspace-scoped; nothing on it reads org context.
+      orgId: null,
+      orgMember: null,
       role,
     };
   }

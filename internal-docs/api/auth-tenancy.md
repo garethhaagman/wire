@@ -64,9 +64,34 @@ Fine-grained channel ACLs intersect with scopes: lacking `channel:ch_xyz:read` d
 
 Agents never receive `owner`; maximum is configured per `permission_set`.
 
+## RBAC roles (organization)
+
+Organizations carry their own role vocabulary, separate from workspace roles.
+
+| Role     | Capabilities                                             |
+| -------- | -------------------------------------------------------- |
+| `owner`  | Grant/revoke org owner, everything admin can do          |
+| `admin`  | Rename org, invite/remove org members, create workspaces |
+| `member` | Read the org and its membership                          |
+
+An organization always keeps at least one active owner, the same invariant
+workspaces hold. On an org-scoped route, `owner` and `admin` map to the CASL
+`admin` role, scoped to that organization. Checks that need the exact role,
+granting the owner role and the last-owner rule, live in `OrganizationsService`.
+
 ## Multi-workspace
 
-JWT includes `ws` claim for active workspace; switching via `POST /v1/session/workspace`.
+Target: a JWT `ws` claim for the active workspace, switched via
+`POST /v1/session/workspace`.
+
+**Not implemented.** Sessions today are Better Auth opaque cookies
+(`apps/api/src/auth/auth.config.ts`), with no JWT issued anywhere in the API, so
+there is no token to carry a `ws` claim. Clients instead address a workspace
+explicitly per request, via the `:workspaceId` path parameter that
+`PermissionsGuard` resolves membership against. Multi-workspace access works
+today, what is missing is a server-side notion of _active_ workspace. Adding the
+claim means introducing JWT issuance alongside the cookie session; tracked as
+follow-up, see `plans/garethhaagman/22122026-org-workspace-tenancy/change.md`.
 
 ## Audit log
 

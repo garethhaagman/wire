@@ -172,6 +172,369 @@ paths:
         - Health
       x-wire-mcp:
         exclude: true
+  /v1/organizations:
+    get:
+      operationId: list_organizations
+      parameters:
+        - name: page
+          required: false
+          in: query
+          schema:
+            minimum: 1
+            default: 1
+            example: 1
+            type: number
+        - name: per_page
+          required: false
+          in: query
+          schema:
+            minimum: 1
+            maximum: 100
+            default: 20
+            example: 20
+            type: number
+        - name: sort
+          required: false
+          in: query
+          description: Field to sort by; prefix with - for descending
+          schema:
+            example: -createdAt
+            type: string
+        - name: search
+          required: false
+          in: query
+          schema:
+            example: launch
+            type: string
+        - name: filter
+          required: false
+          in: query
+          description:
+            Dynamic filter[field]=value params, see each endpoint's own @ApiQuery filter[...]
+            entries for the fields it supports.
+          schema:
+            additionalProperties:
+              type: string
+            example:
+              type: public
+              joined: "true"
+            type: object
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OrganizationDto"
+      security: &a3
+        - cookie: []
+      summary: List the organizations the caller belongs to
+      tags: &a4
+        - Organizations
+    post:
+      operationId: create_organization
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          description: Replays the original response if the same key is sent again.
+          required: false
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateOrganizationRequestDto"
+      responses:
+        "201":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrganizationDto"
+      security: *a3
+      summary: Create an organization with the caller as its owner
+      tags: *a4
+  /v1/organizations/{orgId}:
+    get:
+      operationId: get_organization
+      parameters:
+        - name: orgId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrganizationDto"
+      security: *a3
+      summary: Get one organization
+      tags: *a4
+    patch:
+      operationId: update_organization
+      parameters:
+        - name: orgId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateOrganizationRequestDto"
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrganizationDto"
+      security: *a3
+      summary: Update an organization's name
+      tags: *a4
+  /v1/organizations/{orgId}/workspaces:
+    get:
+      operationId: list_organization_workspaces
+      parameters:
+        - name: orgId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: page
+          required: false
+          in: query
+          schema:
+            minimum: 1
+            default: 1
+            example: 1
+            type: number
+        - name: per_page
+          required: false
+          in: query
+          schema:
+            minimum: 1
+            maximum: 100
+            default: 20
+            example: 20
+            type: number
+        - name: sort
+          required: false
+          in: query
+          description: Field to sort by; prefix with - for descending
+          schema:
+            example: -createdAt
+            type: string
+        - name: search
+          required: false
+          in: query
+          schema:
+            example: launch
+            type: string
+        - name: filter
+          required: false
+          in: query
+          description:
+            Dynamic filter[field]=value params, see each endpoint's own @ApiQuery filter[...]
+            entries for the fields it supports.
+          schema:
+            additionalProperties:
+              type: string
+            example:
+              type: public
+              joined: "true"
+            type: object
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WorkspaceDto"
+      security: *a3
+      summary: List the workspaces inside an organization
+      tags: *a4
+  /v1/organizations/{orgId}/members:
+    get:
+      operationId: list_organization_members
+      parameters:
+        - name: orgId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: page
+          required: false
+          in: query
+          schema:
+            minimum: 1
+            default: 1
+            example: 1
+            type: number
+        - name: per_page
+          required: false
+          in: query
+          schema:
+            minimum: 1
+            maximum: 100
+            default: 20
+            example: 20
+            type: number
+        - name: sort
+          required: false
+          in: query
+          description: Field to sort by; prefix with - for descending
+          schema:
+            example: -createdAt
+            type: string
+        - name: search
+          required: false
+          in: query
+          schema:
+            example: launch
+            type: string
+        - name: filter
+          required: false
+          in: query
+          description:
+            Dynamic filter[field]=value params, see each endpoint's own @ApiQuery filter[...]
+            entries for the fields it supports.
+          schema:
+            additionalProperties:
+              type: string
+            example:
+              type: public
+              joined: "true"
+            type: object
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OrgMemberDto"
+      security: *a3
+      summary: List the members of the organization, optionally filtered by a search term
+      tags: *a4
+    post:
+      operationId: invite_organization_member
+      parameters:
+        - name: orgId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: Idempotency-Key
+          in: header
+          description: Replays the original response if the same key is sent again.
+          required: false
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateOrgMemberRequestDto"
+      responses:
+        "201":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrgMemberDto"
+      security: *a3
+      summary: Invite a person to the organization by email
+      tags: *a4
+  /v1/organizations/{orgId}/members/{id}:
+    get:
+      operationId: get_organization_member
+      parameters:
+        - name: orgId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrgMemberDto"
+      security: *a3
+      summary: Get one organization member
+      tags: *a4
+    patch:
+      operationId: update_organization_member
+      parameters:
+        - name: orgId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateOrgMemberRequestDto"
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrgMemberDto"
+      security: *a3
+      summary: Update an organization member's display name or role
+      tags: *a4
+    delete:
+      operationId: remove_organization_member
+      parameters:
+        - name: orgId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: "null"
+      security: *a3
+      summary: Deactivate a member and remove them from the organization
+      tags: *a4
   /v1/workspaces:
     get:
       operationId: list_workspaces
@@ -228,10 +591,10 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/WorkspaceDto"
-      security: &a3
+      security: &a5
         - cookie: []
       summary: List the workspaces the caller belongs to
-      tags: &a4
+      tags: &a6
         - Workspaces
     post:
       operationId: create_workspace
@@ -255,9 +618,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/WorkspaceDto"
-      security: *a3
+      security: *a5
       summary: Create a workspace with the caller as its owner
-      tags: *a4
+      tags: *a6
   /v1/workspaces/{id}:
     get:
       operationId: get_workspace
@@ -274,9 +637,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/WorkspaceDto"
-      security: *a3
+      security: *a5
       summary: Get one workspace
-      tags: *a4
+      tags: *a6
     patch:
       operationId: update_workspace
       parameters:
@@ -298,9 +661,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/WorkspaceDto"
-      security: *a3
+      security: *a5
       summary: Update a workspace's name or settings
-      tags: *a4
+      tags: *a6
   /v1/workspaces/{workspaceId}/members:
     get:
       operationId: list_members
@@ -363,10 +726,10 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/MemberDto"
-      security: &a5
+      security: &a7
         - cookie: []
       summary: List the members of the workspace, optionally filtered by a search term
-      tags: &a6
+      tags: &a8
         - Members
     post:
       operationId: invite_member
@@ -396,9 +759,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/MemberDto"
-      security: *a5
+      security: *a7
       summary: Invite a person to the workspace by email
-      tags: *a6
+      tags: *a8
   /v1/workspaces/{workspaceId}/members/me:
     get:
       operationId: get_current_member
@@ -416,9 +779,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/MemberDto"
-      security: *a5
+      security: *a7
       summary: Get the caller's own workspace membership
-      tags: *a6
+      tags: *a8
   /v1/workspaces/{workspaceId}/members/me/preferences:
     get:
       operationId: get_my_preferences
@@ -436,9 +799,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/MemberPreferencesDto"
-      security: *a5
+      security: *a7
       summary: Get the caller's notification and display preferences
-      tags: *a6
+      tags: *a8
     patch:
       operationId: update_my_preferences
       parameters:
@@ -461,9 +824,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/MemberPreferencesDto"
-      security: *a5
+      security: *a7
       summary: Update the caller's notification and display preferences
-      tags: *a6
+      tags: *a8
   /v1/workspaces/{workspaceId}/members/{id}:
     get:
       operationId: get_member
@@ -486,9 +849,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/MemberDto"
-      security: *a5
+      security: *a7
       summary: Get one workspace member
-      tags: *a6
+      tags: *a8
     patch:
       operationId: update_member
       parameters:
@@ -516,9 +879,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/MemberDto"
-      security: *a5
+      security: *a7
       summary: Update a member's display name or role
-      tags: *a6
+      tags: *a8
     delete:
       operationId: remove_member
       parameters:
@@ -540,9 +903,9 @@ paths:
             application/json:
               schema:
                 type: "null"
-      security: *a5
+      security: *a7
       summary: Deactivate a member and remove them from the workspace
-      tags: *a6
+      tags: *a8
   /v1/workspaces/{workspaceId}/channels:
     get:
       operationId: list_channels
@@ -625,10 +988,10 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/ChannelDto"
-      security: &a7
+      security: &a9
         - cookie: []
       summary: List public channels plus every channel and conversation the caller belongs to
-      tags: &a8
+      tags: &a10
         - Channels
     post:
       operationId: create_channel
@@ -658,9 +1021,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ChannelDto"
-      security: *a7
+      security: *a9
       summary: Create a channel
-      tags: *a8
+      tags: *a10
   /v1/workspaces/{workspaceId}/channels/{id}:
     get:
       operationId: get_channel
@@ -683,9 +1046,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ChannelDto"
-      security: *a7
+      security: *a9
       summary: Get one channel's metadata
-      tags: *a8
+      tags: *a10
     patch:
       operationId: update_channel
       parameters:
@@ -713,9 +1076,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ChannelDto"
-      security: *a7
+      security: *a9
       summary: Update a channel's name, topic, or other metadata
-      tags: *a8
+      tags: *a10
   /v1/workspaces/{workspaceId}/channels/{id}/archive:
     post:
       operationId: archive_channel
@@ -738,9 +1101,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ChannelDto"
-      security: *a7
+      security: *a9
       summary: Archive a channel (admin only)
-      tags: *a8
+      tags: *a10
   /v1/workspaces/{workspaceId}/channels/{id}/unarchive:
     post:
       operationId: unarchive_channel
@@ -763,9 +1126,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ChannelDto"
-      security: *a7
+      security: *a9
       summary: Unarchive a previously archived channel (admin only)
-      tags: *a8
+      tags: *a10
   /v1/channels/{channelId}/members:
     get:
       operationId: list_channel_members
@@ -827,10 +1190,10 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/ChannelMemberDto"
-      security: &a9
+      security: &a11
         - cookie: []
       summary: List the members of a channel
-      tags: &a10
+      tags: &a12
         - Channel members
     post:
       operationId: add_channel_member
@@ -853,9 +1216,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ChannelMemberDto"
-      security: *a9
+      security: *a11
       summary: Join a channel (pass your own member id) or add another member to it
-      tags: *a10
+      tags: *a12
   /v1/channels/{channelId}/members/{memberId}:
     delete:
       operationId: remove_channel_member
@@ -877,9 +1240,9 @@ paths:
             application/json:
               schema:
                 type: "null"
-      security: *a9
+      security: *a11
       summary: Leave a channel (your own member id) or, as an admin, remove a member from it
-      tags: *a10
+      tags: *a12
   /v1/channels/{channelId}/mark-read:
     post:
       operationId: mark_channel_read
@@ -902,9 +1265,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ChannelMemberDto"
-      security: *a9
+      security: *a11
       summary: Advance the caller's read position in a channel up to a message seq
-      tags: *a10
+      tags: *a12
   /v1/channels/{channelId}/messages:
     get:
       operationId: get_channel_history
@@ -946,10 +1309,10 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/MessageDto"
-      security: &a11
+      security: &a13
         - cookie: []
       summary: Get a channel's message history, newest first, or catch up after a seq
-      tags: &a12
+      tags: &a14
         - Messages
     post:
       operationId: post_message
@@ -978,9 +1341,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/MessageDto"
-      security: *a11
+      security: *a13
       summary: Post a message to a channel
-      tags: *a12
+      tags: *a14
   /v1/channels/{channelId}/messages/{id}:
     get:
       operationId: get_message
@@ -1002,9 +1365,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/MessageDto"
-      security: *a11
+      security: *a13
       summary: Get one message in a channel
-      tags: *a12
+      tags: *a14
     patch:
       operationId: update_message
       parameters:
@@ -1031,9 +1394,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/MessageDto"
-      security: *a11
+      security: *a13
       summary: Edit a message's body
-      tags: *a12
+      tags: *a14
     delete:
       operationId: delete_message
       parameters:
@@ -1054,9 +1417,9 @@ paths:
             application/json:
               schema:
                 type: "null"
-      security: *a11
+      security: *a13
       summary: Delete a message
-      tags: *a12
+      tags: *a14
   /v1/workspaces/{workspaceId}/agents:
     get:
       operationId: list_agents
@@ -1119,10 +1482,10 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/AgentDto"
-      security: &a13
+      security: &a15
         - cookie: []
       summary: List the agents configured in the workspace
-      tags: &a14
+      tags: &a16
         - Agents
     post:
       operationId: create_agent
@@ -1152,9 +1515,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/AgentDto"
-      security: *a13
+      security: *a15
       summary: Create an agent in the workspace
-      tags: *a14
+      tags: *a16
   /v1/workspaces/{workspaceId}/agents/{id}:
     get:
       operationId: get_agent
@@ -1177,9 +1540,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/AgentDto"
-      security: *a13
+      security: *a15
       summary: Get one agent's configuration
-      tags: *a14
+      tags: *a16
     patch:
       operationId: update_agent
       parameters:
@@ -1207,9 +1570,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/AgentDto"
-      security: *a13
+      security: *a15
       summary: Update an agent's configuration
-      tags: *a14
+      tags: *a16
     delete:
       operationId: delete_agent
       parameters:
@@ -1231,9 +1594,9 @@ paths:
             application/json:
               schema:
                 type: "null"
-      security: *a13
+      security: *a15
       summary: Delete an agent
-      tags: *a14
+      tags: *a16
   /v1/workspaces/{workspaceId}/agents/{agentId}/runs:
     post:
       operationId: run_agent
@@ -1262,10 +1625,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/AgentRunDto"
-      security: &a15
+      security: &a17
         - cookie: []
       summary: Start a run of an agent with a prompt, optionally posting its output to a channel
-      tags: &a16
+      tags: &a18
         - Agents
     get:
       operationId: list_agent_runs
@@ -1333,9 +1696,9 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/AgentRunDto"
-      security: *a15
+      security: *a17
       summary: List past runs of an agent, newest first
-      tags: *a16
+      tags: *a18
   /v1/workspaces/{workspaceId}/agents/{agentId}/runs/{runId}:
     get:
       operationId: get_agent_run
@@ -1363,9 +1726,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/AgentRunWithStepsDto"
-      security: *a15
+      security: *a17
       summary: Get one agent run including its step-by-step trace
-      tags: *a16
+      tags: *a18
   /v1/threads/{threadRootId}/messages:
     get:
       operationId: list_thread_replies
@@ -1407,10 +1770,10 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/MessageDto"
-      security: &a17
+      security: &a19
         - cookie: []
       summary: List the replies in a thread, newest first, or catch up after a seq
-      tags: &a18
+      tags: &a20
         - Threads
     post:
       operationId: reply_in_thread
@@ -1439,9 +1802,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/MessageDto"
-      security: *a17
+      security: *a19
       summary: Post a reply in a thread
-      tags: *a18
+      tags: *a20
   /v1/threads/{threadRootId}/mark-read:
     post:
       operationId: mark_thread_read
@@ -1464,9 +1827,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ThreadReadStateDto"
-      security: *a17
+      security: *a19
       summary: Advance the caller's read position in a thread up to a message seq
-      tags: *a18
+      tags: *a20
   /v1/messages/{messageId}/reactions:
     get:
       operationId: list_reactions
@@ -1485,10 +1848,10 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/ReactionDto"
-      security: &a19
+      security: &a21
         - cookie: []
       summary: List the individual emoji reactions on a message
-      tags: &a20
+      tags: &a22
         - Reactions
     post:
       operationId: add_reaction
@@ -1511,9 +1874,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ReactionDto"
-      security: *a19
+      security: *a21
       summary: Add an emoji reaction to a message
-      tags: *a20
+      tags: *a22
     delete:
       operationId: remove_reaction
       parameters:
@@ -1533,9 +1896,9 @@ paths:
             application/json:
               schema:
                 type: "null"
-      security: *a19
+      security: *a21
       summary: Remove the caller's emoji reaction from a message
-      tags: *a20
+      tags: *a22
   /v1/channels/{channelId}/pins:
     get:
       operationId: list_pins
@@ -1554,10 +1917,10 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/PinDto"
-      security: &a21
+      security: &a23
         - cookie: []
       summary: List the pinned messages in a channel
-      tags: &a22
+      tags: &a24
         - Pins
     post:
       operationId: pin_message
@@ -1580,9 +1943,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/PinDto"
-      security: *a21
+      security: *a23
       summary: Pin a message to its channel
-      tags: *a22
+      tags: *a24
   /v1/channels/{channelId}/pins/{id}:
     delete:
       operationId: unpin_message
@@ -1604,9 +1967,9 @@ paths:
             application/json:
               schema:
                 type: "null"
-      security: *a21
+      security: *a23
       summary: Remove a pin from a channel
-      tags: *a22
+      tags: *a24
   /v1/workspaces/{workspaceId}/bookmarks:
     get:
       operationId: list_bookmarks
@@ -1669,10 +2032,10 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/BookmarkDto"
-      security: &a23
+      security: &a25
         - cookie: []
       summary: List the caller's saved-for-later messages in the workspace
-      tags: &a24
+      tags: &a26
         - Bookmarks
     post:
       operationId: add_bookmark
@@ -1696,9 +2059,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/BookmarkDto"
-      security: *a23
+      security: *a25
       summary: Save a message for later
-      tags: *a24
+      tags: *a26
   /v1/workspaces/{workspaceId}/bookmarks/{id}:
     delete:
       operationId: remove_bookmark
@@ -1721,9 +2084,9 @@ paths:
             application/json:
               schema:
                 type: "null"
-      security: *a23
+      security: *a25
       summary: Remove a saved-for-later bookmark
-      tags: *a24
+      tags: *a26
   /v1/search:
     get:
       operationId: search_messages
@@ -1848,10 +2211,10 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/WebhookEndpointDto"
-      security: &a25
+      security: &a27
         - cookie: []
       summary: List the workspace's outgoing webhook endpoints (admin only)
-      tags: &a26
+      tags: &a28
         - Webhooks
     post:
       operationId: create_webhook_endpoint
@@ -1875,9 +2238,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/WebhookEndpointCreatedDto"
-      security: *a25
+      security: *a27
       summary: Register an outgoing webhook endpoint; the signing secret is returned only once (admin only)
-      tags: *a26
+      tags: *a28
   /v1/workspaces/{workspaceId}/webhook-endpoints/{id}:
     get:
       operationId: get_webhook_endpoint
@@ -1900,9 +2263,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/WebhookEndpointDto"
-      security: *a25
+      security: *a27
       summary: Get one outgoing webhook endpoint (admin only)
-      tags: *a26
+      tags: *a28
     delete:
       operationId: delete_webhook_endpoint
       parameters:
@@ -1924,9 +2287,9 @@ paths:
             application/json:
               schema:
                 type: "null"
-      security: *a25
+      security: *a27
       summary: Delete an outgoing webhook endpoint (admin only)
-      tags: *a26
+      tags: *a28
   /v1/workspaces/{workspaceId}/audit-events:
     get:
       operationId: list_audit_events
@@ -2010,10 +2373,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/FileDto"
-      security: &a27
+      security: &a29
         - cookie: []
       summary: Get one file's metadata
-      tags: &a28
+      tags: &a30
         - Files
   /v1/files/upload-requests:
     post:
@@ -2032,9 +2395,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/CreateUploadResponseDto"
-      security: *a27
+      security: *a29
       summary: Request a presigned URL to upload a file to a channel
-      tags: *a28
+      tags: *a30
       x-wire-mcp:
         exclude: true
   /v1/files/{id}/confirm:
@@ -2053,9 +2416,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/FileDto"
-      security: *a27
+      security: *a29
       summary: Confirm that a file upload to its presigned URL has finished
-      tags: *a28
+      tags: *a30
       x-wire-mcp:
         exclude: true
   /v1/files/{id}/download-url:
@@ -2074,9 +2437,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/DownloadUrlResponseDto"
-      security: *a27
+      security: *a29
       summary: Get a short-lived URL to download a file
-      tags: *a28
+      tags: *a30
   /v1/channels/{channelId}/files:
     get:
       operationId: list_channel_files
@@ -2138,9 +2501,9 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/FileDto"
-      security: *a27
+      security: *a29
       summary: List the files shared in a channel
-      tags: *a28
+      tags: *a30
   /v1/files/_local-upload/{key}:
     put:
       operationId: put_local_file_upload
@@ -2162,9 +2525,9 @@ paths:
             application/json:
               schema:
                 type: "null"
-      security: *a27
+      security: *a29
       summary: Receive file bytes for a presigned local-disk upload URL (dev storage only)
-      tags: *a28
+      tags: *a30
       x-wire-mcp:
         exclude: true
     get:
@@ -2183,9 +2546,9 @@ paths:
       responses:
         "200":
           description: application/octet-stream
-      security: *a27
+      security: *a29
       summary: Serve file bytes for a presigned local-disk download URL (dev storage only)
-      tags: *a28
+      tags: *a30
       x-wire-mcp:
         exclude: true
   /v1/workspaces/{workspaceId}/ui-config:
@@ -2205,10 +2568,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UiConfigResourceDto"
-      security: &a29
+      security: &a31
         - cookie: []
       summary: Get the caller's fully resolved UI configuration
-      tags: &a30
+      tags: &a32
         - UiConfig
   /v1/workspaces/{workspaceId}/ui-config/org:
     patch:
@@ -2233,9 +2596,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UiConfigResourceDto"
-      security: *a29
+      security: *a31
       summary: Update the workspace-wide UI configuration layer and locks (admin only)
-      tags: *a30
+      tags: *a32
   /v1/workspaces/{workspaceId}/ui-config/me:
     get:
       operationId: get_my_ui_config_override
@@ -2253,9 +2616,11 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UserUiConfigOverrideResourceDto"
-      security: *a29
-      summary: Get the caller's own stored UI configuration override, unresolved (advanced editors; PATCH merges server-side)
-      tags: *a30
+      security: *a31
+      summary:
+        Get the caller's own stored UI configuration override, unresolved (advanced editors; PATCH
+        merges server-side)
+      tags: *a32
     patch:
       operationId: update_my_ui_config
       parameters:
@@ -2278,9 +2643,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UiConfigResourceDto"
-      security: *a29
+      security: *a31
       summary: Update the caller's personal UI configuration layer
-      tags: *a30
+      tags: *a32
 info:
   title: Wire API
   description:
@@ -2377,6 +2742,40 @@ components:
         - status
         - version
         - timestamp
+    OrganizationDto:
+      type: object
+      properties:
+        id:
+          type: string
+          example: org_64d9dea525ae84ef6f7bd361
+        name:
+          type: string
+          example: Acme Inc
+        createdAt:
+          type: string
+          example: 2026-01-15T09:30:00.000Z
+        updatedAt:
+          type: string
+          example: 2026-01-15T09:30:00.000Z
+      required:
+        - id
+        - name
+        - createdAt
+        - updatedAt
+    CreateOrganizationRequestDto:
+      type: object
+      properties:
+        name:
+          type: string
+          example: Acme Inc
+      required:
+        - name
+    UpdateOrganizationRequestDto:
+      type: object
+      properties:
+        name:
+          type: string
+          example: Acme Inc
     WorkspaceDto:
       type: object
       properties:
@@ -2385,7 +2784,7 @@ components:
           example: ws_64d9dea525ae84ef6f7bd361
         orgId:
           type: string
-          example: org_8f2c1a6e9b3d4f05
+          example: org_64d9dea525ae84ef6f7bd361
         name:
           type: string
           example: Acme Corp
@@ -2405,9 +2804,79 @@ components:
         - dataRegion
         - createdAt
         - updatedAt
+    OrgMemberDto:
+      type: object
+      properties:
+        id:
+          type: string
+          example: omem_64d9dea525ae84ef6f7bd361
+        orgId:
+          type: string
+          example: org_64d9dea525ae84ef6f7bd361
+        userId:
+          type: string
+          nullable: true
+          example: usr_64d9dea525ae84ef6f7bd361
+          description: Null until the invitee signs in and claims the membership by email.
+        displayName:
+          type: string
+          example: Ada Lovelace
+        email:
+          type: string
+          example: ada@acme.example
+        role:
+          type: string
+          enum: &a33
+            - owner
+            - admin
+            - member
+        createdAt:
+          type: string
+          example: 2026-01-15T09:30:00.000Z
+        updatedAt:
+          type: string
+          example: 2026-01-15T09:30:00.000Z
+      required:
+        - id
+        - orgId
+        - userId
+        - displayName
+        - email
+        - role
+        - createdAt
+        - updatedAt
+    CreateOrgMemberRequestDto:
+      type: object
+      properties:
+        email:
+          type: string
+          example: ada@acme.example
+        displayName:
+          type: string
+          example: Ada Lovelace
+        role:
+          type: string
+          enum: *a33
+      required:
+        - email
+        - displayName
+        - role
+    UpdateOrgMemberRequestDto:
+      type: object
+      properties:
+        displayName:
+          type: string
+          example: Ada Lovelace
+        role:
+          type: string
+          enum: *a33
     CreateWorkspaceRequestDto:
       type: object
       properties:
+        orgId:
+          type: string
+          example: org_64d9dea525ae84ef6f7bd361
+          description: Organization to create the workspace in. The caller must be an admin or owner of it.
         name:
           type: string
           example: Acme Corp
@@ -2415,6 +2884,7 @@ components:
           type: string
           example: us
       required:
+        - orgId
         - name
         - dataRegion
     UpdateWorkspaceRequestDto:
@@ -2445,7 +2915,7 @@ components:
           example: jordan@example.com
         role:
           type: string
-          enum: &a31
+          enum: &a34
             - owner
             - admin
             - member
@@ -2501,7 +2971,7 @@ components:
           example: jordan@example.com
         role:
           type: string
-          enum: *a31
+          enum: *a34
       required:
         - displayName
         - email
@@ -2514,7 +2984,7 @@ components:
           example: Jordan Lee
         role:
           type: string
-          enum: *a31
+          enum: *a34
           description: Admin-only
     ChannelDto:
       type: object
@@ -2530,7 +3000,7 @@ components:
           example: general
         type:
           type: string
-          enum: &a32
+          enum: &a35
             - public
             - private
             - dm
@@ -2607,7 +3077,7 @@ components:
           description: Required for public/private channels; ignored for dm/group_dm
         type:
           type: string
-          enum: *a32
+          enum: *a35
         topic:
           type: string
           example: Ship it 🚢
@@ -2875,7 +3345,7 @@ components:
           example: ch_01jd5x0k8f3v8q2m7n4r6t9w1y
         status:
           type: string
-          enum: &a33
+          enum: &a36
             - queued
             - running
             - succeeded
@@ -2883,7 +3353,7 @@ components:
         input:
           type: object
           additionalProperties: true
-          example: &a34
+          example: &a37
             prompt: Summarize today's incidents
         output:
           type: string
@@ -2978,11 +3448,11 @@ components:
           example: ch_01jd5x0k8f3v8q2m7n4r6t9w1y
         status:
           type: string
-          enum: *a33
+          enum: *a36
         input:
           type: object
           additionalProperties: true
-          example: *a34
+          example: *a37
         output:
           type: string
           nullable: true
@@ -3197,7 +3667,7 @@ components:
             type: string
         channelFilter:
           nullable: true
-          example: &a35
+          example: &a38
             - ch_01jd5x0k8f3v8q2m7n4r6t9w1y
           type: array
           items:
@@ -3256,7 +3726,7 @@ components:
             type: string
         channelFilter:
           nullable: true
-          example: *a35
+          example: *a38
           type: array
           items:
             type: string
