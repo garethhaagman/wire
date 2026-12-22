@@ -6,7 +6,7 @@
 
 ## Description of change
 
-A React app replaces the Docsify docs site. A switch in the header moves between the internal docs and an API reference. The app builds the API reference from the committed OpenAPI spec.
+A React app replaces the Docsify docs site. The header links to the internal docs and to an API reference. The app builds the API reference from the committed OpenAPI spec.
 
 ## Implementation details
 
@@ -22,6 +22,8 @@ A React app replaces the Docsify docs site. A switch in the header moves between
 
 - **Chosen:** a small API reference built from `@wire/ui` components, because it matches the main app and follows its theme.
 - **Rejected:** a packaged OpenAPI viewer, because it brings its own design language and a second set of components.
+- **Chosen:** header links for the two sections, because the user asked for them after a review of the first version.
+- **Rejected:** a header switch, because the user asked to remove it.
 - **Chosen:** shared theme and icon code in `@wire/ui`, because a second app now needs it.
 - **Rejected:** copies of that code in `apps/docs`, because the copies would drift apart.
 - **Chosen:** one deployment for both sections, because the current docs service already exists. The site must stay private, because a public site would expose the internal docs too.
@@ -41,3 +43,7 @@ The user asked for Storybook only if it was missing:
 The user required the same tooling and no duplicate code:
 
 > "make sure strict typing is on we still have the lint, formatting etc that the other ui in this app. has and that we reuse the same sort of configuration and setup and that existing lint rules etc apply and we reuse design from the design package and dont recreate anything that can be reused"
+
+The user then replaced the switch with header links:
+
+> "also lets not have this be a switch, lets have a proper header with a link for the api reference"

@@ -1,32 +1,44 @@
-import { Badge, BrandMark, Button, cn, Label, Switch } from "@wire/ui";
-import { useRef, useState } from "react";
-import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { BrandMark, Button, cn } from "@wire/ui";
+import type { ReactNode } from "react";
+import { useState } from "react";
+import { Link, Outlet, useLocation } from "react-router-dom";
 import { ApiSidebar } from "./api-sidebar.js";
 import { InternalSidebar } from "./internal-sidebar.js";
 
 const isApiPath = (pathname: string): boolean =>
   pathname === "/api" || pathname.startsWith("/api/");
 
-export const DocsShell = (): React.JSX.Element => {
-  const { pathname, hash } = useLocation();
-  const navigate = useNavigate();
-  const isApi = isApiPath(pathname);
+const HeaderLink = ({
+  children,
+  isActive,
+  to,
+}: {
+  children: ReactNode;
+  isActive: boolean;
+  to: string;
+}): React.JSX.Element => (
+  <Button
+    asChild
+    className={cn(
+      "px-2 sm:px-3",
+      isActive ? "bg-accent text-accent-foreground" : "text-muted-foreground"
+    )}
+    size="sm"
+    variant="ghost"
+  >
+    <Link aria-current={isActive ? "true" : undefined} to={to}>
+      {children}
+    </Link>
+  </Button>
+);
 
-  // Where turning the switch back off returns to.
-  const lastInternalPath = useRef("/");
+export const DocsShell = (): React.JSX.Element => {
+  const { pathname } = useLocation();
+  const isApi = isApiPath(pathname);
 
   // Holds the page the menu was opened on, so following a link closes it.
   const [menuOpenOn, setMenuOpenOn] = useState<string | null>(null);
   const isMenuOpen = menuOpenOn === pathname;
-
-  const handleApiToggle = (showApi: boolean): void => {
-    if (showApi) {
-      lastInternalPath.current = `${pathname}${hash}`;
-      navigate("/api");
-      return;
-    }
-    navigate(lastInternalPath.current);
-  };
 
   return (
     <>
@@ -36,7 +48,7 @@ export const DocsShell = (): React.JSX.Element => {
       >
         Skip to content
       </a>
-      <header className="border-border bg-background sticky top-0 z-10 flex h-14 items-center gap-3 border-b px-4">
+      <header className="border-border bg-background sticky top-0 z-10 flex h-14 items-center gap-2 border-b px-3 sm:gap-3 sm:px-4">
         <Button
           aria-controls="docs-sidebar"
           aria-expanded={isMenuOpen}
@@ -47,22 +59,18 @@ export const DocsShell = (): React.JSX.Element => {
         >
           Menu
         </Button>
-        <Link
-          className="flex items-center gap-2 text-sm font-semibold"
-          to={isApi ? "/api" : "/"}
-        >
+        <Link className="flex items-center gap-2 text-sm font-semibold" to="/">
           <BrandMark size="sm" />
           <span className="hidden sm:inline">Wire docs</span>
         </Link>
-        {isApi ? null : <Badge variant="secondary">Internal</Badge>}
-        <div className="ml-auto flex items-center gap-2">
-          <Label htmlFor="api-reference-switch">API reference</Label>
-          <Switch
-            checked={isApi}
-            id="api-reference-switch"
-            onCheckedChange={handleApiToggle}
-          />
-        </div>
+        <nav aria-label="Main" className="flex items-center gap-1">
+          <HeaderLink isActive={!isApi} to="/">
+            Internal docs
+          </HeaderLink>
+          <HeaderLink isActive={isApi} to="/api">
+            API reference
+          </HeaderLink>
+        </nav>
       </header>
       <div className="lg:grid lg:grid-cols-[18rem_minmax(0,1fr)]">
         <aside
