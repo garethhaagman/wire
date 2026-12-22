@@ -7,7 +7,7 @@ export interface Channel {
   /** Whether the requesting member belongs to the channel. */
   isMember: boolean;
   lastMessageAt: string | null;
-  /** Highest message sequence number in the channel — compare with `lastReadSeq` for unread state. */
+  /** Highest message sequence number in the channel, compare with `lastReadSeq` for unread state. */
   lastMessageSeq: number;
   /** The requesting member's read cursor; null when not a member. */
   lastReadSeq: number | null;
@@ -49,7 +49,7 @@ export interface AddChannelMemberRequest {
   memberId: string;
 }
 
-/** POST .../mark-read — omit `seq` to mark everything currently in the channel/thread as read. */
+/** POST .../mark-read: omit `seq` to mark everything currently in the channel/thread as read. */
 export interface MarkReadRequest {
   seq?: number;
 }

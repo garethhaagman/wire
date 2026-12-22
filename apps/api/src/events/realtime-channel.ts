@@ -1,6 +1,6 @@
 import type { WireEvent } from "@wire/types";
 
-/** One pub/sub channel per workspace — a replica subscribes only to workspaces it has open streams for. */
+/** One pub/sub channel per workspace: a replica subscribes only to workspaces it has open streams for. */
 export function workspaceChannel(workspaceId: string): string {
   return `wire:ws:${workspaceId}`;
 }

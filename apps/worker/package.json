@@ -15,8 +15,7 @@
     "@wire/harness": "workspace:*",
     "@wire/types": "workspace:*",
     "ai": "^7.0.181",
-    "kafkajs": "^2.2.4",
-    "pg": "^8.13.1"
+    "kafkajs": "^2.2.4"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",

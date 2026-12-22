@@ -58,7 +58,7 @@ export async function findAgent(
   return rows[0] ? toAgent(rows[0]) : null;
 }
 
-/** Used by @handle mention parsing on message post — only active agents can be triggered. */
+/** Used by @handle mention parsing on message post: only active agents can be triggered. */
 export async function findAgentByHandle(
   db: Queryable,
   workspaceId: string,

@@ -13,13 +13,13 @@ import { AUTH_INSTANCE } from "./auth.module.js";
 import { Public } from "./public.decorator.js";
 
 export interface AuthedRequest extends Request {
-  /** Populated by PermissionsGuard — prefer the @CurrentActor()/@CurrentUser() param decorators. */
+  /** Populated by PermissionsGuard, prefer the @CurrentActor()/@CurrentUser() param decorators. */
   actor?: RequestActor;
   session?: Awaited<ReturnType<Auth["api"]["getSession"]>>;
 }
 
 /**
- * Registered globally (app.module.ts) ahead of PermissionsGuard — populates
+ * Registered globally (app.module.ts) ahead of PermissionsGuard: populates
  * req.session so PermissionsGuard can resolve a role from it. Skips routes
  * marked @Public().
  */

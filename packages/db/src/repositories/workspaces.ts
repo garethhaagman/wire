@@ -22,7 +22,7 @@ function toWorkspace(row: WorkspaceRow): Workspace {
   };
 }
 
-/** Workspaces the user is an active member of — membership is the tenancy boundary. */
+/** Workspaces the user is an active member of: membership is the tenancy boundary. */
 export async function listWorkspacesForUser(
   db: Queryable,
   userId: string,
@@ -67,7 +67,7 @@ export interface WorkspaceOwnerInput {
 
 /**
  * Creates the workspace, its owner member, and a #general channel the owner has
- * joined — all in the caller's transaction so a workspace never exists without an
+ * joined, all in the caller's transaction so a workspace never exists without an
  * owner who can administer it.
  */
 export async function insertWorkspace(

@@ -38,6 +38,6 @@ function describe(err: unknown): string {
   const e = err as { message?: string; code?: string };
   const message = e.message || e.code || String(err);
   return e.code === UNDEFINED_TABLE
-    ? `${message} — run \`make migrate\``
+    ? `${message}: run \`make migrate\``
     : message;
 }

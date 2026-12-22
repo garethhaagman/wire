@@ -6,7 +6,7 @@
       "project": []
     },
     "apps/api": {
-      "entry": ["src/common/**/*.ts", "scripts/*.ts"],
+      "entry": ["src/common/**/*.ts", "src/**/dto/*.ts", "scripts/*.ts"],
       "project": ["src/**/*.ts", "scripts/**/*.ts"]
     },
     "packages/eslint-plugin-wire-api": {
@@ -22,12 +22,21 @@
         "vite-plugin-routes.ts",
         "scripts/*.ts"
       ],
-      "project": ["src/**/*.{ts,tsx}", "scripts/**/*.ts"]
+      "project": ["src/**/*.{ts,tsx}", "scripts/**/*.ts"],
+      "ignoreDependencies": ["tailwindcss"]
     },
     "packages/ui-config": {
       "project": ["src/**/*.ts"]
     },
-    "apps/docs": {},
+    "packages/ui": {
+      "entry": ["src/*.tsx", "src/*.stories.tsx"],
+      "project": ["src/**/*.{ts,tsx}", ".storybook/**/*.{ts,tsx}"],
+      "ignoreDependencies": ["tailwindcss"]
+    },
+    "apps/docs": {
+      "entry": ["serve.ts"],
+      "project": ["*.ts"]
+    },
     "apps/mcp": {
       "entry": [],
       "project": []
@@ -43,6 +52,12 @@
     },
     "packages/db": {
       "entry": ["src/cli-data-source.ts", "src/migrations/*.ts"],
+      "project": ["src/**/*.ts"]
+    },
+    "packages/harness": {
+      "project": ["src/**/*.ts"]
+    },
+    "apps/worker": {
       "project": ["src/**/*.ts"]
     },
     "packages/eslint-config": {

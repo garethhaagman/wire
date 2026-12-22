@@ -50,7 +50,7 @@ export class WebhooksService {
     return endpoint;
   }
 
-  /** Returns the endpoint plus its signing secret — the one time the secret is ever visible. */
+  /** Returns the endpoint plus its signing secret, the one time the secret is ever visible. */
   async create(
     actor: WorkspaceActor,
     input: CreateWebhookEndpointRequest

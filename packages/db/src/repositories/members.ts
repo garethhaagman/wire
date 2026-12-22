@@ -79,7 +79,7 @@ export async function findMemberByUser(
   return rows[0] ? toMember(rows[0]) : null;
 }
 
-/** Active member ids among `ids` in the workspace — validates channel/DM invitees. */
+/** Active member ids among `ids` in the workspace, validates channel/DM invitees. */
 export async function filterActiveMemberIds(
   db: Queryable,
   workspaceId: string,
@@ -132,7 +132,7 @@ export async function findUserByEmail(
 
 /**
  * Invites (or re-activates) a member. Returns null when an active member with this
- * email already exists — the caller maps that to 409.
+ * email already exists; the caller maps that to 409.
  */
 export async function upsertMember(
   db: Queryable,
@@ -179,7 +179,7 @@ export async function updateMember(
   return rows[0] ? toMember(rows[0]) : null;
 }
 
-/** Locks and counts active owners — call inside a transaction before demoting/removing an owner. */
+/** Locks and counts active owners: call inside a transaction before demoting/removing an owner. */
 export async function lockActiveOwnerIds(
   tx: Queryable,
   workspaceId: string
@@ -228,7 +228,7 @@ export async function getPreferences(
   return normalizePreferences(rows[0]?.preferences ?? {});
 }
 
-/** Shallow jsonb merge in one statement — concurrent updates to different keys don't clobber each other. */
+/** Shallow jsonb merge in one statement: concurrent updates to different keys don't clobber each other. */
 export async function mergePreferences(
   db: Queryable,
   memberId: string,

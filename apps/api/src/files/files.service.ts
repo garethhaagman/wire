@@ -34,13 +34,13 @@ import type { StorageAdapter } from "./storage/storage-adapter.interface.js";
 
 /**
  * File metadata, persisted and ACL'd through the owning channel, plus the
- * signed-upload-URL flow backed by a StorageAdapter (local disk by default, S3 —
- * real AWS or a local Garage instance — when S3_BUCKET is set; see
+ * signed-upload-URL flow backed by a StorageAdapter (local disk by default, S3,
+ * meaning real AWS or a local Garage instance, when S3_BUCKET is set; see
  * storage/select-storage-adapter.ts). requestUpload() creates the row before
  * bytes exist (sizeConfirmed: false, no file.created event yet); confirmUpload()
  * verifies the object actually landed before marking it ready and emitting the
- * event — a file is never reported as created until its bytes are confirmed
- * present. Scanning (ScanAdapter — NoopScanAdapter by default, marks every
+ * event: a file is never reported as created until its bytes are confirmed
+ * present. Scanning (ScanAdapter, NoopScanAdapter by default, marks every
  * upload "clean" immediately) runs right after confirmation so virusScanStatus
  * never gets stuck at "pending" forever; a real scanner can replace
  * NoopScanAdapter later without changing this call site.
@@ -79,7 +79,7 @@ export class FilesService {
     return listChannelFiles(this.db, channelId, page, perPage);
   }
 
-  /** Creates the file row and issues a signed URL to PUT bytes to. No file.created event yet — the bytes don't exist. */
+  /** Creates the file row and issues a signed URL to PUT bytes to. No file.created event yet: the bytes don't exist. */
   async requestUpload(
     actor: WorkspaceActor,
     input: CreateUploadRequest

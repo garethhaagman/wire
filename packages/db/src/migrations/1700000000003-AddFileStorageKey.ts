@@ -2,7 +2,7 @@ import type { MigrationInterface, QueryRunner } from "typeorm";
 
 /**
  * Splits "metadata row created" from "bytes actually landed in the blob store".
- * storage_key is the StorageAdapter-assigned object key (opaque to clients — see
+ * storage_key is the StorageAdapter-assigned object key (opaque to clients, see
  * WireFile in @wire/types, which deliberately omits it); size_confirmed flips to
  * true only once FilesService.confirmUpload() verifies the object exists, at
  * which point size_bytes is overwritten with the storage-confirmed size rather

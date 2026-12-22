@@ -9,7 +9,7 @@ import type { Plugin } from "vite";
  *   routes/workspaces/index.tsx -> /workspaces
  *   routes/workspaces/[id].tsx  -> /workspaces/:id
  *
- * This is intentionally small (no nested layouts, no loaders codegen) — the skeleton's
+ * This is intentionally small (no nested layouts, no loaders codegen): the skeleton's
  * job is to prove the convention, not replace TanStack Router/Next's file-based routing.
  */
 const VIRTUAL_ID = "virtual:wire-routes";

@@ -14,11 +14,11 @@ import { queryKeys } from "@/lib/query-keys.js";
 /**
  * Maps each WireEvent type to the query keys it invalidates. Invalidate-on-event
  * (rather than hand-patching cache entries) keeps this mapping small and immune
- * to cache-shape drift as features evolve — the next render just refetches,
+ * to cache-shape drift as features evolve, the next render just refetches,
  * which is cheap at Wire's current data volumes. See internal-docs/api/events-webhooks.md.
  *
  * Each case's `data` shape is read from the actual publish call site, not
- * inferred — entity-mutation events wrap the full row under a singular key
+ * inferred: entity-mutation events wrap the full row under a singular key
  * (`{ message }`, `{ reaction }`, `{ pin }`, `{ member }`, `{ agent }`,
  * `{ run }`, `{ file }`); deletion/removal and membership events are flat ID
  * fields instead, and inconsistently so (e.g. `message.deleted` has no

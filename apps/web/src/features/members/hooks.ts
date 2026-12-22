@@ -1,20 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type {
-  CreateMemberRequest,
-  UpdateMemberPreferencesRequest,
-  UpdateMemberRequest,
-} from "@wire/types";
+import type { CreateMemberRequest, UpdateMemberRequest } from "@wire/types";
 import type { OffsetPageParams } from "@/lib/pagination.js";
 import { queryKeys } from "@/lib/query-keys.js";
 import {
   createMember,
   getMe,
   getMember,
-  getMemberPreferences,
   listMembers,
   removeMember,
   updateMember,
-  updateMemberPreferences,
 } from "./api.js";
 
 export function useMembers(
@@ -42,28 +36,6 @@ export function useMe(workspaceId: string) {
     queryKey: queryKeys.members.me(workspaceId),
     queryFn: () => getMe(workspaceId),
     enabled: Boolean(workspaceId),
-  });
-}
-
-export function useMemberPreferences(workspaceId: string) {
-  return useQuery({
-    queryKey: queryKeys.members.preferences(workspaceId),
-    queryFn: () => getMemberPreferences(workspaceId),
-    enabled: Boolean(workspaceId),
-  });
-}
-
-export function useUpdateMemberPreferences(workspaceId: string) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (body: UpdateMemberPreferencesRequest) =>
-      updateMemberPreferences(workspaceId, body),
-    onSuccess: (preferences) => {
-      queryClient.setQueryData(
-        queryKeys.members.preferences(workspaceId),
-        preferences
-      );
-    },
   });
 }
 

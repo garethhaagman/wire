@@ -13,7 +13,7 @@ function paramValue(req: Request, name: string): string | undefined {
 
 /**
  * Maps a request's channel/message/file id back to its workspace. A resource's
- * workspace never changes, so lookups are memoized in-process — after warm-up the
+ * workspace never changes, so lookups are memoized in-process: after warm-up the
  * guard costs no extra queries for these routes.
  */
 @Injectable()
