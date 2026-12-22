@@ -63,6 +63,31 @@ members and their own roles.
 - **Chosen:** backfill rather than drop. Wire is pre-launch, so the only rows are
   dev fixtures, but a backfilling migration is the same amount of work and does
   not require anyone to reset their local database.
+- **Chosen:** look up the `user` table conditionally in the backfill. Merging
+  `main` exposed a bug here: `bun run migrate` applies the TypeORM migrations
+  before `migrate-auth.ts` creates the auth schema, so `user` does not exist on a
+  clean database and the migration failed. It had only ever been tested on dev
+  databases that already had the table. The lookup supplies a nicer org name, so
+  it degrades to a default rather than being required.
+- **Rejected:** moving the migration after the auth schema, or hard-depending on
+  `user`. Migration order is owned by the `migrate` script, and reordering it to
+  satisfy a cosmetic name lookup would couple the app schema to Better Auth's.
+
+## Merge notes
+
+Merging `main` (PR #2's CI fixes) produced six conflicts, all punctuation from the
+repo-wide em-dash sweep landing on comment lines this branch also edited. Took
+main's wording in every case. Two substantive changes came out of the merge:
+
+- The migration was renamed from `1700000000004` to `1700000000005`. Main added
+  `AddAgentRunLeaseAndDedupe` at the same timestamp, so their relative order was
+  undefined.
+- The `user` table lookup became conditional, per the trade-off above.
+
+`tools.snapshot.json` was regenerated from the merged spec: 73 tools, covering
+both main's agent-run routes and this branch's 10 organization operations. Main
+also excluded that file from Biome, which settles the formatter-versus-generator
+conflict this branch had worked around by hand.
 
 ## Deferred, deliberately
 
