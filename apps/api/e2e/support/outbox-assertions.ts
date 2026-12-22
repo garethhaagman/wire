@@ -1,6 +1,7 @@
 import type { WireEventType } from "@wire/types";
 import { getTestEnvironment } from "./environment.js";
 
+/** @public Return type of findLatestOutboxEvent(), inferred at call sites rather than named. */
 export interface OutboxEventRow {
   channelId: string | null;
   createdAt: string;

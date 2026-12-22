@@ -24,6 +24,7 @@ export interface TenancyContext extends AuthContext {
   workspace: Workspace;
 }
 
+/** @public Parameter type of withWorkspace(); callers pass object literals, never import this by name. */
 export interface WithWorkspaceOptions {
   /** Join an existing org/workspace instead of creating a new one, used for every non-owner role. */
   existing?: { org: Organization; workspace: Workspace } | undefined;

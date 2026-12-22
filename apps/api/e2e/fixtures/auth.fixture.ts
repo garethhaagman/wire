@@ -8,6 +8,7 @@ export interface AuthContext {
   user: { email: string; id: string; name: string };
 }
 
+/** @public Parameter type of withAuthedUser(); callers pass object literals, never import this by name. */
 export interface SignUpInput {
   email?: string;
   name?: string;

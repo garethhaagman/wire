@@ -28,6 +28,7 @@ WEB_ORIGIN=http://localhost:5173
 LOG_LEVEL=fatal
 OTEL_SDK_DISABLED=true
 RUN_WORKERS=false
+RATE_LIMIT_PER_MINUTE=30
 EOF
 
 bun run e2e e2e/scenarios/auth-tenancy e2e/scenarios/channels-messages \

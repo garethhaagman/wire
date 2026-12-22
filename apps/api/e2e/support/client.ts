@@ -1,11 +1,13 @@
 import type { ApiResponse } from "@wire/types";
 
+/** @public Return type of every TestClient call, inferred at call sites rather than named. */
 export interface TestResponse<T> {
   body: ApiResponse<T>;
   headers: Headers;
   status: number;
 }
 
+/** @public */
 export interface RequestOptions {
   cookie?: string | undefined;
   headers?: Record<string, string> | undefined;

@@ -68,6 +68,70 @@ describe("rbac: permission matrix as an executable contract", () => {
     }
   );
 
+  describe.each(ROLES)(
+    "agent pause/retire (update, delete:Agent), as %s",
+    (role: (typeof ROLES)[number]) => {
+      test(`${role === "owner" || role === "admin" ? "is allowed" : "is denied, even though member can create/read agents"}`, async () => {
+        const owner = await withWorkspace(await withAuthedUser());
+        const created = await owner.client.post<{ id: string }>(
+          `/v1/workspaces/${owner.workspace.id}/agents`,
+          { handle: `e2e-bot-${Date.now()}`, harnessId: "harness_e2e_test" },
+          { cookie: owner.cookie }
+        );
+        const agentId = created.body.data?.id;
+
+        const actor = await memberAtRole(owner, role);
+        const res = await actor.client.patch<unknown>(
+          `/v1/workspaces/${owner.workspace.id}/agents/${agentId}`,
+          { status: "paused" },
+          { cookie: actor.cookie }
+        );
+        const expectAllowed = role === "owner" || role === "admin";
+        expect(res.status).toBe(expectAllowed ? 200 : 403);
+      });
+    }
+  );
+
+  test("a plain member CAN create and read agents (create/read:Agent, unlike update/delete)", async () => {
+    const owner = await withWorkspace(await withAuthedUser());
+    const member = await memberAtRole(owner, "member");
+
+    const created = await member.client.post<unknown>(
+      `/v1/workspaces/${owner.workspace.id}/agents`,
+      { handle: `e2e-member-bot-${Date.now()}`, harnessId: "harness_e2e_test" },
+      { cookie: member.cookie }
+    );
+    expect(created.status).toBe(201);
+
+    const listed = await member.client.get<unknown>(
+      `/v1/workspaces/${owner.workspace.id}/agents`,
+      { cookie: member.cookie }
+    );
+    expect(listed.status).toBe(200);
+  });
+
+  test("a member can delete only their own bookmark: another member's bookmark id is 404, not 403", async () => {
+    const owner = await withWorkspace(await withAuthedUser());
+    const member = await memberAtRole(owner, "member");
+
+    const posted = await owner.client.post<{ id: string }>(
+      `/v1/channels/${owner.generalChannelId}/messages`,
+      { body: "bookmark-worthy message" },
+      { cookie: owner.cookie }
+    );
+    const ownerBookmark = await owner.client.post<{ id: string }>(
+      `/v1/workspaces/${owner.workspace.id}/bookmarks`,
+      { messageId: posted.body.data?.id },
+      { cookie: owner.cookie }
+    );
+
+    const res = await member.client.delete<unknown>(
+      `/v1/workspaces/${owner.workspace.id}/bookmarks/${ownerBookmark.body.data?.id}`,
+      { cookie: member.cookie }
+    );
+    expect(res.status).toBe(404);
+  });
+
   test("a plain member CAN read the workspace audit trail (deliberate product decision, not the obvious default)", async () => {
     const owner = await withWorkspace(await withAuthedUser());
     const member = await memberAtRole(owner, "member");

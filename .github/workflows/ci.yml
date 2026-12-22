@@ -188,6 +188,13 @@ jobs:
       LOG_LEVEL: fatal
       OTEL_SDK_DISABLED: "true"
       RUN_WORKERS: "false"
+      # Default is 1000/min, far too high to deliberately exercise in a
+      # test. 30 is low enough for the rate-limit shard's own burst tests
+      # to cross it, and high enough that no other shard's existing
+      # per-session call volume comes close by accident (checked: every
+      # test file in this matrix fires well under 30 requests on any one
+      # session).
+      RATE_LIMIT_PER_MINUTE: "30"
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2

@@ -1,11 +1,13 @@
 import type { Server } from "node:http";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import { WsAdapter } from "@nestjs/platform-ws";
+import { parseApiEnv } from "@wire/config";
 import { Database } from "@wire/db";
 import type { Redis } from "ioredis";
 import { createApp } from "../../src/create-app.js";
 import { REDIS } from "../../src/redis/redis.module.js";
 
+/** @public Return type of getTestEnvironment(), inferred at call sites rather than named. */
 export interface TestEnvironment {
   app: NestExpressApplication;
   baseUrl: string;
@@ -16,7 +18,7 @@ let shared: TestEnvironment | null = null;
 
 /**
  * Boots one real Nest app (same createApp() main.ts uses) per test process,
- * listening on an OS-assigned port. Shared across every scenario file in a
+ * listening on env.PORT. Shared across every scenario file in a
  * bun test run via module-level memoization, since the migration/connector
  * setup this depends on is a suite-level precondition, not a per-test one.
  * Scenario files never call this directly, every fixture layer composes on
@@ -53,7 +55,13 @@ export async function getTestEnvironment(): Promise<TestEnvironment> {
   }
 
   await app.init();
-  await app.listen(0, "127.0.0.1");
+  // Bind to env.PORT, not an OS-assigned port: LocalDiskAdapter builds
+  // upload/download URLs from `http://localhost:${env.PORT}` directly
+  // (files/storage/local-disk-adapter.ts), so a mismatch here makes the
+  // presigned-upload flow's PUT/GET calls hit a port nothing is actually
+  // listening on. Same env.PORT main.ts reads.
+  const { PORT } = parseApiEnv();
+  await app.listen(PORT, "127.0.0.1");
 
   const server = app.getHttpServer() as Server;
   const address = server.address();
@@ -66,19 +74,4 @@ export async function getTestEnvironment(): Promise<TestEnvironment> {
 
   shared = { app, baseUrl, db };
   return shared;
-}
-
-/**
- * Registered once via a Bun `--preload` global teardown is not available,
- * so each top-level scenario file's own `afterAll` should call this only if
- * it is the last file in its shard, in practice simplest to leave the
- * process to exit naturally (bun test tears down the process after the
- * run), so this is provided for completeness but unused by default.
- */
-export async function closeTestEnvironment(): Promise<void> {
-  if (!shared) {
-    return;
-  }
-  await shared.app.close();
-  shared = null;
 }

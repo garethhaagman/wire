@@ -3,10 +3,12 @@ import type { Channel } from "@wire/types";
 import { getTestEnvironment } from "../support/environment.js";
 import { type TenancyContext } from "./tenancy.fixture.js";
 
+/** @public Return type of withChannel(); callers mostly use ReturnType<typeof withChannel> instead of importing this by name. */
 export interface ChannelContext extends TenancyContext {
   channel: Channel;
 }
 
+/** @public */
 export interface WithChannelOptions {
   memberIds?: string[] | undefined;
   name?: string | undefined;
