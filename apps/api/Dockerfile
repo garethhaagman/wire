@@ -14,6 +14,7 @@ COPY packages/ui/package.json packages/ui/package.json
 COPY packages/ui-config/package.json packages/ui-config/package.json
 COPY packages/config/package.json packages/config/package.json
 COPY packages/db/package.json packages/db/package.json
+COPY packages/observability/package.json packages/observability/package.json
 COPY infra/package.json infra/package.json
 RUN bun install
 
@@ -23,6 +24,7 @@ COPY packages/types ./packages/types
 COPY packages/ui-config ./packages/ui-config
 COPY packages/config ./packages/config
 COPY packages/db ./packages/db
+COPY packages/observability ./packages/observability
 COPY apps/api ./apps/api
 
 FROM build AS runtime
