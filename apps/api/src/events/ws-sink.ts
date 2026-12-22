@@ -4,7 +4,7 @@ import type { StreamSink } from "./realtime.service.js";
 
 /**
  * Adapts a `ws` WebSocket to the transport-agnostic StreamSink. Frame shape is a
- * single JSON object per message: `{ event: <type>, data: <payload> }` — `data`
+ * single JSON object per message: `{ event: <type>, data: <payload> }`, where `data`
  * is the full WireEvent for durable events, or `{ channelId, ...fields }` for
  * ephemeral ones, mirroring the SSE `event:`/`data:` split without SSE's text
  * framing.
@@ -53,7 +53,7 @@ export class WsSink implements StreamSink {
     }
     // `ws` buffers internally and exposes backpressure via `bufferedAmount`; unlike
     // the SSE Response there's no risk of unbounded Node-side buffering from a
-    // single `send()`, so no slow-consumer eviction is needed here — a socket that
+    // single `send()`, so no slow-consumer eviction is needed here: a socket that
     // can't keep up backpressures at the TCP layer instead.
     this.socket.send(JSON.stringify(frame));
   }

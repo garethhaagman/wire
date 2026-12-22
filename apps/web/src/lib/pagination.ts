@@ -1,6 +1,6 @@
 import type { ApiCursorPagination, ApiPagination } from "@wire/types";
 
-/** Query params for every offset-paginated collection endpoint — mirrors PaginationQueryDto. */
+/** Query params for every offset-paginated collection endpoint, mirrors PaginationQueryDto. */
 export interface OffsetPageParams {
   filter?: Record<string, string>;
   page?: number;
@@ -9,7 +9,7 @@ export interface OffsetPageParams {
   sort?: string;
 }
 
-/** Query params for every keyset-paginated collection endpoint — mirrors CursorQueryDto. */
+/** Query params for every keyset-paginated collection endpoint, mirrors CursorQueryDto. */
 export interface CursorPageParams {
   after_seq?: number;
   cursor?: string;

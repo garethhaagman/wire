@@ -2,7 +2,7 @@ import type { Channel, ChannelMember } from "@wire/types";
 import { iso, isoRequired, type Queryable } from "../database.js";
 import { newId } from "../ids.js";
 
-/** Badge counts stop at "99+" — bounding the count keeps channel lists O(channels), not O(messages). */
+/** Badge counts stop at "99+": bounding the count keeps channel lists O(channels), not O(messages). */
 const UNREAD_CAP = 100;
 
 export interface ChannelRecord {
@@ -107,7 +107,7 @@ export async function getChannelForViewer(
 
 export interface ListChannelsOptions {
   includeArchived: boolean;
-  /** Guests only see channels they belong to — never the public directory. */
+  /** Guests only see channels they belong to, never the public directory. */
   isGuest: boolean;
   joinedOnly: boolean;
   page: number;
@@ -157,7 +157,7 @@ export async function listChannelsForViewer(
   return { items: rows.rows.map(toChannel), total: count.rows[0]?.total ?? 0 };
 }
 
-/** dm/group_dm identity — the sorted member set, so "open a DM" is idempotent. */
+/** dm/group_dm identity: the sorted member set, so "open a DM" is idempotent. */
 export function dmKey(memberIds: string[]): string {
   return [...new Set(memberIds)].sort().join(",");
 }
@@ -406,7 +406,7 @@ export async function setChannelArchived(
 
 /**
  * Advances the member's read cursor, never backwards (`greatest`) and never past
- * the channel's head — so out-of-order mark-read calls from multiple devices are safe.
+ * the channel's head, so out-of-order mark-read calls from multiple devices are safe.
  */
 export async function markChannelRead(
   db: Queryable,

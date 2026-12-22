@@ -20,9 +20,9 @@ const IN_FLIGHT = "__in_flight__";
 
 /**
  * Replays the original response for a repeated Idempotency-Key on the same route
- * — internal-docs/api/headers.md. Shared across replicas via Redis:
+ * (internal-docs/api/headers.md). Shared across replicas via Redis:
  *
- * 1. `SET key IN_FLIGHT NX EX 60` atomically claims the key — exactly one of N
+ * 1. `SET key IN_FLIGHT NX EX 60` atomically claims the key: exactly one of N
  *    concurrent duplicates executes;
  * 2. a duplicate arriving mid-flight gets 409 (retry later), one arriving after
  *    completion gets the stored response;

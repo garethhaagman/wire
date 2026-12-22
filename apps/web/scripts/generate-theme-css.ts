@@ -5,7 +5,7 @@ import { toTailwindThemeCss } from "@wire/ui-config";
 const target = fileURLToPath(
   new URL("../src/styles/theme.generated.css", import.meta.url)
 );
-const contents = `/* Generated from @wire/ui-config's colorRolesSchema by scripts/generate-theme-css.ts. Do not edit — run \`bun run gen:theme\` in apps/web. */\n${toTailwindThemeCss()}`;
+const contents = `/* Generated from @wire/ui-config's colorRolesSchema by scripts/generate-theme-css.ts. Do not edit: run \`bun run gen:theme\` in apps/web. */\n${toTailwindThemeCss()}`;
 
 if (process.argv.includes("--check")) {
   const current = existsSync(target) ? readFileSync(target, "utf8") : "";

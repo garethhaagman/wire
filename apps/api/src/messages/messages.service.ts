@@ -6,6 +6,7 @@ import {
   Logger,
   NotFoundException,
 } from "@nestjs/common";
+import type { ApiEnv } from "@wire/config";
 import {
   addChannelMembers,
   appendEvents,
@@ -30,10 +31,11 @@ import {
   ApiException,
   ResourceConflictException,
 } from "../common/errors/api-exception.js";
+import { API_ENV } from "../config/env.provider.js";
 import { OutboxRelayService } from "../events/outbox-relay.service.js";
 import { isAdmin, type WorkspaceActor } from "../permissions/actor.js";
 
-/** Matches the handle charset enforced on creation — apps/api/src/agents/dto/agent.dto.ts's @Matches. */
+/** Matches the handle charset enforced on creation, see apps/api/src/agents/dto/agent.dto.ts's @Matches. */
 const MENTION_PATTERN = /@(?<handle>[a-z0-9-]+)/gu;
 
 interface PostMessageInput {
@@ -49,6 +51,7 @@ export class MessagesService {
 
   constructor(
     @Inject(Database) private readonly db: Database,
+    @Inject(API_ENV) private readonly env: ApiEnv,
     private readonly access: ChannelAccessService,
     private readonly relay: OutboxRelayService,
     private readonly agentRunner: AgentRunnerService
@@ -149,18 +152,25 @@ export class MessagesService {
 
     this.relay.kick();
 
-    this.triggerMentionedAgents(actor, message).catch((err: unknown) => {
-      this.logger.error(
-        `mention parsing failed for message ${message.id}`,
-        err
-      );
-    });
+    // "kafka": apps/worker resolves mentions itself, consuming this same
+    // message.created/thread.reply event off Kafka via Debezium CDC on the
+    // events outbox; see internal-docs/stack/architecture.md. Only flip this
+    // once apps/worker's own MENTION_TRIGGER_SOURCE is "kafka" too; a
+    // half-flipped state means mentions are dropped or double-handled.
+    if (this.env.MENTION_TRIGGER_SOURCE === "inline") {
+      this.triggerMentionedAgents(actor, message).catch((err: unknown) => {
+        this.logger.error(
+          `mention parsing failed for message ${message.id}`,
+          err
+        );
+      });
+    }
 
     return message;
   }
 
   /**
-   * Fire-and-forget after the message transaction commits — never blocks posting,
+   * Fire-and-forget after the message transaction commits, never blocks posting,
    * never retried on failure (a missed trigger just means no agent reply, not a
    * data-integrity problem). Only human-authored messages are scanned, so an
    * agent's own reply can't re-trigger itself or another agent in a loop.
@@ -195,7 +205,7 @@ export class MessagesService {
     );
   }
 
-  /** Authors edit their own messages — admins can delete others' but never put words in their mouth. */
+  /** Authors edit their own messages; admins can delete others' but never put words in their mouth. */
   async update(
     actor: WorkspaceActor,
     channelId: string,

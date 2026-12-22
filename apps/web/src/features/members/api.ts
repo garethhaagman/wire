@@ -1,8 +1,6 @@
 import type {
   CreateMemberRequest,
   Member,
-  MemberPreferences,
-  UpdateMemberPreferencesRequest,
   UpdateMemberRequest,
 } from "@wire/types";
 import { apiFetch, apiFetchEnvelope } from "@/lib/api-client.js";
@@ -37,24 +35,6 @@ export function getMember(
 
 export function getMe(workspaceId: string): Promise<Member> {
   return apiFetch<Member>(`/v1/workspaces/${workspaceId}/members/me`);
-}
-
-export function getMemberPreferences(
-  workspaceId: string
-): Promise<MemberPreferences> {
-  return apiFetch<MemberPreferences>(
-    `/v1/workspaces/${workspaceId}/members/me/preferences`
-  );
-}
-
-export function updateMemberPreferences(
-  workspaceId: string,
-  body: UpdateMemberPreferencesRequest
-): Promise<MemberPreferences> {
-  return apiFetch<MemberPreferences>(
-    `/v1/workspaces/${workspaceId}/members/me/preferences`,
-    { method: "PATCH", body: JSON.stringify(body) }
-  );
 }
 
 export function createMember(

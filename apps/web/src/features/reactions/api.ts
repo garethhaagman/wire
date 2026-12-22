@@ -1,10 +1,6 @@
 import type { Reaction } from "@wire/types";
 import { apiFetch } from "@/lib/api-client.js";
 
-export function listReactions(messageId: string): Promise<Reaction[]> {
-  return apiFetch<Reaction[]>(`/v1/messages/${messageId}/reactions`);
-}
-
 export function addReaction(
   messageId: string,
   emoji: string

@@ -8,7 +8,7 @@ import type { AppAbility, Role } from "./permission.types.js";
  * internal-docs/api/permissions.md for the full rationale per subject.
  *
  * Instance-level rules ("only your own message", "only yourself") are enforced in
- * the owning service against the resolved actor, not here, CASL decides whether
+ * the owning service against the resolved actor, not here: CASL decides whether
  * the *kind* of operation is allowed for the role.
  */
 export function defineAbilityFor(role: Role): AppAbility {
@@ -41,7 +41,7 @@ export function defineAbilityFor(role: Role): AppAbility {
   can("update", "Member");
 
   // Rename/topic/purpose for channels the member belongs to; archive is admin-only
-  // (mapped to "delete", archiving is the channel's soft delete).
+  // (mapped to "delete": archiving is the channel's soft delete).
   can("create", "Channel");
   can("read", "Channel");
   can("update", "Channel");
@@ -90,13 +90,13 @@ export function defineAbilityFor(role: Role): AppAbility {
   // authenticated workspace member may read audit events, not just admins.
   can("read", "AuditEvent");
 
-  // Webhook-endpoint configuration stays admin-only, a member has no
+  // Webhook-endpoint configuration stays admin-only: a member has no
   // WebhookEndpoint permissions at all.
 
   // Every member can read the resolved UI config and update their own
-  // personal layer. Only admin can write the org layer / locks, enforced in
+  // personal layer. Only admin can write the org layer / locks (enforced in
   // UiConfigService, not by CASL, since CASL has no notion of "org layer vs
-  // user layer" within one subject. See internal-docs/ui/config-schema.md.
+  // user layer" within one subject). See internal-docs/ui/config-schema.md.
   can("read", "UiConfig");
   can("update", "UiConfig");
 

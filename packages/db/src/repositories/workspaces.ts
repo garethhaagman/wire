@@ -22,7 +22,7 @@ function toWorkspace(row: WorkspaceRow): Workspace {
   };
 }
 
-/** Workspaces the user is an active member of, membership is the tenancy boundary. */
+/** Workspaces the user is an active member of: membership is the tenancy boundary. */
 export async function listWorkspacesForUser(
   db: Queryable,
   userId: string,

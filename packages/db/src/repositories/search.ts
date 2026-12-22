@@ -1,7 +1,7 @@
 import type { SearchResult } from "@wire/types";
 import { isoRequired, type Queryable } from "../database.js";
 
-/** Totals beyond this are reported as the cap — an exact count of a broad query is a full index scan. */
+/** Totals beyond this are reported as the cap: an exact count of a broad query is a full index scan. */
 const SEARCH_COUNT_CAP = 1000;
 
 export interface SearchScope {
@@ -98,7 +98,7 @@ export async function searchMessages(
   };
 }
 
-/** The caller's active memberships — the input to SearchScope. */
+/** The caller's active memberships: the input to SearchScope. */
 export async function listMembershipsForUser(
   db: Queryable,
   userId: string

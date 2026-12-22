@@ -1,7 +1,7 @@
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
 
-/** A failed delivery attempt — recorded on the delivery row, never surfaced over HTTP. */
+/** A failed delivery attempt, recorded on the delivery row, never surfaced over HTTP. */
 export class WebhookDeliveryError extends Error {}
 
 /**

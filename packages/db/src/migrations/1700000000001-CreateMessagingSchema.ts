@@ -1,7 +1,7 @@
 import type { MigrationInterface, QueryRunner } from "typeorm";
 
 /**
- * Core messaging schema — members, channels, messages, threads, reactions, pins,
+ * Core messaging schema: members, channels, messages, threads, reactions, pins,
  * bookmarks, agents, files, webhooks, audit, and the transactional event outbox.
  *
  * Every table carries `workspace_id` even where it's derivable through a join: it's
@@ -300,7 +300,7 @@ export class CreateMessagingSchema1700000000001 implements MigrationInterface {
     // Backfill: workspaces created before members existed get their creator (org_id
     // is the creating user's id in the skeleton tenancy model) as owner. Guarded
     // because Better Auth's "user" table is created after TypeORM migrations on a
-    // fresh database — in which case there are no workspaces to backfill anyway.
+    // fresh database, in which case there are no workspaces to backfill anyway.
     await queryRunner.query(`
       do $$
       begin

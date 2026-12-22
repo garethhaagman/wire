@@ -12,7 +12,7 @@ export class ApiClientError extends Error {
 }
 
 /**
- * The one generic handler every endpoint call goes through — every response
+ * The one generic handler every endpoint call goes through: every response
  * follows the same {success, data, error, meta} envelope, so no endpoint-specific
  * unwrapping logic is ever needed here. See internal-docs/api/README.md.
  */

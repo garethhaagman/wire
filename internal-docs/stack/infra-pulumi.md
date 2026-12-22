@@ -27,6 +27,8 @@ infra/
 
 This is the target layout. Built so far: `network.ts`, `postgres.ts`, `redis.ts` (no volume, reconstructible state only, see [self-hosting.md](./self-hosting.md)), `apiService.ts`, `webService.ts` and `docsService.ts`, plus a one-shot migrate container in `index.ts`. Postgres and Redis have healthchecks and are waited on; the api starts only after migrations exit. Not yet built: `objectStore.ts`, `queue.ts` (the queue is just Postgres tables, created by migrations), `workerService.ts`, `mcpService.ts`.
 
+`apps/worker` itself now exists and runs in local dev (Docker Compose, `make kafka-up` + `make dev-worker`; see `stack/architecture.md` and `infra/kafka/README.md`), but `workerService.ts` (the Pulumi component that would provision it, plus Kafka and Kafka Connect/Debezium, for a real deployment) is still unbuilt. Don't read the worker's existence in `apps/worker` as implying the production provisioning story is done; it isn't.
+
 ## State backend
 
 Pulumi state stored in the **self-hosted Postgres instance** (`pulumi login postgres://...`) or a self-hosted object-store backend (`pulumi login s3://...` pointed at the self-hosted MinIO/Garage endpoint), never Pulumi Cloud's managed state, to keep the "no managed services" commitment end-to-end, including for the infra tooling itself.

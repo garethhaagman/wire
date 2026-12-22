@@ -6,7 +6,7 @@ import type { StorageAdapter } from "./storage-adapter.interface.js";
 /**
  * Zero-config default: no S3_BUCKET means every upload still works end-to-end
  * (signed-URL issuance, PUT, confirm, download) against local disk instead of a
- * real object store. Set S3_BUCKET to switch to S3Adapter — same shape as
+ * real object store. Set S3_BUCKET to switch to S3Adapter, same shape as
  * agents/model-selection.ts's selectModel().
  */
 export function selectStorageAdapter(env: ApiEnv): StorageAdapter {

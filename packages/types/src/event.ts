@@ -1,5 +1,5 @@
 /**
- * Async event envelope — internal-docs/api/events-webhooks.md. Durable events are
+ * Async event envelope: internal-docs/api/events-webhooks.md. Durable events are
  * written to the outbox in the same transaction as the change they describe, then
  * delivered over SSE and webhooks (at-least-once: dedupe on `id`).
  */
@@ -41,7 +41,7 @@ export const WIRE_EVENT_TYPES = [
 
 export type WireEventType = (typeof WIRE_EVENT_TYPES)[number];
 
-/** Ephemeral signals — SSE only, never persisted or replayed. */
+/** Ephemeral signals (SSE only, never persisted or replayed). */
 export interface PresenceEntry {
   lastSeenAt: string;
   memberId: string;

@@ -66,7 +66,7 @@ export type InsertMessageResult =
 /**
  * The hot write path. In one transaction:
  * 1. allocate the next per-channel seq (`update ... returning` takes the channel
- *    row lock, serializing writers per channel — ordering is total within a channel
+ *    row lock, serializing writers per channel: ordering is total within a channel
  *    and writes to different channels never contend);
  * 2. insert the message;
  * 3. for a reply, bump the root's counters and record thread participation;

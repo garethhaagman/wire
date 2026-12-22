@@ -34,13 +34,13 @@ import {
  * `:workspaceId` or the route's @WorkspaceScope), requires an active membership,
  * and derives the CASL role from the member's role; then checks the route's
  * @RequirePermission. A route with no @RequirePermission (and not @Public()) is a
- * configuration bug, not an open route, see internal-docs/api/permissions.md; the
+ * configuration bug, not an open route (see internal-docs/api/permissions.md); the
  * lint rule is the real enforcement, this guard fails closed as defense in depth.
  *
  * Org-scoped routes (a `:orgId` param or an explicit @OrgScope) additionally
  * require an active org membership, resolved the same way one layer up the tenancy
- * tree. Org-level *role* checks stay in OrganizationsService: CASL derives its role
- * from workspace membership and has no view of org membership.
+ * tree. An org owner/admin maps to the CASL admin role, scoped to that org. Checks
+ * needing the exact org role stay in OrganizationsService.
  *
  * Non-members get 404, not 403, so organization, workspace, and channel ids can't
  * be probed.

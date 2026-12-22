@@ -3,6 +3,7 @@
   "extends": ["ultracite/biome/core", "ultracite/biome/nestjs"],
   "files": {
     "includes": [
+      "!apps/mcp/tools.snapshot.json",
       "!.agents/skills/deploy-to-vercel",
       "!.agents/skills/vercel-cli-with-tokens",
       "!.agents/skills/vercel-composition-patterns",

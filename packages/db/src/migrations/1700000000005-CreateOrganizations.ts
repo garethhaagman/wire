@@ -12,8 +12,8 @@ import type { MigrationInterface, QueryRunner } from "typeorm";
  * it. Each backfilled org takes its owner member from the workspace owner, so no
  * workspace ends up in an org nobody can administer.
  */
-export class CreateOrganizations1700000000004 implements MigrationInterface {
-  name = "CreateOrganizations1700000000004";
+export class CreateOrganizations1700000000005 implements MigrationInterface {
+  name = "CreateOrganizations1700000000005";
 
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(`
@@ -56,14 +56,32 @@ export class CreateOrganizations1700000000004 implements MigrationInterface {
     // The new id is minted alongside the legacy one in a single CTE, so the mapping
     // never depends on the order INSERT ... RETURNING happens to emit rows in
     // (Postgres does not guarantee it matches the source scan order).
+    //
+    // The legacy org_id was a user id, so Better Auth's "user" table supplies a
+    // nicer org name when it is available. It is NOT guaranteed to exist here:
+    // `bun run migrate` applies these TypeORM migrations before migrate-auth.ts
+    // creates the auth schema, so on a clean database "user" is still absent. The
+    // name lookup is therefore conditional, and the backfill itself is a no-op on a
+    // clean database because "workspaces" is empty.
+    const [{ has_user_table: hasUserTable }] = (await queryRunner.query(
+      `select to_regclass('public.user') is not null as has_user_table`
+    )) as [{ has_user_table: boolean }];
+
+    const orgNameExpr = hasUserTable
+      ? `coalesce(u."name", 'Organization')`
+      : `'Organization'`;
+    const userJoin = hasUserTable
+      ? `left join "user" u on u."id" = legacy.legacy_org_id`
+      : "";
+
     await queryRunner.query(`
       with minted as (
         select
           legacy.legacy_org_id,
           'org_' || encode(gen_random_bytes(12), 'hex') as new_org_id,
-          coalesce(u."name", 'Organization') as org_name
+          ${orgNameExpr} as org_name
         from (select distinct "org_id" as legacy_org_id from "workspaces") legacy
-        left join "user" u on u."id" = legacy.legacy_org_id
+        ${userJoin}
       ),
       created as (
         insert into "organizations" ("id", "name")

@@ -30,7 +30,7 @@ const MEMBERSHIP_EVENTS = new Set([
   "channel.member.left",
 ]);
 
-export interface StreamFilters {
+interface StreamFilters {
   afterSeq: number | null;
   channelIds: Set<string> | null;
   types: Set<string> | null;
@@ -39,7 +39,7 @@ export interface StreamFilters {
 /**
  * Transport-specific wire encoding and backpressure, implemented once per
  * transport (SSE: sse-sink.ts; WS: ws-sink.ts). RealtimeService only ever
- * calls through this — it has no notion of either transport's frame format,
+ * calls through this: it has no notion of either transport's frame format,
  * so ACL/audience/replay logic (the part that matters for correctness) lives
  * in exactly one place regardless of how many transports exist.
  */
@@ -131,7 +131,7 @@ export class RealtimeService implements OnApplicationShutdown {
     return { close: () => void this.detach(conn) };
   }
 
-  /** Heartbeat tick for a still-open connection — called by the transport on its own timer. */
+  /** Heartbeat tick for a still-open connection, called by the transport on its own timer. */
   heartbeat(actor: WorkspaceActor): void {
     void this.presence.heartbeat(actor.workspaceId, actor.member.id);
   }
@@ -288,7 +288,7 @@ export class RealtimeService implements OnApplicationShutdown {
       return { type: null, members: null, extra: null };
     }
     const type = await this.channelType(channelId);
-    // Public channels only need the member set when a guest is listening — large
+    // Public channels only need the member set when a guest is listening: large
     // public channels would otherwise reload huge sets for no benefit.
     const needsMembers = type !== "public" || [...conns].some((c) => c.isGuest);
     const members = needsMembers ? await this.membersOf(channelId) : null;

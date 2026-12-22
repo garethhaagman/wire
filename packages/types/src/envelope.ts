@@ -1,6 +1,6 @@
 /**
  * Universal response envelope. Every endpoint returns this shape regardless of HTTP
- * status — see internal-docs/api/README.md § Response envelope and the API design
+ * status, see internal-docs/api/README.md § Response envelope and the API design
  * skill (skills/api-design) for the full rationale. SDKs need exactly one generic
  * handler because every response follows this contract.
  */
@@ -39,7 +39,7 @@ export interface ApiPagination {
 
 /**
  * Keyset pagination for high-volume collections (messages, thread replies, events)
- * where OFFSET/COUNT(*) don't scale — see internal-docs/api/pagination.md. Pass
+ * where OFFSET/COUNT(*) don't scale, see internal-docs/api/pagination.md. Pass
  * `next_cursor` back as `cursor` to fetch the next page.
  */
 export interface ApiCursorPagination {
@@ -49,7 +49,7 @@ export interface ApiCursorPagination {
 }
 
 /**
- * Stable, machine-readable error codes. error.code must never change once shipped —
+ * Stable, machine-readable error codes. error.code must never change once shipped:
  * error.message may change freely. See internal-docs/api/errors.md.
  */
 export type ApiErrorCode =

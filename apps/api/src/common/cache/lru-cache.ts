@@ -1,6 +1,6 @@
 /**
  * Bounded in-process LRU (Map insertion order). Only for values that never change
- * once written — e.g. which workspace a channel or message belongs to — so there's
+ * once written (e.g. which workspace a channel or message belongs to), so there's
  * nothing to invalidate across replicas.
  */
 export class LruCache<K, V> {

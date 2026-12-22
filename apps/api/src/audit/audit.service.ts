@@ -55,7 +55,7 @@ export class AuditService implements OnModuleInit, OnApplicationShutdown {
 
   record(event: Omit<NewAuditEvent, "createdAt">): void {
     if (this.buffer.length >= MAX_BUFFERED) {
-      this.logger.error("audit buffer full — dropping event");
+      this.logger.error("audit buffer full, dropping event");
       return;
     }
     this.buffer.push({ ...event, createdAt: new Date() });

@@ -27,7 +27,7 @@ function cacheKey(workspaceId: string, userId: string): string {
 }
 
 /**
- * Resolves the caller's membership in a workspace — consulted by the guard on
+ * Resolves the caller's membership in a workspace, consulted by the guard on
  * every workspace-scoped request, so it's cached in Redis (shared across
  * replicas) and invalidated by MembersService on any role/profile change. A
  * pending invite matching the user's email is claimed on first access.

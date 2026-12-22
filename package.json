@@ -19,6 +19,7 @@
     "dev:mcp": "turbo run dev --ui=tui --filter=@wire/mcp",
     "dev:storybook": "turbo run dev --ui=tui --filter=@wire/ui",
     "dev:web": "turbo run dev --ui=tui --filter=@wire/web",
+    "dev:worker": "turbo run dev --ui=tui --filter=@wire/worker",
     "doctor": "npx react-doctor@latest",
     "fix": "ultracite fix",
     "fix:md": "markdownlint-cli2 --fix \"**/*.md\"",

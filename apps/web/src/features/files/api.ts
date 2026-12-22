@@ -1,18 +1,11 @@
 import type {
   CreateUploadRequest,
   CreateUploadResponse,
-  DownloadUrlResponse,
   WireFile,
 } from "@wire/types";
-import { apiFetch, apiFetchEnvelope } from "@/lib/api-client.js";
-import type { OffsetPage, OffsetPageParams } from "@/lib/pagination.js";
-import { buildQueryString } from "@/lib/pagination.js";
+import { apiFetch } from "@/lib/api-client.js";
 
-export function getFile(fileId: string): Promise<WireFile> {
-  return apiFetch<WireFile>(`/v1/files/${fileId}`);
-}
-
-export function requestUpload(
+function requestUpload(
   body: CreateUploadRequest
 ): Promise<CreateUploadResponse> {
   return apiFetch<CreateUploadResponse>("/v1/files/upload-requests", {
@@ -21,39 +14,16 @@ export function requestUpload(
   });
 }
 
-export function confirmUpload(fileId: string): Promise<WireFile> {
+function confirmUpload(fileId: string): Promise<WireFile> {
   return apiFetch<WireFile>(`/v1/files/${fileId}/confirm`, { method: "POST" });
-}
-
-export function getDownloadUrl(fileId: string): Promise<DownloadUrlResponse> {
-  return apiFetch<DownloadUrlResponse>(`/v1/files/${fileId}/download-url`);
-}
-
-export async function listChannelFiles(
-  channelId: string,
-  params: OffsetPageParams = {}
-): Promise<OffsetPage<WireFile>> {
-  const qs = buildQueryString(params);
-  const body = await apiFetchEnvelope<WireFile[]>(
-    `/v1/channels/${channelId}/files${qs ? `?${qs}` : ""}`
-  );
-  return {
-    items: body.data ?? [],
-    pagination: body.meta.pagination ?? {
-      page: 1,
-      per_page: 20,
-      total: 0,
-      total_pages: 1,
-    },
-  };
 }
 
 /**
  * The signed `uploadUrl` from requestUpload() is the bytes' actual destination
- * (S3 directly, or the API's local-disk HMAC-token route in dev) — it is not
+ * (S3 directly, or the API's local-disk HMAC-token route in dev); it is not
  * a Wire API envelope endpoint, so this bypasses apiFetch entirely.
  */
-export async function putFileBytes(
+async function putFileBytes(
   uploadUrl: string,
   file: File,
   headers?: Record<string, string>

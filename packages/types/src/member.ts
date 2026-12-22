@@ -17,7 +17,7 @@ export interface CreateMemberRequest {
   role: Member["role"];
 }
 
-/** PATCH /v1/workspaces/{workspaceId}/members/{id} — `role` is admin-only. */
+/** PATCH /v1/workspaces/{workspaceId}/members/{id}: `role` is admin-only. */
 export interface UpdateMemberRequest {
   displayName?: string;
   role?: Member["role"];
