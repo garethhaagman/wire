@@ -8,8 +8,8 @@
  * Requires BETTER_AUTH_CLI_SECRET (or BETTER_AUTH_SECRET) in the environment; see
  * .env.example.
  */
+import { createPgPool } from "@wire/db";
 import { betterAuth } from "better-auth";
-import { Pool } from "pg";
 
 /**
  * betterAuth() requires a secret to construct, but `generate` only inspects the
@@ -30,9 +30,9 @@ if (!secret) {
 }
 
 export const auth = betterAuth({
-  database: new Pool({
-    connectionString: "postgres://wire:wire_dev_password@localhost:55432/wire",
-  }),
+  database: createPgPool(
+    "postgres://wire:wire_dev_password@localhost:55432/wire"
+  ),
   secret,
   emailAndPassword: {
     enabled: true,

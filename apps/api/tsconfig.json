@@ -10,5 +10,5 @@
     "allowJs": false,
     "noUnusedLocals": false
   },
-  "include": ["src", "scripts"]
+  "include": ["src", "scripts", "e2e"]
 }

@@ -3,7 +3,13 @@ import type { UiConfigResource } from "@wire/types";
 import type { ThemeMode, UiConfig, UiConfigOverride } from "@wire/ui-config";
 import { baseUiConfig } from "@wire/ui-config";
 import type { ReactNode } from "react";
-import { createContext, useContext, useEffect, useMemo } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+} from "react";
 import { apiFetch } from "@/lib/api-client.js";
 import { queryKeys } from "@/lib/query-keys.js";
 import { applyTheme } from "./apply-theme.js";
@@ -84,34 +90,40 @@ export function UiConfigProvider({
     [config.theme.iconPack]
   );
 
-  function setUserOverride(override: UiConfigOverride): void {
-    mutation.mutate(override);
-  }
+  const setUserOverride = useCallback(
+    (override: UiConfigOverride): void => {
+      mutation.mutate(override);
+    },
+    [mutation.mutate]
+  );
 
-  function setThemeMode(mode: ThemeMode): void {
-    try {
-      window.localStorage.setItem(THEME_MODE_STORAGE_KEY, mode);
-    } catch {
-      // Storage unavailable: preference still PATCHes for this session.
-    }
-
-    queryClient.setQueryData<UiConfigResource>(
-      queryKeys.uiConfig.detail(workspaceId),
-      (current) => {
-        const resolved = current?.resolved ?? config;
-        return {
-          workspaceId,
-          warnings: current?.warnings ?? warnings,
-          resolved: {
-            ...resolved,
-            theme: { ...resolved.theme, mode },
-          },
-        };
+  const setThemeMode = useCallback(
+    (mode: ThemeMode): void => {
+      try {
+        window.localStorage.setItem(THEME_MODE_STORAGE_KEY, mode);
+      } catch {
+        // Storage unavailable: preference still PATCHes for this session.
       }
-    );
 
-    setUserOverride({ theme: { mode } });
-  }
+      queryClient.setQueryData<UiConfigResource>(
+        queryKeys.uiConfig.detail(workspaceId),
+        (current) => {
+          const resolved = current?.resolved ?? config;
+          return {
+            workspaceId,
+            warnings: current?.warnings ?? warnings,
+            resolved: {
+              ...resolved,
+              theme: { ...resolved.theme, mode },
+            },
+          };
+        }
+      );
+
+      setUserOverride({ theme: { mode } });
+    },
+    [queryClient, workspaceId, config, warnings, setUserOverride]
+  );
 
   const value: UiConfigContextValue = {
     config,
