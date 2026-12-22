@@ -18,7 +18,7 @@
     "@wire/types": "workspace:*",
     "@wire/ui": "workspace:*",
     "@wire/ui-config": "workspace:*",
-    "better-auth": "^1.1.16",
+    "better-auth": "1.2.12",
     "lucide-react": "^1.77.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",

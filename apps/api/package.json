@@ -6,6 +6,7 @@
   "scripts": {
     "build": "echo 'no build step — bun runs src/main.ts directly' && exit 0",
     "dev": "bun --watch src/main.ts",
+    "e2e": "bun test --timeout 20000",
     "generate": "nest generate",
     "lint:wire-rules": "eslint .",
     "openapi:export": "bun scripts/export-openapi.ts && biome format --write ../../internal-docs/api/openapi.yaml",
@@ -28,7 +29,7 @@
     "@wire/observability": "workspace:*",
     "@wire/types": "workspace:*",
     "@wire/ui-config": "workspace:*",
-    "better-auth": "^1.1.16",
+    "better-auth": "1.2.12",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.1",
     "ioredis": "^5.4.2",
@@ -43,12 +44,14 @@
   "devDependencies": {
     "@nestjs/cli": "^10.4.9",
     "@nestjs/schematics": "^10.2.3",
+    "@types/bun": "^1.1.14",
     "@types/express": "^5.0.0",
     "@types/node": "^22.10.2",
     "@types/ws": "^8.18.2",
     "@wire/eslint-config": "workspace:*",
     "@wire/eslint-plugin-wire-api": "workspace:*",
     "eslint": "^9.17.0",
+    "kafkajs": "^2.2.4",
     "typescript": "^5.7.2"
   }
 }

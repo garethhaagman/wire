@@ -137,6 +137,137 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bunx turbo run test
 
+  # Phase 1 of plans/garethhaagman/22122026-e2e-testing-strategy/change.md.
+  # Five Kafka-free shards sharing one job definition via a matrix, each a
+  # separate GitHub Actions runner (parallel, not serial, same reasoning the
+  # docker-build job below already documents). Non-blocking
+  # (continue-on-error) for an initial shakeout period, same precedent as
+  # the knip job above; flip to blocking once stable, per the plan's
+  # Rollout section.
+  e2e:
+    name: e2e (${{ matrix.area }})
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        area:
+          [
+            auth-tenancy,
+            channels-messages,
+            reactions-threads,
+            rbac,
+            resources-misc,
+          ]
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: wire
+          POSTGRES_PASSWORD: wire_dev_password
+          POSTGRES_DB: wire
+        ports: [ "5432:5432" ]
+        options: >-
+          --health-cmd "pg_isready -U wire -d wire"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: [ "6379:6379" ]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      NODE_ENV: test
+      PORT: "3099"
+      DATABASE_URL: postgres://wire:wire_dev_password@localhost:5432/wire
+      REDIS_URL: redis://localhost:6379
+      BETTER_AUTH_SECRET: e2e-ci-secret-not-for-prod-use-only-32chars
+      APP_SECRET: e2e-ci-app-secret-not-for-prod-use-32charsmin
+      BETTER_AUTH_URL: http://localhost:3001
+      WEB_ORIGIN: http://localhost:5173
+      LOG_LEVEL: fatal
+      OTEL_SDK_DISABLED: "true"
+      RUN_WORKERS: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - name: Cache bun install
+        uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: |
+            bun-${{ runner.os }}-
+      - run: bun install --frozen-lockfile
+      - run: bun run db:migrate
+      - run: bun run --cwd apps/api e2e e2e/scenarios/${{ matrix.area }}
+
+  # The two shards needing Kafka/Debezium, split from the matrix above
+  # because they alone pay the connector-registration startup cost (see
+  # the plan's "why this split" section) and because agents-kafka needs
+  # RUN_WORKERS=false/MENTION_TRIGGER_SOURCE=kafka while realtime needs
+  # RUN_WORKERS=true (the outbox relay driving SSE fan-out) — two
+  # incompatible env configurations that can't share one job body cleanly.
+  e2e-kafka:
+    name: e2e (${{ matrix.area }})
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        area: [ agents-kafka, realtime ]
+    # No GitHub `services:` block here: both areas run the project's own
+    # docker-compose.yml directly (not GitHub's parallel service-container
+    # mechanism), since Debezium needs wal_level=logical on Postgres, which
+    # only docker-compose.yml's postgres command sets, and agents-kafka
+    # additionally needs the kafka profile (Kafka + Kafka Connect). realtime
+    # only needs postgres/redis, but shares this job body rather than the
+    # Kafka-free matrix above because it needs RUN_WORKERS=true (the outbox
+    # relay driving SSE fan-out), a different env configuration than the
+    # other five shards'.
+    env:
+      NODE_ENV: test
+      PORT: "3099"
+      DATABASE_URL: postgres://wire:wire_dev_password@localhost:5432/wire
+      REDIS_URL: redis://localhost:6379
+      BETTER_AUTH_SECRET: e2e-ci-secret-not-for-prod-use-only-32chars
+      APP_SECRET: e2e-ci-app-secret-not-for-prod-use-32charsmin
+      BETTER_AUTH_URL: http://localhost:3001
+      WEB_ORIGIN: http://localhost:5173
+      LOG_LEVEL: fatal
+      OTEL_SDK_DISABLED: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - name: Cache bun install
+        uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: |
+            bun-${{ runner.os }}-
+      - run: bun install --frozen-lockfile
+      - if: matrix.area == 'agents-kafka'
+        run: docker compose --profile kafka up -d --wait
+      - if: matrix.area == 'realtime'
+        run: docker compose up -d --wait postgres redis
+      - run: bun run db:migrate
+      # Debezium's publication must exist before the connector registers;
+      # the registration script itself is idempotent (PUT, not POST).
+      - if: matrix.area == 'agents-kafka'
+        run: |
+          docker compose exec -T postgres psql -U wire -d wire \
+            -c "create publication wire_outbox_publication for table events;" || true
+          CONNECT_URL=http://localhost:8083 bash infra/kafka/register-debezium-connector.sh
+      - run: bun run --cwd apps/api e2e e2e/scenarios/${{ matrix.area }}
+        env:
+          RUN_WORKERS: ${{ matrix.area == 'realtime' && 'true' || 'false' }}
+          MENTION_TRIGGER_SOURCE: kafka
+
   # Non-blocking: knip already has pre-existing false positives on main (it
   # can't see classes used only via decorator reflection, e.g. the Swagger DTO
   # classes in apps/api/src/**/dto/*.dto.ts) that are a separate cleanup task,
