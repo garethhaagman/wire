@@ -96,11 +96,41 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bunx turbo run typecheck
 
+  # Regenerates openapi.yaml from the controllers/DTOs and fails if the committed
+  # copy differs. The mcp job below only compares tools.snapshot.json with the
+  # committed spec, so without this a stale spec passes CI. Exporting builds the
+  # Nest app but never listens or queries, so no Postgres/Redis service is needed.
+  openapi:
+    name: openapi (spec drift)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - name: Cache bun install
+        uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: |
+            bun-${{ runner.os }}-
+      - run: bun install --frozen-lockfile
+      - run: cp apps/api/.env.example apps/api/.env
+      - run: bun run --cwd apps/api openapi:export
+      - name: Fail if the committed spec is stale
+        run: |
+          if ! git diff --exit-code -- internal-docs/api/openapi.yaml; then
+            echo "::error::openapi.yaml is stale. Run 'bun run --cwd apps/api openapi:export', then 'make mcp-generate', and commit both."
+            exit 1
+          fi
+
   # Rust MCP server: format, lint, unit tests, and a drift gate so
   # tools.snapshot.json always matches the committed OpenAPI spec. The
   # toolchain pin lives in apps/mcp/rust-toolchain.toml.
   mcp:
-    name: mcp (rust + openapi drift)
+    name: mcp (rust + snapshot drift)
     runs-on: ubuntu-latest
     defaults:
       run:

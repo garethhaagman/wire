@@ -2052,6 +2052,14 @@
                       ],
                       "example": "agt_64d9dea525ae84ef6f7bd361"
                     },
+                    "attempts": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "description": "Number of times a worker has claimed this run.",
+                      "example": 1
+                    },
                     "channelId": {
                       "type": [
                         "string",
@@ -2097,12 +2105,36 @@
                         "prompt": "Summarize today's incidents"
                       }
                     },
+                    "leaseExpiresAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Current claim's expiry; past this time the run is reclaimable.",
+                      "example": "2026-01-15T09:33:00.000Z"
+                    },
+                    "lockedBy": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Opaque identifier of the worker instance holding the current lease.",
+                      "example": "worker-7f3a@host"
+                    },
                     "output": {
                       "type": [
                         "string",
                         "null"
                       ],
                       "example": "Here's a summary of today's incidents..."
+                    },
+                    "replyMessageId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "The message id this run posted as its reply, once succeeded.",
+                      "example": "msg_01jd5x0k8f3v8q2m7n4r6t9w1y"
                     },
                     "startedAt": {
                       "type": [
@@ -2233,6 +2265,10 @@
                     "finishedAt",
                     "createdAt",
                     "updatedAt",
+                    "attempts",
+                    "leaseExpiresAt",
+                    "lockedBy",
+                    "replyMessageId",
                     "steps"
                   ],
                   "additionalProperties": true
@@ -6186,6 +6222,14 @@
                         ],
                         "example": "agt_64d9dea525ae84ef6f7bd361"
                       },
+                      "attempts": {
+                        "type": [
+                          "number",
+                          "null"
+                        ],
+                        "description": "Number of times a worker has claimed this run.",
+                        "example": 1
+                      },
                       "channelId": {
                         "type": [
                           "string",
@@ -6231,12 +6275,36 @@
                           "prompt": "Summarize today's incidents"
                         }
                       },
+                      "leaseExpiresAt": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "description": "Current claim's expiry; past this time the run is reclaimable.",
+                        "example": "2026-01-15T09:33:00.000Z"
+                      },
+                      "lockedBy": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "description": "Opaque identifier of the worker instance holding the current lease.",
+                        "example": "worker-7f3a@host"
+                      },
                       "output": {
                         "type": [
                           "string",
                           "null"
                         ],
                         "example": "Here's a summary of today's incidents..."
+                      },
+                      "replyMessageId": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "description": "The message id this run posted as its reply, once succeeded.",
+                        "example": "msg_01jd5x0k8f3v8q2m7n4r6t9w1y"
                       },
                       "startedAt": {
                         "type": [
@@ -6292,7 +6360,11 @@
                       "startedAt",
                       "finishedAt",
                       "createdAt",
-                      "updatedAt"
+                      "updatedAt",
+                      "attempts",
+                      "leaseExpiresAt",
+                      "lockedBy",
+                      "replyMessageId"
                     ],
                     "additionalProperties": true
                   }
@@ -11033,6 +11105,14 @@
                       ],
                       "example": "agt_64d9dea525ae84ef6f7bd361"
                     },
+                    "attempts": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "description": "Number of times a worker has claimed this run.",
+                      "example": 1
+                    },
                     "channelId": {
                       "type": [
                         "string",
@@ -11078,12 +11158,36 @@
                         "prompt": "Summarize today's incidents"
                       }
                     },
+                    "leaseExpiresAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Current claim's expiry; past this time the run is reclaimable.",
+                      "example": "2026-01-15T09:33:00.000Z"
+                    },
+                    "lockedBy": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Opaque identifier of the worker instance holding the current lease.",
+                      "example": "worker-7f3a@host"
+                    },
                     "output": {
                       "type": [
                         "string",
                         "null"
                       ],
                       "example": "Here's a summary of today's incidents..."
+                    },
+                    "replyMessageId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "The message id this run posted as its reply, once succeeded.",
+                      "example": "msg_01jd5x0k8f3v8q2m7n4r6t9w1y"
                     },
                     "startedAt": {
                       "type": [
@@ -11139,7 +11243,11 @@
                     "startedAt",
                     "finishedAt",
                     "createdAt",
-                    "updatedAt"
+                    "updatedAt",
+                    "attempts",
+                    "leaseExpiresAt",
+                    "lockedBy",
+                    "replyMessageId"
                   ],
                   "additionalProperties": true
                 },

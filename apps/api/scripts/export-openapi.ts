@@ -1,9 +1,11 @@
 /**
- * Boots the Nest app (requires a reachable Postgres: `make db migrate` locally), generates the OpenAPI document from @nestjs/swagger decorators, writes it
- * to internal-docs/api/openapi.yaml, then exits. The committed file is a generated artifact -
- * never hand-edit it; change the controllers/DTOs and re-run this script instead.
+ * Builds the Nest app without listening, generates the OpenAPI document from
+ * @nestjs/swagger decorators, writes it to internal-docs/api/openapi.yaml, then exits.
+ * It needs a valid API env (apps/api/.env) but no running Postgres or Redis. The
+ * committed file is a generated artifact - never hand-edit it; change the
+ * controllers/DTOs and re-run this script instead. CI's openapi job fails if it's stale.
  *
- * Usage: DATABASE_URL=... bun run openapi:export
+ * Usage: bun run openapi:export
  */
 import "reflect-metadata";
 import { writeFile } from "node:fs/promises";

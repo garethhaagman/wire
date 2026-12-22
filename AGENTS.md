@@ -41,12 +41,12 @@ bun run knip         # find unused files/exports/deps (non-blocking in CI, known
 ```
 
 - Single workspace: `bun run --cwd apps/api typecheck`, `turbo run lint:wire-rules --filter=@wire/web`, etc.
-- After any controller/DTO change in `apps/api`: regenerate the OpenAPI spec (`cd apps/api && DATABASE_URL=... bun run openapi:export`) and commit the diff.
+- After any controller/DTO change in `apps/api`: regenerate the OpenAPI spec (`bun run --cwd apps/api openapi:export`, needs `apps/api/.env` but no running database) and commit the diff (CI fails on drift).
 - After an OpenAPI change: `make mcp-generate` to refresh `apps/mcp/tools.snapshot.json` (`make mcp-check` / CI fails on drift).
 - DB migrations: `bun run --cwd packages/db migration:generate` / `migration:run` / `migration:revert` (TypeORM CLI against `src/cli-data-source.ts`); raw SQL files live in `packages/db/migrations/`.
 - No JS/TS test files exist yet in this repo (`turbo run test` is wired but currently a no-op for most packages), don't assume a test runner or existing suite when asked to "run the tests"; check the target package first. `apps/mcp` does have Rust tests (`cargo test`).
 
-CI (`.github/workflows/ci.yml`) runs Biome, wire-rules eslint + markdown lint, typecheck, mcp (rustfmt/clippy/test/drift), test, knip (non-blocking), build, and a per-app docker build, all as independent parallel jobs, Biome first and alone since it needs no install.
+CI (`.github/workflows/ci.yml`) runs Biome, wire-rules eslint + markdown lint, typecheck, openapi (spec drift), mcp (rustfmt/clippy/test/snapshot drift), test, knip (non-blocking), build, and a per-app docker build, all as independent parallel jobs, Biome first and alone since it needs no install.
 
 ## Architecture conventions (read before writing code)
 

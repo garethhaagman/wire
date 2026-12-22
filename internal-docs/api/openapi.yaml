@@ -3377,6 +3377,25 @@ components:
         updatedAt:
           type: string
           example: 2026-01-15T09:30:04.000Z
+        attempts:
+          type: number
+          example: 1
+          description: Number of times a worker has claimed this run.
+        leaseExpiresAt:
+          type: string
+          nullable: true
+          example: 2026-01-15T09:33:00.000Z
+          description: Current claim's expiry; past this time the run is reclaimable.
+        lockedBy:
+          type: string
+          nullable: true
+          example: worker-7f3a@host
+          description: Opaque identifier of the worker instance holding the current lease.
+        replyMessageId:
+          type: string
+          nullable: true
+          example: msg_01jd5x0k8f3v8q2m7n4r6t9w1y
+          description: The message id this run posted as its reply, once succeeded.
       required:
         - id
         - workspaceId
@@ -3391,6 +3410,10 @@ components:
         - finishedAt
         - createdAt
         - updatedAt
+        - attempts
+        - leaseExpiresAt
+        - lockedBy
+        - replyMessageId
     AgentRunStepDto:
       type: object
       properties:
@@ -3475,6 +3498,25 @@ components:
         updatedAt:
           type: string
           example: 2026-01-15T09:30:04.000Z
+        attempts:
+          type: number
+          example: 1
+          description: Number of times a worker has claimed this run.
+        leaseExpiresAt:
+          type: string
+          nullable: true
+          example: 2026-01-15T09:33:00.000Z
+          description: Current claim's expiry; past this time the run is reclaimable.
+        lockedBy:
+          type: string
+          nullable: true
+          example: worker-7f3a@host
+          description: Opaque identifier of the worker instance holding the current lease.
+        replyMessageId:
+          type: string
+          nullable: true
+          example: msg_01jd5x0k8f3v8q2m7n4r6t9w1y
+          description: The message id this run posted as its reply, once succeeded.
         steps:
           type: array
           items:
@@ -3493,6 +3535,10 @@ components:
         - finishedAt
         - createdAt
         - updatedAt
+        - attempts
+        - leaseExpiresAt
+        - lockedBy
+        - replyMessageId
         - steps
     CreateThreadReplyRequestDto:
       type: object
