@@ -105,7 +105,6 @@
         "@wire/types": "workspace:*",
         "ai": "^7.0.181",
         "kafkajs": "^2.2.4",
-        "pg": "^8.13.1",
       },
       "devDependencies": {
         "@types/node": "^22.10.2",
@@ -256,7 +255,6 @@
         "@tailwindcss/vite": "^4.3.5",
         "@types/react": "^18.3.17",
         "@types/react-dom": "^18.3.5",
-        "@vitejs/plugin-react": "^4.3.4",
         "@wire/eslint-config": "workspace:*",
         "@wire/eslint-plugin-wire-ui": "workspace:*",
         "@wire/ui-config": "workspace:*",
