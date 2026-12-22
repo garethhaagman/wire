@@ -14,7 +14,7 @@ interface WorkspaceRow {
 function toWorkspace(row: WorkspaceRow): Workspace {
   return {
     id: row.id as Workspace["id"],
-    orgId: row.org_id,
+    orgId: row.org_id as Workspace["orgId"],
     name: row.name,
     dataRegion: row.data_region,
     createdAt: isoRequired(row.created_at),
@@ -22,7 +22,7 @@ function toWorkspace(row: WorkspaceRow): Workspace {
   };
 }
 
-/** Workspaces the user is an active member of — membership is the tenancy boundary. */
+/** Workspaces the user is an active member of, membership is the tenancy boundary. */
 export async function listWorkspacesForUser(
   db: Queryable,
   userId: string,
@@ -40,6 +40,30 @@ export async function listWorkspacesForUser(
     db.query<{ total: number }>(
       "select count(*)::int as total from members where user_id = $1 and deactivated_at is null",
       [userId]
+    ),
+  ]);
+  return {
+    items: rows.rows.map(toWorkspace),
+    total: count.rows[0]?.total ?? 0,
+  };
+}
+
+/** Workspaces inside one organization, for org-scoped admin views. */
+export async function listWorkspacesInOrg(
+  db: Queryable,
+  orgId: string,
+  page: number,
+  perPage: number
+): Promise<{ items: Workspace[]; total: number }> {
+  const [rows, count] = await Promise.all([
+    db.query<WorkspaceRow>(
+      `select * from workspaces where org_id = $1
+       order by created_at desc limit $2 offset $3`,
+      [orgId, perPage, (page - 1) * perPage]
+    ),
+    db.query<{ total: number }>(
+      "select count(*)::int as total from workspaces where org_id = $1",
+      [orgId]
     ),
   ]);
   return {
@@ -67,13 +91,13 @@ export interface WorkspaceOwnerInput {
 
 /**
  * Creates the workspace, its owner member, and a #general channel the owner has
- * joined — all in the caller's transaction so a workspace never exists without an
+ * joined, all in the caller's transaction so a workspace never exists without an
  * owner who can administer it.
  */
 export async function insertWorkspace(
   tx: Queryable,
   input: {
-    orgId: string;
+    orgId: Workspace["orgId"];
     name: string;
     dataRegion: string;
     owner: WorkspaceOwnerInput;

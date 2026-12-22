@@ -14,6 +14,8 @@ export type PermissionAction =
 
 export type PermissionSubject =
   | "all"
+  | "Organization"
+  | "OrgMember"
   | "Workspace"
   | "Member"
   | "Channel"

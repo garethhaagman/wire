@@ -15,6 +15,11 @@ import {
   MemberResolverService,
   type ResolvedMember,
 } from "./member-resolver.service.js";
+import {
+  OrgMemberResolverService,
+  type ResolvedOrgMember,
+} from "./org-member-resolver.service.js";
+import { OrgScope, type OrgScopeSource } from "./org-scope.decorator.js";
 import type { Role } from "./permission.types.js";
 import { PermissionMetadata } from "./require-permission.decorator.js";
 import { ScopeResolverService } from "./scope-resolver.service.js";
@@ -29,10 +34,16 @@ import {
  * `:workspaceId` or the route's @WorkspaceScope), requires an active membership,
  * and derives the CASL role from the member's role; then checks the route's
  * @RequirePermission. A route with no @RequirePermission (and not @Public()) is a
- * configuration bug, not an open route — see internal-docs/api/permissions.md; the
+ * configuration bug, not an open route, see internal-docs/api/permissions.md; the
  * lint rule is the real enforcement, this guard fails closed as defense in depth.
  *
- * Non-members get 404, not 403, so workspace and channel ids can't be probed.
+ * Org-scoped routes (a `:orgId` param or an explicit @OrgScope) additionally
+ * require an active org membership, resolved the same way one layer up the tenancy
+ * tree. Org-level *role* checks stay in OrganizationsService: CASL derives its role
+ * from workspace membership and has no view of org membership.
+ *
+ * Non-members get 404, not 403, so organization, workspace, and channel ids can't
+ * be probed.
  */
 @Injectable()
 export class PermissionsGuard implements CanActivate {
@@ -41,7 +52,8 @@ export class PermissionsGuard implements CanActivate {
   constructor(
     private readonly reflector: Reflector,
     private readonly scopes: ScopeResolverService,
-    private readonly members: MemberResolverService
+    private readonly members: MemberResolverService,
+    private readonly orgMembers: OrgMemberResolverService
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -56,7 +68,7 @@ export class PermissionsGuard implements CanActivate {
 
     if (!required) {
       this.logger.error(
-        `${context.getClass().name}.${context.getHandler().name} has no @RequirePermission — denying by default`
+        `${context.getClass().name}.${context.getHandler().name} has no @RequirePermission, denying by default`
       );
       throw new ApiException(
         "INTERNAL_ERROR",
@@ -92,6 +104,19 @@ export class PermissionsGuard implements CanActivate {
         member.role === "owner" || member.role === "admin" ? "admin" : "member";
     }
 
+    const orgId = this.orgId(context, req);
+    let orgMember: ResolvedOrgMember | null = null;
+    if (orgId) {
+      orgMember = await this.orgMembers.resolve(orgId, {
+        id: user.id,
+        email: user.email,
+        emailVerified: user.emailVerified,
+      });
+      if (!orgMember) {
+        throw new NotFoundException("The requested resource does not exist.");
+      }
+    }
+
     req.actor = {
       userId: user.id,
       email: user.email,
@@ -99,6 +124,8 @@ export class PermissionsGuard implements CanActivate {
       emailVerified: user.emailVerified,
       workspaceId: workspaceId ?? null,
       member,
+      orgId: orgId ?? null,
+      orgMember,
       role,
     };
 
@@ -112,6 +139,31 @@ export class PermissionsGuard implements CanActivate {
     }
 
     return true;
+  }
+
+  /**
+   * The organization a request is scoped to, from the route's @OrgScope, or the
+   * conventional `:orgId` param. Unlike a workspace scope this never needs a
+   * lookup: both sources carry the id directly.
+   */
+  private orgId(
+    context: ExecutionContext,
+    req: AuthedRequest
+  ): string | undefined {
+    const declared: OrgScopeSource | undefined =
+      this.reflector.getAllAndOverride(OrgScope, [
+        context.getHandler(),
+        context.getClass(),
+      ]);
+    if (declared?.from === "bodyOrg") {
+      const body = req.body as Record<string, unknown> | undefined;
+      const value = body?.[declared.field];
+      return typeof value === "string" && value ? value : undefined;
+    }
+    const param = declared?.from === "org" ? declared.param : "orgId";
+    const value = req.params[param];
+    const id = Array.isArray(value) ? value[0] : value;
+    return id || undefined;
   }
 
   private scopeSource(

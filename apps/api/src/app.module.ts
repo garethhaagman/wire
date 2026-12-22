@@ -18,6 +18,7 @@ import { FilesModule } from "./files/files.module.js";
 import { HealthModule } from "./health/health.module.js";
 import { MembersModule } from "./members/members.module.js";
 import { MessagesModule } from "./messages/messages.module.js";
+import { OrganizationsModule } from "./organizations/organizations.module.js";
 import { PermissionsModule } from "./permissions/permissions.module.js";
 import { PinsModule } from "./pins/pins.module.js";
 import { ReactionsModule } from "./reactions/reactions.module.js";
@@ -37,6 +38,7 @@ import { WorkspacesModule } from "./workspaces/workspaces.module.js";
     PermissionsModule,
     EventsModule,
     HealthModule,
+    OrganizationsModule,
     WorkspacesModule,
     MembersModule,
     ChannelsModule,

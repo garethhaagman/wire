@@ -23,12 +23,37 @@ erDiagram
 
 ## Key tables (implementation-agnostic)
 
+### organizations
+
+The tenancy root, see [auth-tenancy.md](../api/auth-tenancy.md). Billing and SSO
+are organization responsibilities but are not modelled yet.
+
+| Column | Type   | Notes  |
+| ------ | ------ | ------ |
+| id     | string | `org_` |
+| name   | string |        |
+
+### org_members
+
+Org-level membership, the parallel of `members` one layer up. Roles are
+`owner`, `admin`, `member`. `user_id` is null until an invitee claims the row by
+email, the same claim flow workspace members use.
+
+| Column       | Type   | Notes                  |
+| ------------ | ------ | ---------------------- |
+| id           | string | `omem_`                |
+| org_id       | string | FK                     |
+| user_id      | string | nullable until claimed |
+| email        | string | unique per org         |
+| display_name | string |                        |
+| role         | enum   | owner, admin, member   |
+
 ### workspaces
 
 | Column      | Type   | Notes                     |
 | ----------- | ------ | ------------------------- |
 | id          | string | `ws_`                     |
-| org_id      | string |                           |
+| org_id      | string | FK to `organizations.id`  |
 | name        | string |                           |
 | data_region | string |                           |
 | policies    | jsonb  | retention, DLP, approvals |

@@ -15,6 +15,8 @@ Every authenticated endpoint declares the exact CASL `(action, subject)` permiss
 | `apps/api/src/permissions/workspace-scope.decorator.ts`    | `@WorkspaceScope(...)`: tells the guard how to get from a route's channel/message/file id back to its workspace. Routes with a `:workspaceId` param need nothing |
 | `apps/api/src/permissions/scope-resolver.service.ts`       | Resolves resource to workspace (immutable, so memoized in an in-process LRU)                                                                                     |
 | `apps/api/src/permissions/member-resolver.service.ts`      | Resolves the caller's active `Member` in that workspace (Redis-cached, invalidated on member changes); claims a pending email invite on first access             |
+| `apps/api/src/permissions/org-scope.decorator.ts`          | `@OrgScope(...)`: tells the guard where to find a route's organization. Routes with an `:orgId` param need nothing                                               |
+| `apps/api/src/permissions/org-member-resolver.service.ts`  | Resolves the caller's active `OrgMember` in that organization (Redis-cached), the org-level parallel of `member-resolver.service.ts`                             |
 | `apps/api/src/permissions/actor.ts`                        | `@CurrentActor()` / `@CurrentUser()`: the resolved caller (user, member, role) for handlers                                                                      |
 | `apps/api/src/permissions/require-permission.decorator.ts` | `@RequirePermission(action, subject)`: a `Reflector.createDecorator`-based decorator, the canonical NestJS pattern                                               |
 | `apps/api/src/permissions/permissions.guard.ts`            | Global guard: resolves workspace + membership (404 for non-members), derives role, checks the ability, throws `403 PERMISSION_DENIED` on failure                 |
@@ -27,6 +29,8 @@ type PermissionAction = "manage" | "create" | "read" | "update" | "delete";
 
 type PermissionSubject =
   | "all" // CASL wildcard, only used by admin's `can("manage", "all")`
+  | "Organization"
+  | "OrgMember"
   | "Workspace"
   | "Member"
   | "Channel"
@@ -54,6 +58,8 @@ Workspace member roles `owner` and `admin` map to the CASL `admin` role; `member
 
 | Subject          | admin  | member                                                                                                                    |
 | ---------------- | ------ | ------------------------------------------------------------------------------------------------------------------------- |
+| Organization     | manage | create, read (renaming needs the org-level admin/owner role, checked in the service)                                      |
+| OrgMember        | manage | read (inviting, re-roling, and removing need the org-level admin/owner role)                                              |
 | Workspace        | manage | create, read                                                                                                              |
 | Member           | manage | read, update (**not** create; inviting is admin-only); the service limits non-admins to their own `displayName`           |
 | Channel          | manage | create, read, update (archive/unarchive (`delete`) is admin-only; renaming requires channel membership)                   |
@@ -108,3 +114,9 @@ export class MessagesController { ... }
 ```
 
 Sources: `workspace` / `channel` / `message` / `file` (route param), `bodyChannel` (e.g. `POST /v1/files` takes `channelId` in the body), and `optionalQueryWorkspace` (search: scoped when `?workspace_id=` is present, otherwise the service searches every workspace the caller belongs to). The guard then requires an active membership in that workspace: a missing resource and a non-member both get the same 404, so ids can't be probed. A route that uses `@CurrentActor()` without any scope fails loudly with `INTERNAL_ERROR` rather than running without tenancy.
+
+## Organization scope
+
+One layer up the tenancy tree, a route with an `:orgId` param (or an explicit `@OrgScope({ from: "org", param })` / `@OrgScope({ from: "bodyOrg", field })`) additionally requires an active **organization** membership, resolved by `OrgMemberResolverService` with the same Redis caching and email-claim behaviour as workspace membership. Non-members get 404, not 403, for the same reason. Handlers read it with `@CurrentOrgActor()`, which fails loudly with `INTERNAL_ERROR` if the route declared no org scope.
+
+**Org-level roles are not CASL roles.** `defineAbilityFor(role)` receives a role derived from _workspace_ membership, so it cannot express "admin of this organization". The `Organization`/`OrgMember` CASL rules therefore gate only the _kind_ of operation; whether the caller is an org admin or owner is checked in `OrganizationsService` against `actor.orgMember.role` (helper: `isOrgAdmin`). This mirrors the existing split where per-row rules ("own message", "last owner") live in services rather than in CASL.

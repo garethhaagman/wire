@@ -1,5 +1,7 @@
 export { buildDataSourceOptions } from "./data-source.js";
 export * from "./database.js";
+export * from "./entities/org-member.entity.js";
+export * from "./entities/organization.entity.js";
 export * from "./entities/workspace.entity.js";
 export * from "./ids.js";
 export * from "./pg-pool.js";
@@ -12,6 +14,7 @@ export * from "./repositories/events.js";
 export * from "./repositories/files.js";
 export * from "./repositories/members.js";
 export * from "./repositories/messages.js";
+export * from "./repositories/organizations.js";
 export * from "./repositories/reactions.js";
 export * from "./repositories/search.js";
 export * from "./repositories/webhooks.js";

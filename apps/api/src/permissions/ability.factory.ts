@@ -4,11 +4,11 @@ import type { AppAbility, Role } from "./permission.types.js";
 /**
  * Builds a CASL ability for a role. admin gets `manage all` (every action on every
  * subject); member gets a curated subset reflecting what a regular workspace
- * member should be able to do without admin privileges — see
+ * member should be able to do without admin privileges, see
  * internal-docs/api/permissions.md for the full rationale per subject.
  *
  * Instance-level rules ("only your own message", "only yourself") are enforced in
- * the owning service against the resolved actor, not here — CASL decides whether
+ * the owning service against the resolved actor, not here, CASL decides whether
  * the *kind* of operation is allowed for the role.
  */
 export function defineAbilityFor(role: Role): AppAbility {
@@ -20,6 +20,19 @@ export function defineAbilityFor(role: Role): AppAbility {
   }
 
   // member
+  // Any authenticated user may found an organization (that is how a brand-new
+  // account gets its first tenancy root) and read the orgs they belong to.
+  // Renaming an org, or creating a workspace inside one, is admin-only at the org
+  // level, OrganizationsService checks the caller's org role for those, since CASL
+  // resolves roles from workspace membership and has no view of org membership.
+  can("create", "Organization");
+  can("read", "Organization");
+
+  // Org membership is readable by any org member; inviting, re-roling, and
+  // removing org members is restricted to org admins/owners in
+  // OrganizationsService for the same reason as above.
+  can("read", "OrgMember");
+
   can("create", "Workspace");
   can("read", "Workspace");
 
@@ -29,7 +42,7 @@ export function defineAbilityFor(role: Role): AppAbility {
   can("update", "Member");
 
   // Rename/topic/purpose for channels the member belongs to; archive is admin-only
-  // (mapped to "delete" — archiving is the channel's soft delete).
+  // (mapped to "delete", archiving is the channel's soft delete).
   can("create", "Channel");
   can("read", "Channel");
   can("update", "Channel");
@@ -78,11 +91,11 @@ export function defineAbilityFor(role: Role): AppAbility {
   // authenticated workspace member may read audit events, not just admins.
   can("read", "AuditEvent");
 
-  // Webhook-endpoint configuration stays admin-only — a member has no
+  // Webhook-endpoint configuration stays admin-only, a member has no
   // WebhookEndpoint permissions at all.
 
   // Every member can read the resolved UI config and update their own
-  // personal layer. Only admin can write the org layer / locks — enforced in
+  // personal layer. Only admin can write the org layer / locks, enforced in
   // UiConfigService, not by CASL, since CASL has no notion of "org layer vs
   // user layer" within one subject. See internal-docs/ui/config-schema.md.
   can("read", "UiConfig");

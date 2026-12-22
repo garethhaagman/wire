@@ -831,6 +831,114 @@
     }
   },
   {
+    "name": "create_organization",
+    "title": "Create an organization with the caller as its owner",
+    "description": "Create an organization with the caller as its owner\n\nEndpoint: POST /v1/organizations",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "header_Idempotency-Key": {
+          "type": "string",
+          "description": "Replays the original response if the same key is sent again."
+        },
+        "request_body": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "example": "Acme Inc"
+            }
+          },
+          "required": ["name"],
+          "additionalProperties": true,
+          "description": "Request body data"
+        },
+        "timeout_seconds": {
+          "type": "integer",
+          "description": "Request timeout in seconds",
+          "minimum": 1,
+          "maximum": 300,
+          "default": 30
+        }
+      },
+      "required": ["request_body"],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "description": "Unified response structure with success and error variants",
+      "required": ["status", "body"],
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "type": "integer",
+          "description": "HTTP status code",
+          "minimum": 100,
+          "maximum": 599
+        },
+        "body": {
+          "type": "object",
+          "description": "Wire response envelope. On success `data` holds the result and `meta.pagination` or `meta.cursor` carries paging; on failure `error` describes the problem.",
+          "required": ["success"],
+          "properties": {
+            "success": {
+              "type": "boolean"
+            },
+            "data": {
+              "anyOf": [
+                {
+                  "type": ["object", "null"],
+                  "properties": {
+                    "createdAt": {
+                      "type": ["string", "null"],
+                      "example": "2026-01-15T09:30:00.000Z"
+                    },
+                    "id": {
+                      "type": ["string", "null"],
+                      "example": "org_64d9dea525ae84ef6f7bd361"
+                    },
+                    "name": {
+                      "type": ["string", "null"],
+                      "example": "Acme Inc"
+                    },
+                    "updatedAt": {
+                      "type": ["string", "null"],
+                      "example": "2026-01-15T09:30:00.000Z"
+                    }
+                  },
+                  "required": ["id", "name", "createdAt", "updatedAt"],
+                  "additionalProperties": true
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "error": {
+              "anyOf": [
+                {
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "meta": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
     "name": "create_webhook_endpoint",
     "title": "Register an outgoing webhook endpoint; the signing secret is returned only once (admin only)",
     "description": "Register an outgoing webhook endpoint; the signing secret is returned only once (admin only)\n\nEndpoint: POST /v1/workspaces/{workspaceId}/webhook-endpoints",
@@ -998,9 +1106,14 @@
             "name": {
               "type": "string",
               "example": "Acme Corp"
+            },
+            "orgId": {
+              "type": "string",
+              "description": "Organization to create the workspace in. The caller must be an admin or owner of it.",
+              "example": "org_64d9dea525ae84ef6f7bd361"
             }
           },
-          "required": ["name", "dataRegion"],
+          "required": ["orgId", "name", "dataRegion"],
           "additionalProperties": true,
           "description": "Request body data"
         },
@@ -1058,7 +1171,7 @@
                     },
                     "orgId": {
                       "type": ["string", "null"],
-                      "example": "org_8f2c1a6e9b3d4f05"
+                      "example": "org_64d9dea525ae84ef6f7bd361"
                     },
                     "updatedAt": {
                       "type": ["string", "null"],
@@ -2688,6 +2801,297 @@
     }
   },
   {
+    "name": "get_my_ui_config_override",
+    "title": "Get the caller's own stored UI configuration override, unresolved (advanced editors; PATCH merges server-side)",
+    "description": "Get the caller's own stored UI configuration override, unresolved (advanced editors; PATCH merges server-side)\n\nEndpoint: GET /v1/workspaces/{workspaceId}/ui-config/me",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "workspaceId": {
+          "type": "string",
+          "description": "Workspace id (ws_...). List the caller's workspaces with list_workspaces."
+        }
+      },
+      "required": ["workspaceId"],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "description": "Unified response structure with success and error variants",
+      "required": ["status", "body"],
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "type": "integer",
+          "description": "HTTP status code",
+          "minimum": 100,
+          "maximum": 599
+        },
+        "body": {
+          "type": "object",
+          "description": "Wire response envelope. On success `data` holds the result and `meta.pagination` or `meta.cursor` carries paging; on failure `error` describes the problem.",
+          "required": ["success"],
+          "properties": {
+            "success": {
+              "type": "boolean"
+            },
+            "data": {
+              "anyOf": [
+                {
+                  "type": ["object", "null"],
+                  "properties": {
+                    "override": {
+                      "type": ["object", "null"],
+                      "description": "The caller's raw stored override (deep-partial UiConfig), empty object if they haven't set anything yet.",
+                      "additionalProperties": true,
+                      "example": {
+                        "theme": {
+                          "mode": "dark"
+                        }
+                      }
+                    }
+                  },
+                  "required": ["override"],
+                  "additionalProperties": true
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "error": {
+              "anyOf": [
+                {
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "meta": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "get_organization",
+    "title": "Get one organization",
+    "description": "Get one organization\n\nEndpoint: GET /v1/organizations/{orgId}",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "orgId": {
+          "type": "string",
+          "description": "orgId parameter"
+        }
+      },
+      "required": ["orgId"],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "description": "Unified response structure with success and error variants",
+      "required": ["status", "body"],
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "type": "integer",
+          "description": "HTTP status code",
+          "minimum": 100,
+          "maximum": 599
+        },
+        "body": {
+          "type": "object",
+          "description": "Wire response envelope. On success `data` holds the result and `meta.pagination` or `meta.cursor` carries paging; on failure `error` describes the problem.",
+          "required": ["success"],
+          "properties": {
+            "success": {
+              "type": "boolean"
+            },
+            "data": {
+              "anyOf": [
+                {
+                  "type": ["object", "null"],
+                  "properties": {
+                    "createdAt": {
+                      "type": ["string", "null"],
+                      "example": "2026-01-15T09:30:00.000Z"
+                    },
+                    "id": {
+                      "type": ["string", "null"],
+                      "example": "org_64d9dea525ae84ef6f7bd361"
+                    },
+                    "name": {
+                      "type": ["string", "null"],
+                      "example": "Acme Inc"
+                    },
+                    "updatedAt": {
+                      "type": ["string", "null"],
+                      "example": "2026-01-15T09:30:00.000Z"
+                    }
+                  },
+                  "required": ["id", "name", "createdAt", "updatedAt"],
+                  "additionalProperties": true
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "error": {
+              "anyOf": [
+                {
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "meta": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "get_organization_member",
+    "title": "Get one organization member",
+    "description": "Get one organization member\n\nEndpoint: GET /v1/organizations/{orgId}/members/{id}",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "orgId": {
+          "type": "string",
+          "description": "orgId parameter"
+        },
+        "id": {
+          "type": "string",
+          "description": "id parameter"
+        }
+      },
+      "required": ["orgId", "id"],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "description": "Unified response structure with success and error variants",
+      "required": ["status", "body"],
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "type": "integer",
+          "description": "HTTP status code",
+          "minimum": 100,
+          "maximum": 599
+        },
+        "body": {
+          "type": "object",
+          "description": "Wire response envelope. On success `data` holds the result and `meta.pagination` or `meta.cursor` carries paging; on failure `error` describes the problem.",
+          "required": ["success"],
+          "properties": {
+            "success": {
+              "type": "boolean"
+            },
+            "data": {
+              "anyOf": [
+                {
+                  "type": ["object", "null"],
+                  "properties": {
+                    "createdAt": {
+                      "type": ["string", "null"],
+                      "example": "2026-01-15T09:30:00.000Z"
+                    },
+                    "displayName": {
+                      "type": ["string", "null"],
+                      "example": "Ada Lovelace"
+                    },
+                    "email": {
+                      "type": ["string", "null"],
+                      "example": "ada@acme.example"
+                    },
+                    "id": {
+                      "type": ["string", "null"],
+                      "example": "omem_64d9dea525ae84ef6f7bd361"
+                    },
+                    "orgId": {
+                      "type": ["string", "null"],
+                      "example": "org_64d9dea525ae84ef6f7bd361"
+                    },
+                    "role": {
+                      "type": ["string", "null"],
+                      "enum": ["owner", "admin", "member"]
+                    },
+                    "updatedAt": {
+                      "type": ["string", "null"],
+                      "example": "2026-01-15T09:30:00.000Z"
+                    },
+                    "userId": {
+                      "type": ["string", "null"],
+                      "description": "Null until the invitee signs in and claims the membership by email.",
+                      "example": "usr_64d9dea525ae84ef6f7bd361"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "orgId",
+                    "userId",
+                    "displayName",
+                    "email",
+                    "role",
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "additionalProperties": true
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "error": {
+              "anyOf": [
+                {
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "meta": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
     "name": "get_ui_config",
     "title": "Get the caller's fully resolved UI configuration",
     "description": "Get the caller's fully resolved UI configuration\n\nEndpoint: GET /v1/workspaces/{workspaceId}/ui-config",
@@ -3709,7 +4113,7 @@
                     },
                     "orgId": {
                       "type": ["string", "null"],
-                      "example": "org_8f2c1a6e9b3d4f05"
+                      "example": "org_64d9dea525ae84ef6f7bd361"
                     },
                     "updatedAt": {
                       "type": ["string", "null"],
@@ -3863,6 +4267,152 @@
                   "required": [
                     "id",
                     "workspaceId",
+                    "userId",
+                    "displayName",
+                    "email",
+                    "role",
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "additionalProperties": true
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "error": {
+              "anyOf": [
+                {
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "meta": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "invite_organization_member",
+    "title": "Invite a person to the organization by email",
+    "description": "Invite a person to the organization by email\n\nEndpoint: POST /v1/organizations/{orgId}/members",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "orgId": {
+          "type": "string",
+          "description": "orgId parameter"
+        },
+        "header_Idempotency-Key": {
+          "type": "string",
+          "description": "Replays the original response if the same key is sent again."
+        },
+        "request_body": {
+          "type": "object",
+          "properties": {
+            "displayName": {
+              "type": "string",
+              "example": "Ada Lovelace"
+            },
+            "email": {
+              "type": "string",
+              "example": "ada@acme.example"
+            },
+            "role": {
+              "type": "string",
+              "enum": ["owner", "admin", "member"]
+            }
+          },
+          "required": ["email", "displayName", "role"],
+          "additionalProperties": true,
+          "description": "Request body data"
+        },
+        "timeout_seconds": {
+          "type": "integer",
+          "description": "Request timeout in seconds",
+          "minimum": 1,
+          "maximum": 300,
+          "default": 30
+        }
+      },
+      "required": ["orgId", "request_body"],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "description": "Unified response structure with success and error variants",
+      "required": ["status", "body"],
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "type": "integer",
+          "description": "HTTP status code",
+          "minimum": 100,
+          "maximum": 599
+        },
+        "body": {
+          "type": "object",
+          "description": "Wire response envelope. On success `data` holds the result and `meta.pagination` or `meta.cursor` carries paging; on failure `error` describes the problem.",
+          "required": ["success"],
+          "properties": {
+            "success": {
+              "type": "boolean"
+            },
+            "data": {
+              "anyOf": [
+                {
+                  "type": ["object", "null"],
+                  "properties": {
+                    "createdAt": {
+                      "type": ["string", "null"],
+                      "example": "2026-01-15T09:30:00.000Z"
+                    },
+                    "displayName": {
+                      "type": ["string", "null"],
+                      "example": "Ada Lovelace"
+                    },
+                    "email": {
+                      "type": ["string", "null"],
+                      "example": "ada@acme.example"
+                    },
+                    "id": {
+                      "type": ["string", "null"],
+                      "example": "omem_64d9dea525ae84ef6f7bd361"
+                    },
+                    "orgId": {
+                      "type": ["string", "null"],
+                      "example": "org_64d9dea525ae84ef6f7bd361"
+                    },
+                    "role": {
+                      "type": ["string", "null"],
+                      "enum": ["owner", "admin", "member"]
+                    },
+                    "updatedAt": {
+                      "type": ["string", "null"],
+                      "example": "2026-01-15T09:30:00.000Z"
+                    },
+                    "userId": {
+                      "type": ["string", "null"],
+                      "description": "Null until the invitee signs in and claims the membership by email.",
+                      "example": "usr_64d9dea525ae84ef6f7bd361"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "orgId",
                     "userId",
                     "displayName",
                     "email",
@@ -5413,6 +5963,454 @@
     }
   },
   {
+    "name": "list_organization_members",
+    "title": "List the members of the organization, optionally filtered by a search term",
+    "description": "List the members of the organization, optionally filtered by a search term\n\nEndpoint: GET /v1/organizations/{orgId}/members",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "orgId": {
+          "type": "string",
+          "description": "orgId parameter"
+        },
+        "page": {
+          "type": "number",
+          "minimum": 1,
+          "default": 1,
+          "description": "page parameter",
+          "examples": [1]
+        },
+        "per_page": {
+          "type": "number",
+          "maximum": 100,
+          "default": 20,
+          "minimum": 1,
+          "description": "per_page parameter",
+          "examples": [20]
+        },
+        "sort": {
+          "type": "string",
+          "description": "Field to sort by; prefix with - for descending",
+          "examples": ["-createdAt"]
+        },
+        "search": {
+          "type": "string",
+          "description": "search parameter",
+          "examples": ["launch"]
+        },
+        "filter": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Dynamic filter[field]=value params, see each endpoint's own @ApiQuery filter[...] entries for the fields it supports.",
+          "examples": [
+            {
+              "type": "public",
+              "joined": "true"
+            }
+          ]
+        },
+        "timeout_seconds": {
+          "type": "integer",
+          "description": "Request timeout in seconds",
+          "minimum": 1,
+          "maximum": 300,
+          "default": 30
+        }
+      },
+      "required": ["orgId"],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "description": "Unified response structure with success and error variants",
+      "required": ["status", "body"],
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "type": "integer",
+          "description": "HTTP status code",
+          "minimum": 100,
+          "maximum": 599
+        },
+        "body": {
+          "type": "object",
+          "description": "Wire response envelope. On success `data` holds the result and `meta.pagination` or `meta.cursor` carries paging; on failure `error` describes the problem.",
+          "required": ["success"],
+          "properties": {
+            "success": {
+              "type": "boolean"
+            },
+            "data": {
+              "anyOf": [
+                {
+                  "type": ["array", "null"],
+                  "items": {
+                    "type": ["object", "null"],
+                    "properties": {
+                      "createdAt": {
+                        "type": ["string", "null"],
+                        "example": "2026-01-15T09:30:00.000Z"
+                      },
+                      "displayName": {
+                        "type": ["string", "null"],
+                        "example": "Ada Lovelace"
+                      },
+                      "email": {
+                        "type": ["string", "null"],
+                        "example": "ada@acme.example"
+                      },
+                      "id": {
+                        "type": ["string", "null"],
+                        "example": "omem_64d9dea525ae84ef6f7bd361"
+                      },
+                      "orgId": {
+                        "type": ["string", "null"],
+                        "example": "org_64d9dea525ae84ef6f7bd361"
+                      },
+                      "role": {
+                        "type": ["string", "null"],
+                        "enum": ["owner", "admin", "member"]
+                      },
+                      "updatedAt": {
+                        "type": ["string", "null"],
+                        "example": "2026-01-15T09:30:00.000Z"
+                      },
+                      "userId": {
+                        "type": ["string", "null"],
+                        "description": "Null until the invitee signs in and claims the membership by email.",
+                        "example": "usr_64d9dea525ae84ef6f7bd361"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "orgId",
+                      "userId",
+                      "displayName",
+                      "email",
+                      "role",
+                      "createdAt",
+                      "updatedAt"
+                    ],
+                    "additionalProperties": true
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "error": {
+              "anyOf": [
+                {
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "meta": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "list_organization_workspaces",
+    "title": "List the workspaces inside an organization",
+    "description": "List the workspaces inside an organization\n\nEndpoint: GET /v1/organizations/{orgId}/workspaces",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "orgId": {
+          "type": "string",
+          "description": "orgId parameter"
+        },
+        "page": {
+          "type": "number",
+          "minimum": 1,
+          "default": 1,
+          "description": "page parameter",
+          "examples": [1]
+        },
+        "per_page": {
+          "type": "number",
+          "maximum": 100,
+          "default": 20,
+          "minimum": 1,
+          "description": "per_page parameter",
+          "examples": [20]
+        },
+        "sort": {
+          "type": "string",
+          "description": "Field to sort by; prefix with - for descending",
+          "examples": ["-createdAt"]
+        },
+        "search": {
+          "type": "string",
+          "description": "search parameter",
+          "examples": ["launch"]
+        },
+        "filter": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Dynamic filter[field]=value params, see each endpoint's own @ApiQuery filter[...] entries for the fields it supports.",
+          "examples": [
+            {
+              "type": "public",
+              "joined": "true"
+            }
+          ]
+        },
+        "timeout_seconds": {
+          "type": "integer",
+          "description": "Request timeout in seconds",
+          "minimum": 1,
+          "maximum": 300,
+          "default": 30
+        }
+      },
+      "required": ["orgId"],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "description": "Unified response structure with success and error variants",
+      "required": ["status", "body"],
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "type": "integer",
+          "description": "HTTP status code",
+          "minimum": 100,
+          "maximum": 599
+        },
+        "body": {
+          "type": "object",
+          "description": "Wire response envelope. On success `data` holds the result and `meta.pagination` or `meta.cursor` carries paging; on failure `error` describes the problem.",
+          "required": ["success"],
+          "properties": {
+            "success": {
+              "type": "boolean"
+            },
+            "data": {
+              "anyOf": [
+                {
+                  "type": ["array", "null"],
+                  "items": {
+                    "type": ["object", "null"],
+                    "properties": {
+                      "createdAt": {
+                        "type": ["string", "null"],
+                        "example": "2026-01-15T09:30:00.000Z"
+                      },
+                      "dataRegion": {
+                        "type": ["string", "null"],
+                        "example": "us"
+                      },
+                      "id": {
+                        "type": ["string", "null"],
+                        "example": "ws_64d9dea525ae84ef6f7bd361"
+                      },
+                      "name": {
+                        "type": ["string", "null"],
+                        "example": "Acme Corp"
+                      },
+                      "orgId": {
+                        "type": ["string", "null"],
+                        "example": "org_64d9dea525ae84ef6f7bd361"
+                      },
+                      "updatedAt": {
+                        "type": ["string", "null"],
+                        "example": "2026-01-15T09:30:00.000Z"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "orgId",
+                      "name",
+                      "dataRegion",
+                      "createdAt",
+                      "updatedAt"
+                    ],
+                    "additionalProperties": true
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "error": {
+              "anyOf": [
+                {
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "meta": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "list_organizations",
+    "title": "List the organizations the caller belongs to",
+    "description": "List the organizations the caller belongs to\n\nEndpoint: GET /v1/organizations",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "page": {
+          "type": "number",
+          "minimum": 1,
+          "default": 1,
+          "description": "page parameter",
+          "examples": [1]
+        },
+        "per_page": {
+          "type": "number",
+          "maximum": 100,
+          "default": 20,
+          "minimum": 1,
+          "description": "per_page parameter",
+          "examples": [20]
+        },
+        "sort": {
+          "type": "string",
+          "description": "Field to sort by; prefix with - for descending",
+          "examples": ["-createdAt"]
+        },
+        "search": {
+          "type": "string",
+          "description": "search parameter",
+          "examples": ["launch"]
+        },
+        "filter": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Dynamic filter[field]=value params, see each endpoint's own @ApiQuery filter[...] entries for the fields it supports.",
+          "examples": [
+            {
+              "type": "public",
+              "joined": "true"
+            }
+          ]
+        },
+        "timeout_seconds": {
+          "type": "integer",
+          "description": "Request timeout in seconds",
+          "minimum": 1,
+          "maximum": 300,
+          "default": 30
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "description": "Unified response structure with success and error variants",
+      "required": ["status", "body"],
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "type": "integer",
+          "description": "HTTP status code",
+          "minimum": 100,
+          "maximum": 599
+        },
+        "body": {
+          "type": "object",
+          "description": "Wire response envelope. On success `data` holds the result and `meta.pagination` or `meta.cursor` carries paging; on failure `error` describes the problem.",
+          "required": ["success"],
+          "properties": {
+            "success": {
+              "type": "boolean"
+            },
+            "data": {
+              "anyOf": [
+                {
+                  "type": ["array", "null"],
+                  "items": {
+                    "type": ["object", "null"],
+                    "properties": {
+                      "createdAt": {
+                        "type": ["string", "null"],
+                        "example": "2026-01-15T09:30:00.000Z"
+                      },
+                      "id": {
+                        "type": ["string", "null"],
+                        "example": "org_64d9dea525ae84ef6f7bd361"
+                      },
+                      "name": {
+                        "type": ["string", "null"],
+                        "example": "Acme Inc"
+                      },
+                      "updatedAt": {
+                        "type": ["string", "null"],
+                        "example": "2026-01-15T09:30:00.000Z"
+                      }
+                    },
+                    "required": ["id", "name", "createdAt", "updatedAt"],
+                    "additionalProperties": true
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "error": {
+              "anyOf": [
+                {
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "meta": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
     "name": "list_pins",
     "title": "List the pinned messages in a channel",
     "description": "List the pinned messages in a channel\n\nEndpoint: GET /v1/channels/{channelId}/pins",
@@ -6159,7 +7157,7 @@
                       },
                       "orgId": {
                         "type": ["string", "null"],
-                        "example": "org_8f2c1a6e9b3d4f05"
+                        "example": "org_64d9dea525ae84ef6f7bd361"
                       },
                       "updatedAt": {
                         "type": ["string", "null"],
@@ -6868,6 +7866,79 @@
         }
       },
       "required": ["workspaceId", "id"],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "description": "Unified response structure with success and error variants",
+      "required": ["status", "body"],
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "type": "integer",
+          "description": "HTTP status code",
+          "minimum": 100,
+          "maximum": 599
+        },
+        "body": {
+          "type": "object",
+          "description": "Wire response envelope. On success `data` holds the result and `meta.pagination` or `meta.cursor` carries paging; on failure `error` describes the problem.",
+          "required": ["success"],
+          "properties": {
+            "success": {
+              "type": "boolean"
+            },
+            "data": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "error": {
+              "anyOf": [
+                {
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "meta": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "remove_organization_member",
+    "title": "Deactivate a member and remove them from the organization",
+    "description": "Deactivate a member and remove them from the organization\n\nEndpoint: DELETE /v1/organizations/{orgId}/members/{id}",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "orgId": {
+          "type": "string",
+          "description": "orgId parameter"
+        },
+        "id": {
+          "type": "string",
+          "description": "id parameter"
+        }
+      },
+      "required": ["orgId", "id"],
       "additionalProperties": false
     },
     "outputSchema": {
@@ -8300,7 +9371,7 @@
           "properties": {
             "body": {
               "type": "string",
-              "example": "Shipping the v2 config schema today — now with examples."
+              "example": "Shipping the v2 config schema today: now with examples."
             },
             "revision": {
               "type": "number",
@@ -10327,6 +11398,240 @@
     }
   },
   {
+    "name": "update_organization",
+    "title": "Update an organization's name",
+    "description": "Update an organization's name\n\nEndpoint: PATCH /v1/organizations/{orgId}",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "orgId": {
+          "type": "string",
+          "description": "orgId parameter"
+        },
+        "request_body": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "example": "Acme Inc"
+            }
+          },
+          "additionalProperties": true,
+          "description": "Request body data"
+        }
+      },
+      "required": ["orgId", "request_body"],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "description": "Unified response structure with success and error variants",
+      "required": ["status", "body"],
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "type": "integer",
+          "description": "HTTP status code",
+          "minimum": 100,
+          "maximum": 599
+        },
+        "body": {
+          "type": "object",
+          "description": "Wire response envelope. On success `data` holds the result and `meta.pagination` or `meta.cursor` carries paging; on failure `error` describes the problem.",
+          "required": ["success"],
+          "properties": {
+            "success": {
+              "type": "boolean"
+            },
+            "data": {
+              "anyOf": [
+                {
+                  "type": ["object", "null"],
+                  "properties": {
+                    "createdAt": {
+                      "type": ["string", "null"],
+                      "example": "2026-01-15T09:30:00.000Z"
+                    },
+                    "id": {
+                      "type": ["string", "null"],
+                      "example": "org_64d9dea525ae84ef6f7bd361"
+                    },
+                    "name": {
+                      "type": ["string", "null"],
+                      "example": "Acme Inc"
+                    },
+                    "updatedAt": {
+                      "type": ["string", "null"],
+                      "example": "2026-01-15T09:30:00.000Z"
+                    }
+                  },
+                  "required": ["id", "name", "createdAt", "updatedAt"],
+                  "additionalProperties": true
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "error": {
+              "anyOf": [
+                {
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "meta": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "update_organization_member",
+    "title": "Update an organization member's display name or role",
+    "description": "Update an organization member's display name or role\n\nEndpoint: PATCH /v1/organizations/{orgId}/members/{id}",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "orgId": {
+          "type": "string",
+          "description": "orgId parameter"
+        },
+        "id": {
+          "type": "string",
+          "description": "id parameter"
+        },
+        "request_body": {
+          "type": "object",
+          "properties": {
+            "displayName": {
+              "type": "string",
+              "example": "Ada Lovelace"
+            },
+            "role": {
+              "type": "string",
+              "enum": ["owner", "admin", "member"]
+            }
+          },
+          "additionalProperties": true,
+          "description": "Request body data"
+        }
+      },
+      "required": ["orgId", "id", "request_body"],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "description": "Unified response structure with success and error variants",
+      "required": ["status", "body"],
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "type": "integer",
+          "description": "HTTP status code",
+          "minimum": 100,
+          "maximum": 599
+        },
+        "body": {
+          "type": "object",
+          "description": "Wire response envelope. On success `data` holds the result and `meta.pagination` or `meta.cursor` carries paging; on failure `error` describes the problem.",
+          "required": ["success"],
+          "properties": {
+            "success": {
+              "type": "boolean"
+            },
+            "data": {
+              "anyOf": [
+                {
+                  "type": ["object", "null"],
+                  "properties": {
+                    "createdAt": {
+                      "type": ["string", "null"],
+                      "example": "2026-01-15T09:30:00.000Z"
+                    },
+                    "displayName": {
+                      "type": ["string", "null"],
+                      "example": "Ada Lovelace"
+                    },
+                    "email": {
+                      "type": ["string", "null"],
+                      "example": "ada@acme.example"
+                    },
+                    "id": {
+                      "type": ["string", "null"],
+                      "example": "omem_64d9dea525ae84ef6f7bd361"
+                    },
+                    "orgId": {
+                      "type": ["string", "null"],
+                      "example": "org_64d9dea525ae84ef6f7bd361"
+                    },
+                    "role": {
+                      "type": ["string", "null"],
+                      "enum": ["owner", "admin", "member"]
+                    },
+                    "updatedAt": {
+                      "type": ["string", "null"],
+                      "example": "2026-01-15T09:30:00.000Z"
+                    },
+                    "userId": {
+                      "type": ["string", "null"],
+                      "description": "Null until the invitee signs in and claims the membership by email.",
+                      "example": "usr_64d9dea525ae84ef6f7bd361"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "orgId",
+                    "userId",
+                    "displayName",
+                    "email",
+                    "role",
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "additionalProperties": true
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "error": {
+              "anyOf": [
+                {
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "meta": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
     "name": "update_workspace",
     "title": "Update a workspace's name or settings",
     "description": "Update a workspace's name or settings\n\nEndpoint: PATCH /v1/workspaces/{id}",
@@ -10395,7 +11700,7 @@
                     },
                     "orgId": {
                       "type": ["string", "null"],
-                      "example": "org_8f2c1a6e9b3d4f05"
+                      "example": "org_64d9dea525ae84ef6f7bd361"
                     },
                     "updatedAt": {
                       "type": ["string", "null"],
