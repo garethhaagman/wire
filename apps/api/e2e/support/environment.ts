@@ -58,7 +58,15 @@ export async function getTestEnvironment(): Promise<TestEnvironment> {
  */
 async function tryExistingServer(): Promise<TestEnvironment | null> {
   const env = parseApiEnv();
-  const baseUrl = `http://127.0.0.1:${env.PORT}`;
+  // Must match BETTER_AUTH_URL's host exactly (both default to "localhost"):
+  // Phase 2's fixtures (apps/web/e2e/support/fixtures.ts) re-apply the
+  // Set-Cookie this baseUrl's sign-up response carries by targeting
+  // BETTER_AUTH_URL's origin in the browser context. A browser treats
+  // "localhost" and "127.0.0.1" as different origins for cookie storage,
+  // so if this fetched from 127.0.0.1 while BETTER_AUTH_URL says
+  // localhost, the cookie would be set for the wrong origin and every
+  // "authenticated" Playwright test would silently render logged-out.
+  const baseUrl = `http://localhost:${env.PORT}`;
   const isUp = await fetch(`${baseUrl}/health`)
     .then((res) => res.ok)
     .catch(() => false);
