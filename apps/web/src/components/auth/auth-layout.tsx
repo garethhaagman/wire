@@ -1,6 +1,6 @@
+import { BrandMark } from "@wire/ui";
 import type { ReactNode } from "react";
 import { AuthShader } from "./auth-shader.js";
-import { BrandMark } from "./brand-mark.js";
 
 /**
  * Full-bleed auth screen: a fixed-dark form column on the left (`.auth-panel`,

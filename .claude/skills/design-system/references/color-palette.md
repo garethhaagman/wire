@@ -20,7 +20,7 @@ card / cardForeground
 
 ## How a role becomes a utility class
 
-`toTailwindThemeCss()` (`packages/ui-config/src/to-tailwind-theme.ts`) generates `apps/web/src/styles/theme.generated.css` (never hand-edited, via `bun run gen:theme`), which maps each role to a Tailwind color via `@theme inline`: `primary` → `bg-primary`, `text-primary`, `border-primary`, etc. `toCssVariables()` writes the _resolved_ (base→org→user) value for the current session into `--primary` etc. on `<html>` at runtime (`applyTheme()`, `apps/web/src/lib/ui-config/apply-theme.ts`). The utility class and the live value are two separate steps: the class name is static, the color it resolves to is per-session.
+`toTailwindThemeCss()` (`packages/ui-config/src/to-tailwind-theme.ts`) generates `packages/ui/src/styles/theme.generated.css` (never hand-edited, via `bun run gen:theme`), which maps each role to a Tailwind color via `@theme inline`: `primary` → `bg-primary`, `text-primary`, `border-primary`, etc. `toCssVariables()` writes the _resolved_ (base→org→user) value for the current session into `--primary` etc. on `<html>` at runtime (`applyTheme()`, `packages/ui/src/apply-theme.ts`). The utility class and the live value are two separate steps: the class name is static, the color it resolves to is per-session.
 
 This is why a role name, not a palette color, is the only thing a component is ever allowed to reference.
 

@@ -1,5 +1,7 @@
+export * from "./apply-theme.js";
 export * from "./avatar.js";
 export * from "./badge.js";
+export * from "./brand-mark.js";
 export * from "./button.js";
 export * from "./card.js";
 export * from "./checkbox.js";
@@ -8,6 +10,7 @@ export * from "./collapsible.js";
 export * from "./dialog.js";
 export * from "./dropdown-menu.js";
 export * from "./empty-state.js";
+export * from "./icon-pack.js";
 export * from "./input.js";
 export * from "./label.js";
 export * from "./radio-group.js";

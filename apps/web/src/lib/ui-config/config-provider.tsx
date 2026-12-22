@@ -1,13 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { UiConfigResource } from "@wire/types";
+import { applyTheme, createIconRegistry, IconRegistryProvider } from "@wire/ui";
 import type { ThemeMode, UiConfig, UiConfigOverride } from "@wire/ui-config";
 import { baseUiConfig } from "@wire/ui-config";
 import type { ReactNode } from "react";
 import { createContext, useContext, useEffect, useMemo } from "react";
 import { apiFetch } from "@/lib/api-client.js";
 import { queryKeys } from "@/lib/query-keys.js";
-import { applyTheme } from "./apply-theme.js";
-import { createIconRegistry, IconRegistryProvider } from "./icon-pack.js";
 
 const THEME_MODE_STORAGE_KEY = "wire:theme-mode";
 

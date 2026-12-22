@@ -10,7 +10,7 @@
 
 ## Why CSS variables are the theming substrate
 
-Tailwind utilities (`bg-primary`, `text-muted-foreground`, …) are mapped in `theme.generated.css` (generated from the schema, imported by `globals.css`) to `var(--primary)`, `var(--muted-foreground)`, etc., not to literal colors. The actual values are written onto `:root` at runtime by `applyTheme()` (`apps/web/src/lib/ui-config/apply-theme.ts`), computed from the session's resolved `UiConfig`. This is what makes a config change take effect with zero rebuild: the Tailwind class names are stable across every theme; only the custom property values move. See [theming-and-layout.md](./theming-and-layout.md) for the full resolution path.
+Tailwind utilities (`bg-primary`, `text-muted-foreground`, …) are mapped in `theme.generated.css` (generated from the schema, imported through `@wire/ui/theme.css`) to `var(--primary)`, `var(--muted-foreground)`, etc., not to literal colors. The actual values are written onto `:root` at runtime by `applyTheme()` (`packages/ui/src/apply-theme.ts`), computed from the session's resolved `UiConfig`. This is what makes a config change take effect with zero rebuild: the Tailwind class names are stable across every theme; only the custom property values move. See [theming-and-layout.md](./theming-and-layout.md) for the full resolution path.
 
 ## Why not a component library (MUI, Chakra, Ant)
 
@@ -21,7 +21,7 @@ Those ship their own theming API, which would become a second configuration surf
 | Package                                  | Owns                                                                                                                                                                                                              |
 | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `@wire/ui-config` (`packages/ui-config`) | The zod schema, base config, resolver, CSS-variable projection: pure logic, no React, no HTTP. Importable from `apps/api` (for the resolve endpoint) and `apps/web` (for the provider) without pulling in either. |
-| `apps/web/src/lib/ui-config/`            | The React-specific glue: `ConfigProvider`, `applyTheme`, the icon-pack registry. Depends on `@wire/ui-config`, not the other way around.                                                                          |
+| `apps/web/src/lib/ui-config/`            | The React-specific glue: `ConfigProvider`, which resolves a workspace's config and hands it to `applyTheme` and the icon-pack registry in `@wire/ui`.                                                             |
 | `apps/web/src/components/shell/`         | The slot registry and the actual slot components (nav, channel list, topbar, composer), see [theming-and-layout.md](./theming-and-layout.md) "Slots and layouts".                                                 |
 | `apps/web/src/components/ui/`            | shadcn-vendored primitives (buttons, inputs, dialogs, …) as they get added, empty today beyond the generated `components.json` wiring; not part of this pass's scope.                                             |
 

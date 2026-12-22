@@ -7,13 +7,13 @@ import {
   DialogTitle,
   getInitials,
   ScrollArea,
+  useIcon,
 } from "@wire/ui";
 import { useEffect, useMemo, useState } from "react";
 import { useChannels } from "@/features/channels/hooks.js";
 import { MemberProfileDialog } from "@/features/members/components/member-profile-dialog.js";
 import { useMembers } from "@/features/members/hooks.js";
 import { useWorkspaceShell } from "@/features/workspace-shell/workspace-shell-context.js";
-import { useIcon } from "@/lib/ui-config/icon-pack.js";
 import { useSearch } from "../hooks.js";
 
 const SEARCH_DEBOUNCE_MS = 200;

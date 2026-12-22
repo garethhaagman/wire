@@ -6,7 +6,7 @@
 - **Build orchestration**: Turborepo (task graph, local cache only, no vendor remote cache, keeping "no managed services" true).
 - **TypeScript**: `strict: true` plus `exactOptionalPropertyTypes`, shared via `tsconfig.base.json`; each package runs `tsc --noEmit`.
 - **Lint/format**: [Ultracite](https://www.ultracite.ai) (Biome) at the root for generic lint + format, plus a separate ESLint pass scoped to the repo's own rule plugins (`@wire/eslint-plugin-wire-api`, `@wire/eslint-plugin-wire-ui`) for Wire-specific/architectural rules Biome can't express, knip for unused files/exports.
-- **Testing**: `bun test` (currently only `packages/ui-config`). A contract suite that replays `openapi.yaml` against the running `api` is still planned (ties into [sdks/](../sdks/) drift checks).
+- **Testing**: `bun test` (only in some packages, `apps/docs` and `packages/ui-config` among them). A contract suite that replays `openapi.yaml` against the running `api` is still planned (ties into [sdks/](../sdks/) drift checks).
 
 ## Directory structure
 
@@ -16,12 +16,13 @@ wire/
 │   ├── api/                     # NestJS HTTP + SSE service; also runs background workers (RUN_WORKERS)
 │   ├── worker/                  # Bun service: durable agent-run execution, Kafka-driven mention triggering
 │   ├── web/                     # Vite + React client shell, driven by UiConfig
-│   └── docs/                    # Markdown viewer for internal-docs/
+│   └── docs/                    # Vite + React docs site: internal-docs/ pages + OpenAPI reference
 ├── packages/
 │   ├── types/                   # @wire/types: API resource/event types, zero runtime deps
 │   ├── db/                      # @wire/db: Database (pg pools), typed query functions, migrations
 │   ├── config/                  # @wire/config: env var parsing/validation (zod), shared across apps
 │   ├── harness/                 # @wire/harness: model selection today; provider adapters later (see below)
+│   ├── ui/                      # @wire/ui: components, icons, theme CSS, applyTheme; Storybook
 │   ├── ui-config/               # @wire/ui-config: UI config schema, resolver, theme projection
 │   ├── eslint-config/           # shared ESLint parser config for the wire-rules packages
 │   ├── eslint-plugin-wire-api/  # API rules (require-permission, no-bare-error-throw, no-numeric-id, etc.)

@@ -1,4 +1,4 @@
-/* Generated from @wire/ui-config's colorRolesSchema by scripts/generate-theme-css.ts. Do not edit: run `bun run gen:theme` in apps/web. */
+/* Generated from @wire/ui-config's colorRolesSchema by scripts/generate-theme-css.ts. Do not edit: run `bun run gen:theme` in packages/ui. */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

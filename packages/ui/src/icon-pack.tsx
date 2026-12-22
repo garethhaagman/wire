@@ -13,7 +13,7 @@ import { createContext, useContext } from "react";
  * (code) separate. `custom` packs resolve to a generic <img>-based renderer
  * against the org's sprite sheet instead of a bundled component set.
  */
-type IconName =
+export type IconName =
   | "hash"
   | "lock"
   | "search"
@@ -76,6 +76,8 @@ const lucideIcons: Record<IconName, LucideIcon> = {
   moon: Lucide.Moon,
 };
 
+export const ICON_NAMES = Object.keys(lucideIcons) as IconName[];
+
 function CustomSpriteIcon({
   name,
   spriteUrl,
@@ -99,7 +101,6 @@ interface IconRegistry {
 export function createIconRegistry(pack: IconPack): IconRegistry {
   if (pack.kind === "custom") {
     return {
-      // biome-ignore lint/correctness/noComponentHookFactories: createIconRegistry is called once per config change via useMemo in config-provider.tsx, not per-render
       Icon: ({ name, className = "" }) => (
         <CustomSpriteIcon
           className={className}
@@ -113,7 +114,6 @@ export function createIconRegistry(pack: IconPack): IconRegistry {
   // lucide and phosphor both resolve to the lucide set today - phosphor's
   // bundled set is a follow-up registration here, not a schema change.
   return {
-    // biome-ignore lint/correctness/noComponentHookFactories: createIconRegistry is called once per config change via useMemo in config-provider.tsx, not per-render
     Icon: ({ name, className = "" }) => {
       const Component = lucideIcons[name];
       return <Component className={className} />;

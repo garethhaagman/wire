@@ -1,8 +1,7 @@
-import { Badge, Button, cn, ScrollArea } from "@wire/ui";
+import { Badge, Button, cn, ScrollArea, useIcon } from "@wire/ui";
 import { useChannels } from "@/features/channels/hooks.js";
 import { useWorkspaceShell } from "@/features/workspace-shell/workspace-shell-context.js";
 import { useUiConfig } from "@/lib/ui-config/config-provider.js";
-import { useIcon } from "@/lib/ui-config/icon-pack.js";
 import { CHANNEL_LIST_WIDTH_CLASS } from "../shell-layout.js";
 import type { SlotProps } from "../slot-registry.js";
 

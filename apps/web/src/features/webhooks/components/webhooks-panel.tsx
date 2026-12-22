@@ -1,6 +1,5 @@
-import { Button, Input, Label } from "@wire/ui";
+import { Button, Input, Label, useIcon } from "@wire/ui";
 import { useState } from "react";
-import { useIcon } from "@/lib/ui-config/icon-pack.js";
 import {
   useCreateWebhookEndpoint,
   useRemoveWebhookEndpoint,

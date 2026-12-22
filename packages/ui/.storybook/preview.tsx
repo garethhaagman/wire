@@ -1,8 +1,11 @@
 import type { Decorator, Preview } from "@storybook/react-vite";
-import { baseUiConfig, toCssVariables } from "@wire/ui-config";
+import { baseUiConfig } from "@wire/ui-config";
 import { useEffect } from "react";
-import "./theme.generated.css";
+import { applyTheme } from "../src/apply-theme.js";
+import { createIconRegistry, IconRegistryProvider } from "../src/icon-pack.js";
 import "./tailwind.css";
+
+const iconRegistry = createIconRegistry(baseUiConfig.theme.iconPack);
 
 /**
  * Stories render against `baseUiConfig`, the same terminal fallback
@@ -10,37 +13,21 @@ import "./tailwind.css";
  * internal-docs/ui/theming-and-layout.md "No flash, no blank state"). This
  * keeps Storybook honest: it shows what every component looks like under the
  * shipped default theme, not a hand-tuned demo palette. Toggle light/dark via
- * the toolbar (data-mode on <html>), same `.dark` class apply-theme.ts uses.
+ * the toolbar; it goes through the same applyTheme() the apps use.
  */
-const { light, dark } = toCssVariables(baseUiConfig);
-
-function applyVars(mode: "light" | "dark"): void {
-  const root = document.documentElement;
-  const vars = mode === "dark" ? dark : light;
-  for (const [name, value] of Object.entries(vars)) {
-    root.style.setProperty(name, value);
-  }
-  root.style.setProperty(
-    "--radius",
-    {
-      none: "0px",
-      sm: "0.25rem",
-      md: "0.5rem",
-      lg: "0.75rem",
-      xl: "1rem",
-      full: "9999px",
-    }[baseUiConfig.theme.radius]
-  );
-  root.classList.toggle("dark", mode === "dark");
-  root.style.colorScheme = mode;
-}
-
 const withTheme: Decorator = (Story, context) => {
   const mode = context.globals.theme === "dark" ? "dark" : "light";
   useEffect(() => {
-    applyVars(mode);
+    applyTheme({
+      ...baseUiConfig,
+      theme: { ...baseUiConfig.theme, mode },
+    });
   }, [mode]);
-  return <Story />;
+  return (
+    <IconRegistryProvider value={iconRegistry}>
+      <Story />
+    </IconRegistryProvider>
+  );
 };
 
 const preview: Preview = {

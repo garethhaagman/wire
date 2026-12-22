@@ -11,7 +11,7 @@ Bun workspaces monorepo, orchestrated by Turborepo:
 - `apps/api`, NestJS REST+SSE API (the system of record for all writes; even first-party code never bypasses it).
 - `apps/web`, React 18 + Vite + React Router + Tailwind v4 + TanStack Query.
 - `apps/mcp`, Rust MCP server (`wire-mcp`), one tool per OpenAPI operation, generated via `rmcp-openapi` from the committed spec.
-- `apps/docs`, Docsify static markdown viewer.
+- `apps/docs`, React 18 + Vite docs site: `internal-docs/` markdown, plus an API reference rendered from the committed OpenAPI spec. Add a new `internal-docs/` page to `src/lib/nav.ts` (a test fails if you forget).
 - `packages/db`, TypeORM entities, repositories, and raw-SQL migrations against Postgres.
 - `packages/types`, `@wire/types`, shared TS interfaces/DTO contracts used by both api and web.
 - `packages/ui` / `packages/ui-config`, `@wire/ui` design-system components (Storybook-previewed, no runtime service) and the token/theming layer.
@@ -44,7 +44,7 @@ bun run knip         # find unused files/exports/deps (non-blocking in CI, known
 - After any controller/DTO change in `apps/api`: regenerate the OpenAPI spec (`bun run --cwd apps/api openapi:export`, needs `apps/api/.env` but no running database) and commit the diff (CI fails on drift).
 - After an OpenAPI change: `make mcp-generate` to refresh `apps/mcp/tools.snapshot.json` (`make mcp-check` / CI fails on drift).
 - DB migrations: `bun run --cwd packages/db migration:generate` / `migration:run` / `migration:revert` (TypeORM CLI against `src/cli-data-source.ts`); raw SQL files live in `packages/db/migrations/`.
-- No JS/TS test files exist yet in this repo (`turbo run test` is wired but currently a no-op for most packages), don't assume a test runner or existing suite when asked to "run the tests"; check the target package first. `apps/mcp` does have Rust tests (`cargo test`).
+- JS/TS tests run on `bun test` and exist only in some packages, `apps/docs` among them (`turbo run test` is a no-op for the rest), so check the target package first when asked to "run the tests". `apps/mcp` does have Rust tests (`cargo test`).
 
 CI (`.github/workflows/ci.yml`) runs Biome, wire-rules eslint + markdown lint, typecheck, openapi (spec drift), mcp (rustfmt/clippy/test/snapshot drift), test, knip (non-blocking), build, and a per-app docker build, all as independent parallel jobs, Biome first and alone since it needs no install.
 

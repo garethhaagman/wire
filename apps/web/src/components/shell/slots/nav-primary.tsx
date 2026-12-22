@@ -17,6 +17,7 @@ import {
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
+  useIcon,
 } from "@wire/ui";
 import type { ThemeMode } from "@wire/ui-config";
 import { THEME_MODE_LABELS, THEME_MODES } from "@wire/ui-config";
@@ -25,7 +26,6 @@ import { useMe } from "@/features/members/hooks.js";
 import { useWorkspaceShell } from "@/features/workspace-shell/workspace-shell-context.js";
 import { useSession } from "@/lib/auth-client.js";
 import { useUiConfig } from "@/lib/ui-config/config-provider.js";
-import { useIcon } from "@/lib/ui-config/icon-pack.js";
 import { useSidebarState } from "@/lib/ui-config/sidebar-state.js";
 import {
   NAV_COLLAPSED_WIDTH_CLASS,

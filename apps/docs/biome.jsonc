@@ -1,0 +1,14 @@
+{
+  "$schema": "../../node_modules/@biomejs/biome/configuration_schema.json",
+  "extends": ["ultracite/biome/core", "ultracite/biome/react"],
+  "root": false,
+  "linter": {
+    "rules": {
+      "performance": {
+        // Same allowance as apps/web: no memo()'d components here, so an
+        // inline handler defeats nothing.
+        "noJsxPropsBind": "off"
+      }
+    }
+  }
+}

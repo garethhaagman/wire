@@ -28,7 +28,7 @@ dev: env db migrate seed ## Start Postgres + Redis, migrate, seed, then api + we
 	@echo "  web           http://localhost:5173"
 	@echo "  api           http://localhost:3001"
 	@echo "  api docs      http://localhost:3001/docs"
-	@echo "  markdown docs http://localhost:3000"
+	@echo "  docs site     http://localhost:3000"
 	@echo "  storybook     http://localhost:6006"
 	@echo "  mcp (http)    http://127.0.0.1:3002/mcp"
 	@echo ""
@@ -40,7 +40,7 @@ dev-api: env db ## Run only the API (plus Postgres + Redis)
 dev-web: env ## Run only the web app
 	bun run dev:web
 
-dev-docs: ## Run only the docs viewer
+dev-docs: ## Run only the docs site (internal docs + API reference)
 	bun run dev:docs
 
 dev-mcp: env ## Run only the MCP server (expects the API at WIRE_API_URL)
@@ -105,7 +105,7 @@ docker-up: ## Build and start postgres, redis, api, web, docs all in Docker
 	@echo ""
 	@echo "  web           http://localhost:5173"
 	@echo "  api           http://localhost:3001"
-	@echo "  markdown docs http://localhost:3000"
+	@echo "  docs site     http://localhost:3000"
 
 docker-down: ## Stop and remove all containers
 	$(DOCKER_STACK) down

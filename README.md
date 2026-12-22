@@ -35,7 +35,7 @@ flowchart LR
 
     subgraph wire["Wire"]
         web["web (React + Vite)\nTailwind + shadcn shell"]
-        docs["docs (docsify)\nmarkdown viewer"]
+        docs["docs (React + Vite)\ninternal docs +\nAPI reference"]
         api["api (NestJS)\nREST + SSE, auth, RBAC"]
         worker["worker (Bun)\nagent-run executor,\nmention consumer"]
         postgres[("Postgres\nsystem of record +\noutbox table")]
@@ -77,7 +77,7 @@ make dev     # Postgres + Redis in Docker, migrations, seed, then api + web + do
 | Web app                | [http://localhost:5173](http://localhost:5173)           |
 | API                    | [http://localhost:3001](http://localhost:3001)           |
 | API docs (OpenAPI UI)  | [http://localhost:3001/docs](http://localhost:3001/docs) |
-| Markdown docs          | [http://localhost:3000](http://localhost:3000)           |
+| Docs site              | [http://localhost:3000](http://localhost:3000)           |
 | Storybook (`@wire/ui`) | [http://localhost:6006](http://localhost:6006)           |
 | MCP (streamable HTTP)  | [http://127.0.0.1:3002/mcp](http://127.0.0.1:3002/mcp)   |
 

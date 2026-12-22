@@ -90,35 +90,6 @@
       }
     },
 
-    // --- apps/docs (unbundled Docsify viewer, no typecheck/build step)
-    {
-      "includes": ["apps/docs/serve.ts"],
-      "javascript": {
-        // apps/docs has no @types/bun dependency (no typecheck step either —
-        // see its package.json); `Bun` is the Bun runtime global this script
-        // relies on when run via `bun --watch serve.ts`.
-        "globals": ["Bun"]
-      }
-    },
-    {
-      "includes": ["apps/docs/index.html"],
-      "linter": {
-        "rules": {
-          "performance": {
-            // Docsify is a runtime markdown renderer, not bundled: it reads
-            // window.$docsify and the DOM in document order as each <script>
-            // tag executes, so these must stay synchronous, in this order.
-            "noSyncScripts": "off"
-          },
-          "correctness": {
-            // `mermaid` is a CDN-loaded global (see the docsify-mermaid
-            // <script> tags above it), not a module import Biome can see.
-            "noUndeclaredVariables": "off"
-          }
-        }
-      }
-    },
-
     // --- packages/db: algorithmic/SQL-guarantee exceptions, not general style
     {
       "includes": ["packages/db/src/ids.ts"],

@@ -40,10 +40,8 @@ const checkWorkspace = (workspace, scripts) => ({
 export default {
   "*": "ultracite fix",
   "apps/api/**/*.ts": checkWorkspace("apps/api", ["typecheck"]),
-  "apps/web/**/*.{ts,tsx}": checkWorkspace("apps/web", [
-    "typecheck",
-    "check:theme",
-  ]),
+  "apps/docs/**/*.{ts,tsx}": checkWorkspace("apps/docs", ["typecheck"]),
+  "apps/web/**/*.{ts,tsx}": checkWorkspace("apps/web", ["typecheck"]),
   "packages/db/**/*.ts": checkWorkspace("packages/db", ["typecheck"]),
   "packages/types/**/*.ts": checkWorkspace("packages/types", ["typecheck"]),
   "packages/ui/**/*.{ts,tsx}": checkWorkspace("packages/ui", [

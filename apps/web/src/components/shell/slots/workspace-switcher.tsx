@@ -6,12 +6,12 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  useIcon,
 } from "@wire/ui";
 import { Link, useNavigate } from "react-router-dom";
 import { useWorkspaceShell } from "@/features/workspace-shell/workspace-shell-context.js";
 import { useWorkspaces } from "@/features/workspaces/hooks.js";
 import { useUiConfig } from "@/lib/ui-config/config-provider.js";
-import { useIcon } from "@/lib/ui-config/icon-pack.js";
 import { useSidebarState } from "@/lib/ui-config/sidebar-state.js";
 import type { SlotProps } from "../slot-registry.js";
 import { WorkspaceMark } from "../workspace-mark.js";

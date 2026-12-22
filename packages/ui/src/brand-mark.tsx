@@ -1,11 +1,28 @@
 import { baseUiConfig } from "@wire/ui-config";
+import type { VariantProps } from "class-variance-authority";
+import { cva } from "class-variance-authority";
+
+const brandMarkVariants = cva(
+  "border-border bg-card text-foreground flex shrink-0 items-center justify-center border shadow-sm",
+  {
+    variants: {
+      size: {
+        default: "h-14 w-14 rounded-xl [&_svg]:size-8",
+        sm: "h-8 w-8 rounded-md [&_svg]:size-5",
+      },
+    },
+    defaultVariants: { size: "default" },
+  }
+);
+
+export type BrandMarkProps = VariantProps<typeof brandMarkVariants>;
 
 /**
  * Product mark from the base config, full logo+wordmark lockup if an org has
- * uploaded one. Used on pre-org surfaces (login, signup, workspace picker)
- * where no workspace theme is loaded yet.
+ * uploaded one. Used on surfaces with no workspace theme loaded (login,
+ * signup, workspace picker, docs site).
  */
-export function BrandMark(): React.JSX.Element {
+export function BrandMark({ size }: BrandMarkProps): React.JSX.Element {
   const { productName, logo } = baseUiConfig.branding;
 
   if (logo.full) {
@@ -18,12 +35,11 @@ export function BrandMark(): React.JSX.Element {
   return (
     <span
       aria-label={productName}
-      className="border-border bg-card text-foreground flex h-14 w-14 items-center justify-center rounded-xl border shadow-sm"
+      className={brandMarkVariants({ size })}
       role="img"
     >
       <svg
         aria-hidden="true"
-        className="h-8 w-8"
         fill="none"
         stroke="currentColor"
         strokeLinecap="round"

@@ -1,0 +1,92 @@
+@import "tailwindcss";
+@import "@wire/ui/theme.css";
+
+/*
+ * Element styles for rendered markdown, where there is no JSX to put utility
+ * classes on. Everything resolves to the design system's own tokens.
+ */
+@layer components {
+  .doc-prose {
+    @apply text-foreground text-sm leading-7 wrap-break-word;
+  }
+
+  .doc-prose > * + * {
+    @apply mt-4;
+  }
+
+  .doc-prose :is(h1, h2, h3, h4) {
+    @apply scroll-mt-20 font-semibold tracking-tight;
+  }
+
+  .doc-prose h1 {
+    @apply text-3xl;
+  }
+
+  .doc-prose h2 {
+    @apply border-border mt-10 border-b pb-2 text-xl;
+  }
+
+  .doc-prose h3 {
+    @apply mt-8 text-base;
+  }
+
+  .doc-prose h4 {
+    @apply mt-6 text-sm;
+  }
+
+  .doc-prose a:not(.heading-anchor) {
+    @apply font-medium underline underline-offset-4;
+  }
+
+  .doc-prose .heading-anchor {
+    @apply text-muted-foreground ml-2 opacity-0 focus-visible:opacity-100;
+  }
+
+  .doc-prose :is(h2, h3, h4):hover .heading-anchor {
+    @apply opacity-100;
+  }
+
+  .doc-prose ul {
+    @apply list-disc pl-6;
+  }
+
+  .doc-prose ol {
+    @apply list-decimal pl-6;
+  }
+
+  .doc-prose li + li {
+    @apply mt-1;
+  }
+
+  .doc-prose blockquote {
+    @apply border-border text-muted-foreground border-l-2 pl-4;
+  }
+
+  .doc-prose hr {
+    @apply border-border my-8;
+  }
+
+  .doc-prose img {
+    @apply inline-block max-w-full;
+  }
+
+  .doc-prose :not(pre) > code {
+    @apply bg-muted rounded-sm px-1 py-0.5 font-mono text-xs;
+  }
+
+  .doc-prose pre {
+    @apply border-border bg-card overflow-x-auto rounded-lg border p-4 font-mono text-xs leading-6;
+  }
+
+  .doc-prose table {
+    @apply w-full border-collapse text-left;
+  }
+
+  .doc-prose :is(th, td) {
+    @apply border-border border-b px-3 py-2 align-top;
+  }
+
+  .doc-prose th {
+    @apply text-muted-foreground text-xs font-medium;
+  }
+}
