@@ -104,6 +104,7 @@ An enabled agent gets six general tools. The model decides which to use.
 - `run_command` covers every language and tool in the image. A new language needs an image change, not a new tool.
 - A failed command is a normal result. The agent sees the error and can try again.
 - `share_file` only prepares a file. Nothing is visible to users until the run commits.
+- An enabled agent also gets `reply_in_channel`, which does not use the VM. See "Where the reply goes".
 - No tool accepts a host path, a storage key, a URL, or a limit.
 
 #### Session
@@ -126,22 +127,49 @@ For an enabled agent, the prompt also holds:
 
 File content is not in the prompt. The model sees content only when a tool returns it.
 
+#### Which channels the agent can use
+
+Agents have no channel access of their own today. This plan adds it. It applies to every agent, with or without the sandbox. An admin controls it in three ways:
+
+| Setting | Effect | Proposed default for a new agent |
+| --- | --- | --- |
+| Join all public channels | The agent has access to every public channel, including later ones. | On |
+| Join all private channels | The agent has access to every private channel, including later ones. | Off |
+| Specific channels | The agent has access to each channel that an admin adds. | None |
+
+- A workspace setting holds the defaults for new agents. An admin can change the defaults, and can change each agent.
+- The two "join all" settings are checked at the time of use. They create no rows, so a new channel needs no extra step.
+- Specific channels live in a new table, `agent_channels`. It holds the agent, the channel, and the person who added it. An admin must be able to read a private channel to add an agent to it.
+- "Join all private channels" does not cover direct messages, including group ones. An agent must be added to a direct message by one of its members.
+- An agent acts only in channels that it has access to. A mention in any other channel creates no run. The web app tells the author that the agent is not in the channel.
+- Existing agents can be mentioned anywhere today. The migration turns on both "join all" settings for them, so channels keep working. Direct messages need the extra step.
+
 #### Which files the agent can use
 
-The agent can use files from two places:
+The agent can always use files from the channel that the run started in. That includes the thread, the triggering message, and older channel files.
 
-1. **The channel that the run started in.** This is the default. It includes the thread, the triggering message, and older channel files.
-2. **Other channels that the agent has rights to.** An admin grants each one. A new agent has none.
+For other channels, an admin chooses one of two options for each agent:
 
-For another channel, the requester must also be able to read it. Without that rule, a person could use the agent to read a channel that is closed to them.
+| Option | Files from other channels |
+| --- | --- |
+| `agent_channels` (default) | Channels that the agent has access to and that the requester can read. |
+| `requester_channels` | Any channel that the requester can read, even if the agent has no access to it. |
 
-One risk remains. The reply is visible to everyone in the current channel, and some of them may not have access to the source channel. Three rules limit this:
+Both options need a requester who can read the source channel. Without that rule, a person could use the agent to read a channel that is closed to them. Neither option includes files from other direct messages.
 
-- The admin sees this warning when they grant a channel.
+One risk remains. The reply is visible to everyone in the current channel, and some of them may not have access to the source channel. Four rules limit this:
+
+- The admin sees this warning when they choose `requester_channels`, turn on "join all private channels", or add a private channel.
+- `requester_channels` carries more risk, because hostile text in one file could ask for data from many channels. The settings page says so.
 - The reply says when the agent loaded a file from another channel. It names a public channel, but says only "a private channel" for a private one. The worker adds this line, not the model.
 - The worker writes an audit event for each load from another channel.
 
-Agents have no channel rights today. A new table, `agent_channel_access`, holds the agent, the channel, and the admin who granted it. Only an admin who can read the channel can grant it.
+#### Where the reply goes
+
+- A reply goes to the thread by default. This applies to every mention run.
+- An admin can set an agent to reply in the channel. The setting is `reply_location`, and its default is `thread`.
+- A user can also ask for a channel reply in the message, such as "post this in the channel". An enabled agent then calls `reply_in_channel`. An agent without tools follows only its setting.
+- The reply always stays in the channel that the run started in.
 
 #### Authorization
 
@@ -150,13 +178,13 @@ Agents have no channel rights today. A new table, `agent_channel_access`, holds 
 | Requester | An active member of the workspace. | Run start, each file load, and commit |
 | Channel | The requester passes the current `writable` rule. An archived channel fails. | Run start, each file load, and commit |
 | File | In the current channel or a permitted one, in the same workspace, confirmed, and scanned as `clean`. Its message is not deleted. | List and each load |
-| Other channel | The agent has a grant for it, and the requester passes the current `readable` rule. | List, each load, and commit |
-| Agent | Active, in the same workspace, with `code_execution_enabled`. | Run start and commit |
+| Other channel | The agent's file option allows it, and the requester passes the current `readable` rule. | List, each load, and commit |
+| Agent | Active, in the same workspace, and with access to the current channel. The sandbox tools also need `code_execution_enabled`. | Mention, run start, and commit |
 | Thread | The root message still exists in that channel. | Run start and commit |
 
 - The access rule moves from `ChannelAccessService` into a plain function that the API and the worker share. There is then one rule and not two.
 - `agent_runs` gets `requested_by_member_id`. A mention stores the message author. A manual run stores the caller. A run without a requester or a channel gets no sandbox tools.
-- `agents` gets `code_execution_enabled`, false by default. Only the admin-only update endpoint accepts it. Any member can create an agent, so the create endpoint must not accept it.
+- `agents` gets `code_execution_enabled`, false by default. Only the admin-only update endpoint accepts it, and the same is true for the channel, file, and reply settings. Any member can create an agent, so the create endpoint must not accept them.
 - A denied file gives `file_not_available`. The error is the same for a missing file, so it reveals nothing.
 
 The scan status is weak evidence today, because `NoopScanAdapter` marks every file as clean. The sandbox must be safe with hostile files.
@@ -165,7 +193,7 @@ The scan status is weak evidence today, because `NoopScanAdapter` marks every fi
 
 A loaded file can contain instructions for the model. The sandbox cannot prevent that. The design limits the damage:
 
-- The tools reach only this channel and the granted ones. Output goes only to this thread.
+- The tools reach only the channels that the file option allows. Output goes only to the current channel.
 - The VM has no network, so code cannot send data out.
 - The VM and the launcher hold no credentials.
 
@@ -235,7 +263,7 @@ Command output goes to the model as data. It never goes straight into a message.
 - `Message` gets an `attachments` array. The REST responses and the realtime events both carry it.
 - The composer sends the text and its files as one message. The message list shows safe images inline and other files as links.
 - The storage adapters move to `packages/storage`, with size-limited, streamed `get` and `put`. The API and the worker both use them.
-- The worker posts to `trigger.threadRootId ?? trigger.id` and emits `thread.reply`. This applies to every mention run, so ordinary replies also move into the thread.
+- For a thread reply, the worker posts to `trigger.threadRootId ?? trigger.id` and emits `thread.reply`. For a channel reply, it posts at the top level and emits `message.created`.
 - A manual run has no trigger message. Its reply stays at the top level of the channel.
 
 #### No duplicate reply
@@ -324,11 +352,12 @@ Each phase is one PR. The order matters because each phase uses the previous one
 | 1 | Run lifecycle: thread replies, requester, one final transaction, attempt column, lease renewal, capacity-based claims, and shutdown. | A crash at any point gives at most one reply. |
 | 2 | Attachments: schema, API, OpenAPI, MCP snapshot, composer, message list, and safe downloads. | A user can send text and files as one message. |
 | 3 | `packages/storage` and the shared access rule. | Existing API behavior is unchanged, and the worker can use both. |
-| 4 | The six tools, channel grants, thread context, output checks, tool errors, and the test double. The feature stays off. | The full flow passes with the double. |
-| 5 | `wire-sandboxd`, the guest agent, the image, and the KVM CI job. | The full flow passes with a real VM. |
-| 6 | Diagrams, self-hosting guide, threat model, agent docs, and `.env.example`. | A new operator can enable it from the docs. |
+| 4 | Agent channel access: the settings, `agent_channels`, workspace defaults, the reply setting, and the admin page. | An agent acts only in channels that it has access to. |
+| 5 | The tools, file options, thread context, output checks, tool errors, and the test double. The feature stays off. | The full flow passes with the double. |
+| 6 | `wire-sandboxd`, the guest agent, the image, and the KVM CI job. | The full flow passes with a real VM. |
+| 7 | Diagrams, self-hosting guide, threat model, agent docs, and `.env.example`. | A new operator can enable it from the docs. |
 
-Phases 1 to 3 are useful without the sandbox.
+Phases 1 to 4 are useful without the sandbox.
 
 Later work, not in this plan: a strategy for workspaces that last between runs, custom images, and a remote launcher.
 
@@ -343,9 +372,11 @@ Later work, not in this plan: a strategy for workspaces that last between runs, 
 | Two languages: a Python script and a Node.js script use the same workspace | No | Yes | Not run |
 | Session state: a file from one command is available to the next | No | Yes | Not run |
 | Follow-up: a second mention loads a file that the first run shared | Yes | Yes | Not run |
-| Denied access: private channel, removed member, archived channel, and a file from a channel without a grant. No file is read. | Yes | Not needed | Not run |
-| Other channel: a load needs both the grant and a requester who can read it. The reply says so, without the name of a private channel. | Yes | Not needed | Not run |
-| Access or a grant removed during the run: nothing is posted | Yes | Not needed | Not run |
+| Denied access: private channel, removed member, archived channel, and a file from a channel that the option does not allow. No file is read. | Yes | Not needed | Not run |
+| File options: `agent_channels` and `requester_channels` each allow and deny the right channels. The reply says so, without the name of a private channel. | Yes | Not needed | Not run |
+| Channel access: both "join all" settings, a specific channel, a new channel, and a direct message. No access means no run. | Yes | Not needed | Not run |
+| Reply location: thread by default, channel by setting, and channel by request | Yes | Not needed | Not run |
+| User or agent access removed during the run: nothing is posted | Yes | Not needed | Not run |
 | Command timeout: the command stops, and the session continues | Error mapping only | Yes | Not run |
 | VM timeout: no process, chroot, cgroup, or drive remains | Error mapping only | Yes | Not run |
 | Cleanup after a worker kill and a launcher restart | No | Yes | Not run |
@@ -370,8 +401,9 @@ The worker has no tests and no Docker build in CI today. Phase 1 adds the tests.
 
 - **Security branch** (`garethhaagman/security-hardening-audit`): required first, as phase 0.
 - **[PR #6](https://github.com/garethhaagman/wire/pull/6)**: adds end-to-end fixtures and a Kafka shard. Reuse them for the duplicate delivery check.
-- **[PR #8](https://github.com/garethhaagman/wire/pull/8)**: replaces the docs app. Check doc paths before phase 6.
-- **Kubernetes plan**: worker pods would need a KVM node and access to the launcher socket. A separate worker pool on labelled nodes fits both plans. Decide this before the sandbox runs in that cluster.
+- **[PR #8](https://github.com/garethhaagman/wire/pull/8)**: replaces the docs app. Check doc paths before phase 7.
+
+The Kubernetes plan is out of scope here.
 
 ## Trade-offs
 
@@ -380,7 +412,8 @@ The worker has no tests and no Docker build in CI today. Phase 1 adds the tests.
 - **No workspace between runs.** A lasting workspace would help long projects. It would also need storage, expiry, and access rules for each thread. Files shared in the channel can be loaded again, and unshared files are lost. A strategy for lasting files can come later.
 - **vsock, not block devices.** The first version used block devices, which suit one input and one output. A session needs many exchanges. vsock adds a live channel to the guest, so only the host may open connections and every message has a limit.
 - **No network.** This prevents data theft through code and blocks attacks on internal services. The cost is no package installs and no web access. A new package needs an image change.
-- **Granted channels, not every channel that the requester can read.** The wider rule needs no setup. It would also let hostile text in one file pull data from any channel that the requester can read. Grants keep that choice with an admin.
+- **Two file options, not one.** `agent_channels` keeps the choice with an admin and limits the harm from hostile text in a file. `requester_channels` needs less setup and suits a trusted assistant. Two options cost more tests and one more setting to explain.
+- **Channel access for agents, not only the rights of the requester.** Admins can then see and limit where an agent works. The cost is a new table, new settings, and a change for direct messages.
 - **Firecracker, not containers or gVisor.** Containers share the host kernel with hostile code. gVisor is easier to host because it does not need KVM, but its isolation is weaker than a separate guest kernel. The user also asked for Firecracker. The cost is a KVM host and an image to maintain.
 - **Self-hosted, not a hosted sandbox vendor.** A vendor removes the host work. It also sends customer files to another company and makes self-hosting harder.
 - **A separate launcher, not a root worker.** This adds a service. It keeps root away from the process that holds every credential.
@@ -400,7 +433,9 @@ The user confirmed these on 22 December 2026.
 | --- | --- |
 | Can agents install packages from the web? | No. The VM has no network. |
 | Does a workspace last between runs in a thread? | No. Shared files can be loaded again, and unshared files are lost. A later plan can cover lasting files. |
-| Which files can the agent use? | Every file in the channel that it is invoked from, and in other channels that it has rights to. |
+| Which files can the agent use? | Every file in the channel that it is invoked from. For other channels, both options exist: the agent's channels, or the requester's channels. |
+| Where do replies go? | In the thread, unless a setting or the user says otherwise. |
+| How does an agent get channel access? | An admin adds specific channels. "Join all public" and "join all private" are settings with defaults. |
 
 ### Decisions to confirm
 
@@ -408,9 +443,9 @@ The plan uses the proposed answer unless a reviewer changes it.
 
 | Question | Proposed answer |
 | --- | --- |
-| Do all mention replies move into the thread? | Yes. One rule is clearer, but users will notice the change. |
-| How does an agent get rights to another channel? | An admin grants each channel, and the requester must also be able to read it. |
-| What lets an agent act in a private channel? | A mention from someone who can write there, plus the admin flag. |
+| Which "join all" settings are on for a new agent? | Public on, private off. An admin can change both defaults. |
+| Which file option is the default? | `agent_channels`. It is the safer one. |
+| Do the "join all" settings and file options include direct messages? | No. A member adds the agent to each direct message. |
 | Where does the first launcher run? | On the same host as the worker. A remote launcher needs mutual TLS and its own review. |
 
 ## User input
@@ -429,7 +464,12 @@ The user then answered three open questions:
 
 > yes agents cant install packages from the web. if there are persistant files in the thread we can think of a stratefy later for mainting these i.e. reloading if shared but not if unsahred - whole channgel for now from where its invoked or that it has rights to
 
-The plan reads "that it has rights to" as the rights of the agent. The grant table and the requester check are proposals that make this safe.
+The user then answered the next set, on file access, reply location, private channels, and the launcher host:
+
+> we should leave both options on for 1.
+> 2 yes all in the thread prefereablt unless otherwise specififed. agents should be given access to specific channels with default settings of join all private / public channels also settable . dont worry about k8s plan
+
+The plan reads "both options" as a choice that an admin makes for each agent. The user did not say which defaults are on, so the plan proposes them under "Decisions to confirm".
 
 The other original requirements still apply, in the user's words:
 
