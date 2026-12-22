@@ -1,5 +1,5 @@
 /**
- * Seeds a local dev account and workspace. Idempotent — safe to re-run; existing rows
+ * Seeds a local dev account and workspace. Idempotent: safe to re-run; existing rows
  * are left alone. The user is created through Better Auth itself so the password is
  * hashed exactly as a real sign-up would be. Refuses to run with NODE_ENV=production.
  *

@@ -3,7 +3,7 @@ import type { ApiErrorCode, ApiErrorDetail } from "@wire/types";
 
 /**
  * Throw this when the default HTTP-status-to-error-code mapping
- * (http-status-error-code.map.ts) isn't precise enough — e.g. distinguishing
+ * (http-status-error-code.map.ts) isn't precise enough, e.g. distinguishing
  * RESOURCE_CONFLICT from a generic 409, or attaching field-level details.
  * Prefer Nest's built-in exceptions (NotFoundException, etc.) when the default
  * mapping is already correct.

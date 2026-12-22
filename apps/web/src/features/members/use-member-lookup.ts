@@ -2,13 +2,13 @@ import type { Member } from "@wire/types";
 import { useMemo } from "react";
 import { useMembers } from "./hooks.js";
 
-export interface MemberLookup {
+interface MemberLookup {
   displayNameFor: (actorId: string) => string;
   memberFor: (actorId: string) => Member | undefined;
 }
 
 /**
- * Message.actorId can be a member, an agent, or "system" — see Message.actorType.
+ * Message.actorId can be a member, an agent, or "system" (see Message.actorType).
  * This resolves against the already-fetched workspace member list (capped at
  * 100 per page today, matching internal-docs/product/04-implementation-roadmap.md's
  * current scope) rather than issuing one request per message.

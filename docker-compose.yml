@@ -8,11 +8,29 @@ name: wire
 # want to exercise the real S3Adapter path locally.
 # Local Grafana/Tempo/Loki/Alloy: `docker compose --profile observability up -d`
 # (or `make observability-up`). Config lives in packages/observability/.
+# Kafka + Kafka Connect/Debezium CDC off the `events` outbox table (feeds
+# apps/worker's agent-mention pipeline): `docker compose --profile kafka up -d`
+# (or `make kafka-up`). Config lives in infra/kafka/.
 
 services:
+  # wal_level=logical (+ max_wal_senders/max_replication_slots) is only needed for
+  # the `kafka` profile's Debezium connector — harmless when that profile isn't
+  # running. Takes effect on next Postgres restart, so an existing postgres_data
+  # volume from before this line landed needs `docker compose down && docker
+  # compose up -d postgres` once, not just a restart.
   postgres:
     image: postgres:16-alpine
     restart: unless-stopped
+    command:
+      [
+        "postgres",
+        "-c",
+        "wal_level=logical",
+        "-c",
+        "max_wal_senders=10",
+        "-c",
+        "max_replication_slots=10",
+      ]
     environment:
       POSTGRES_USER: wire
       POSTGRES_PASSWORD: wire_dev_password
@@ -80,6 +98,99 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+
+  # --- Event streaming (opt-in profile). Kafka (KRaft, no ZooKeeper) + Kafka
+  # Connect running the Debezium Postgres connector. CDC source is the `events`
+  # outbox table — Debezium's outbox event router SMT turns each insert into a
+  # Kafka record routed by `type` and keyed by `workspace_id`, mirroring the same
+  # outbox semantics the relay already uses for Redis/webhooks. Config is
+  # versioned under infra/kafka/ — see infra/kafka/README.md.
+  kafka:
+    profiles: [ "kafka" ]
+    image: apache/kafka:3.8.0
+    restart: unless-stopped
+    environment:
+      KAFKA_NODE_ID: "1"
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093,PLAINTEXT_HOST://0.0.0.0:29092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,PLAINTEXT_HOST://localhost:29092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: "1"
+      CLUSTER_ID: wire-dev-kafka-cluster
+    ports:
+      - "29092:29092"
+    volumes:
+      - kafka_data:/var/lib/kafka/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1",
+        ]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+
+  # One-time setup after `docker compose --profile kafka up -d` — registers the
+  # Debezium outbox connector against this Connect instance. Safe to re-run
+  # (PUTs the config idempotently):
+  #
+  #   ./infra/kafka/register-debezium-connector.sh
+  #
+  # Also run once, before the connector can start (create the logical
+  # replication publication it reads from):
+  #
+  #   docker compose exec postgres psql -U wire -d wire -f /dev/stdin < infra/kafka/init-publication.sql
+  kafka-connect:
+    profiles: [ "kafka" ]
+    build:
+      context: ./infra/kafka
+      dockerfile: Dockerfile.connect
+    restart: unless-stopped
+    environment:
+      BOOTSTRAP_SERVERS: kafka:9092
+      GROUP_ID: wire-debezium-connect
+      CONFIG_STORAGE_TOPIC: _wire_connect_configs
+      OFFSET_STORAGE_TOPIC: _wire_connect_offsets
+      STATUS_STORAGE_TOPIC: _wire_connect_status
+      CONFIG_STORAGE_REPLICATION_FACTOR: "1"
+      OFFSET_STORAGE_REPLICATION_FACTOR: "1"
+      STATUS_STORAGE_REPLICATION_FACTOR: "1"
+    ports:
+      - "8083:8083"
+    depends_on:
+      kafka:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [ "CMD-SHELL", "curl -sf http://localhost:8083/connectors >/dev/null" ]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+
+  # Optional UI over the Kafka cluster + Connect, for inspecting topics and
+  # connector status locally.
+  kafka-ui:
+    profiles: [ "kafka" ]
+    image: provectuslabs/kafka-ui:latest
+    restart: unless-stopped
+    environment:
+      KAFKA_CLUSTERS_0_NAME: wire-dev
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
+      KAFKA_CLUSTERS_0_KAFKACONNECT_0_NAME: connect
+      KAFKA_CLUSTERS_0_KAFKACONNECT_0_ADDRESS: http://kafka-connect:8083
+    ports:
+      - "8080:8080"
+    depends_on:
+      kafka:
+        condition: service_healthy
 
   migrate:
     profiles: [ "docker" ]
@@ -221,6 +332,7 @@ volumes:
   postgres_data:
   garage_meta:
   garage_data:
+  kafka_data:
   tempo_data:
   loki_data:
   alloy_data:

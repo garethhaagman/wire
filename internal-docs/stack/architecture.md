@@ -13,42 +13,48 @@ The cost: Wire owns operational concerns (backups, failover, upgrades) that mana
 ## Service boundaries
 
 ```text
-┌─────────────┐     ┌──────────────┐     ┌────────────────┐
-│   api        │────▶│  postgres     │     │  object-store   │
-│  (HTTP+SSE)  │     │ (pg + pgvector│     │ (self-hosted    │
-│              │     │   + fts)      │     │  S3-compatible) │
-└──┬───────┬───┘     └──────┬───────┘     └────────────────┘
-   │       │                │
-   │       ▼                ▼
-   │  ┌──────────┐   ┌──────────────┐
-   │  │ redis     │   │  worker       │
-   │  │ (cache,   │   │ (agent runs,  │
-   │  │  pub/sub) │   │  indexing,    │
-   │  └──────────┘   │  automations, │
-   │                  │  import jobs) │
+┌─────────────┐     ┌──────────────┐     ┌─────────────────┐
+│   api        │────▶│  postgres     │────▶│  debezium CDC    │
+│  (HTTP+SSE)  │     │ (pg + pgvector│     │  (logical repl.  │
+│              │     │   + fts)      │     │   on `events`)   │
+└──┬───────┬───┘     └──────┬───────┘     └────────┬─────────┘
+   │       │                │                       ▼
+   │       ▼                │                ┌────────────┐
+   │  ┌──────────┐          │                │   kafka     │
+   │  │ redis     │         │                └─────┬──────┘
+   │  │ (cache,   │         │                       ▼
+   │  │  pub/sub) │   ┌──────────────┐◀─────────────┘
+   │  └──────────┘   │  worker        │
+   │                  │ (agent runs:   │
+   │                  │  running; auto-│
+   │                  │  mations/import/│
+   │                  │  indexing: not  │
+   │                  │  yet built)     │
    ▼                  └──────────────┘
 ┌─────────────┐
 │  mcp-server  │  (thin adapter over api, same auth)
 └─────────────┘
 ```
 
-| Service        | Responsibility                                                                                                                                                  | Status  | Maps to spec                                      |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ------------------------------------------------- |
-| `api`          | HTTP + SSE surface, auth, RBAC; with `RUN_WORKERS=true` also runs the outbox relay and webhook delivery                                                         | Running | `api/openapi.yaml`                                |
-| `postgres`     | Single system of record, relational + `tsvector` (+ `pgvector` later); also the job queue (`SKIP LOCKED` tables)                                                | Running | `data-model/`                                     |
-| `redis`        | Reconstructible state only: session cache, rate limits, idempotency keys, presence, membership cache, realtime pub/sub fan-out. The API fails open if it's down | Running | [data-model/scaling.md](../data-model/scaling.md) |
-| `worker`       | Agent runs, automation execution, import pipeline, indexing                                                                                                     | Planned | `product/03-agents.md`, `automations/`, `import/` |
-| `mcp-server`   | MCP tools/resources/prompts, proxies to `api`                                                                                                                   | Planned | `mcp/`                                            |
-| `object-store` | File uploads, import zips, exports (self-hosted S3-compatible, e.g. MinIO/Garage)                                                                               | Planned | `import/`, Files in `data-model/`                 |
+| Service        | Responsibility                                                                                                                                                  | Status                    | Maps to spec                                      |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- | ------------------------------------------------- |
+| `api`          | HTTP + SSE surface, auth, RBAC; with `RUN_WORKERS=true` also runs the outbox relay and webhook delivery                                                         | Running                   | `api/openapi.yaml`                                |
+| `postgres`     | Single system of record, relational + `tsvector` (+ `pgvector` later); also the job queue (`SKIP LOCKED` tables)                                                | Running                   | `data-model/`                                     |
+| `redis`        | Reconstructible state only: session cache, rate limits, idempotency keys, presence, membership cache, realtime pub/sub fan-out. The API fails open if it's down | Running                   | [data-model/scaling.md](../data-model/scaling.md) |
+| `worker`       | Agent runs (mention-triggered, via Kafka/Debezium, see below, plus direct/manual triggers); automation execution, import pipeline, and indexing remain unbuilt  | Running (agent runs only) | `product/03-agents.md`, `automations/`, `import/` |
+| `mcp-server`   | MCP tools/resources/prompts, proxies to `api`                                                                                                                   | Planned                   | `mcp/`                                            |
+| `object-store` | File uploads, import zips, exports (self-hosted S3-compatible, e.g. MinIO/Garage)                                                                               | Planned                   | `import/`, Files in `data-model/`                 |
 
-The queue is **Postgres-backed** (`SKIP LOCKED` job tables: `events` outbox and `webhook_deliveries` today) to avoid a third stateful system; promote to NATS/Redis Streams only if queue depth or latency demands it. Redis is deliberately not a system of record: losing it costs cache warmth and in-flight presence, never data. Scaling details live in [data-model/scaling.md](../data-model/scaling.md).
+The queue is **Postgres-backed** (`SKIP LOCKED` job tables: `events` outbox, `webhook_deliveries`, and now `agent_runs`, claimed with a lease so a crashed worker's claim expires and another worker reclaims the row) to avoid a third stateful system for _execution_; promote to NATS/Redis Streams only if queue depth or latency demands it. Redis is deliberately not a system of record: losing it costs cache warmth and in-flight presence, never data.
+
+**Kafka + Debezium CDC**, however, has been introduced ahead of that stated trigger, by explicit choice and not because queue depth or latency ever demanded it. `apps/worker` consumes `message.created`/`thread.reply` off Kafka, fed by a Debezium connector reading the `events` outbox table's WAL via Postgres logical replication (see [infra/kafka/README.md](../../infra/kafka/README.md)); no application code publishes to Kafka directly, so there's no dual-write risk. Be clear about what this does and doesn't change: Kafka sits **upstream of** the worker's claim loop, not in place of it. It decouples _how the worker learns a mention-triggered run needs executing_ from the API's request path, and gives a durable, replayable, multi-consumer-ready log for future consumers (indexing, automations) beyond this one. It does **not** provide the actual crash-safety guarantee; that's still the `agent_runs` claim-with-lease mechanism below, which would work identically with no Kafka at all. Realtime SSE/webhook fan-out is unchanged; it's still Redis pub/sub, as described above. Scaling details live in [data-model/scaling.md](../data-model/scaling.md).
 
 ## Request flow (example: agent mention)
 
 1. Client posts message → `api` validates the request DTO → writes to Postgres → appends a `message.created` row to the `events` outbox in the same transaction.
-2. The outbox relay fans the event out (Redis pub/sub for SSE, `webhook_deliveries` for webhooks, both implemented); `worker` will consume the same outbox, resolve `@mention` and enqueue an `agent_run` (planned).
-3. `worker` builds context (thread slice or `context_pack`), calls harness provider, writes `AgentRunStep`s.
-4. On completion, `worker` posts the reply message through the same `api` write path: agents never bypass the HTTP contract internally. This is the enforcement mechanism for "API-first": even first-party code is a client.
+2. The outbox relay fans the event out (Redis pub/sub for SSE, `webhook_deliveries` for webhooks). In parallel, Debezium CDC ships the same outbox row to Kafka; `apps/worker` consumes it, resolves `@mention`s, and inserts the `agent_run` row (deduped on `(triggered_by_message_id, agent_id)` so Kafka's at-least-once redelivery can't create a second run).
+3. `apps/worker`'s claim-with-lease loop picks up the `queued` run (whether created by step 2's mention path or by a direct `POST .../agents/:id/runs` call, which still inserts synchronously in `apps/api`, see [data-model/scaling.md](../data-model/scaling.md)), calls the harness provider (`@wire/harness`'s `selectModel` today, no persisted `Harness`/`context_pack` yet, see `product/03-agents.md`/`harnesses/harnesses.md`), writes `AgentRunStep`s.
+4. On completion, `apps/worker` posts the reply message via `insertMessage` directly, **not** through the same `api` write path as this doc previously stated as the target. "Agents never bypass the HTTP contract internally" remains the eventual goal but is not true today; flagged here deliberately rather than silently corrected, since closing this gap is a separate, larger change than what landed with the Kafka/worker pipeline.
 
 ## Why Postgres for everything (v1)
 
@@ -57,3 +63,5 @@ The queue is **Postgres-backed** (`SKIP LOCKED` job tables: `events` outbox and 
 ## What's explicitly not here
 
 UI/frontend architecture is out of scope for this folder, see [ui/](../ui/) for the client UI stack and config system; [product/01-vision.md](../product/01-vision.md) still scopes a full per-feature UI spec out of v0.1.
+
+The persisted `Harness` entity (provider/model_id/parameters/tool_policy/streaming/runner as config, per `harnesses/harnesses.md`), `ContextPack`/retrieval-backed context assembly (`retrieval/retrieval.md`), the approval flow and `trigger_type`/`parent_run_id` delegation fields (`product/03-agents.md`), and the automations execution engine (`automations/`) all remain unbuilt. `apps/worker` runs today's hardcoded `selectModel` against a raw prompt, nothing more.

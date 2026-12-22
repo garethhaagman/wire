@@ -42,7 +42,7 @@ export async function findFile(
   return rows[0] ? toFile(rows[0]) : null;
 }
 
-/** Internal — the storage key is never exposed on WireFile; only confirmUpload/download-url flows need it. */
+/** Internal: the storage key is never exposed on WireFile; only confirmUpload/download-url flows need it. */
 export async function findFileStorageKey(
   db: Queryable,
   id: string
@@ -85,7 +85,7 @@ export async function insertFile(
   return toFile(rows[0]!);
 }
 
-/** Confirms the blob actually landed — overwrites size_bytes with the storage-verified size, never the client-claimed one. */
+/** Confirms the blob actually landed, overwrites size_bytes with the storage-verified size, never the client-claimed one. */
 export async function markFileUploaded(
   db: Queryable,
   id: string,

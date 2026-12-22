@@ -16,7 +16,7 @@ export interface Message {
   reactionCounts: Record<string, number>;
   replyCount: number;
   revision: number;
-  /** Per-channel monotonically increasing sequence — ordering and gap detection. */
+  /** Per-channel monotonically increasing sequence (ordering and gap detection). */
   seq: number;
   threadRootId: string | null;
   updatedAt: string;
@@ -36,7 +36,7 @@ export interface UpdateMessageRequest {
   revision?: number;
 }
 
-/** POST /v1/threads/{threadRootId}/messages — product/05-feature-parity.md § Threads */
+/** POST /v1/threads/{threadRootId}/messages: product/05-feature-parity.md § Threads */
 export interface CreateThreadReplyRequest {
   body: string;
   broadcastToChannel?: boolean;

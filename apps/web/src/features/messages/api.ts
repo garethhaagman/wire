@@ -2,7 +2,6 @@ import type {
   CreateMessageRequest,
   CreateThreadReplyRequest,
   Message,
-  UpdateMessageRequest,
 } from "@wire/types";
 import { apiFetch, apiFetchEnvelope } from "@/lib/api-client.js";
 import type { CursorPage, CursorPageParams } from "@/lib/pagination.js";
@@ -54,26 +53,6 @@ export function createMessage(
   });
 }
 
-export function updateMessage(
-  channelId: string,
-  messageId: string,
-  body: UpdateMessageRequest
-): Promise<Message> {
-  return apiFetch<Message>(`/v1/channels/${channelId}/messages/${messageId}`, {
-    method: "PATCH",
-    body: JSON.stringify(body),
-  });
-}
-
-export function deleteMessage(
-  channelId: string,
-  messageId: string
-): Promise<null> {
-  return apiFetch<null>(`/v1/channels/${channelId}/messages/${messageId}`, {
-    method: "DELETE",
-  });
-}
-
 export function listThreadMessages(
   threadRootId: string,
   params: CursorPageParams = {}
@@ -93,14 +72,4 @@ export function replyToThread(
       ? { headers: { "Idempotency-Key": idempotencyKey } }
       : {}),
   });
-}
-
-export function markThreadRead(
-  threadRootId: string,
-  seq?: number
-): Promise<{ lastReadSeq: number }> {
-  return apiFetch<{ lastReadSeq: number }>(
-    `/v1/threads/${threadRootId}/mark-read`,
-    { method: "POST", body: JSON.stringify(seq === undefined ? {} : { seq }) }
-  );
 }

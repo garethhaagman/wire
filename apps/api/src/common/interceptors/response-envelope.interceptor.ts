@@ -14,7 +14,7 @@ import type { RequestWithId } from "../middleware/request-id.middleware.js";
 
 /**
  * Wraps every successful controller return value in the universal envelope
- * ({success, data, error, meta}) — see internal-docs/api/responses.md. Controllers
+ * ({success, data, error, meta}), see internal-docs/api/responses.md. Controllers
  * never build this themselves; they return plain data, a PaginatedResult, or a
  * CursorPaginatedResult. Streaming handlers (SSE) write their own response, so
  * headers may already be sent by the time this runs.

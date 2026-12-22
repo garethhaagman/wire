@@ -32,7 +32,7 @@ const EVENT_RETENTION_SECONDS = 7 * 24 * 60 * 60;
  * to webhook delivery jobs. Every replica may run it: SKIP LOCKED partitions the
  * backlog between them.
  *
- * Delivery is at-least-once. Realtime publish is best-effort — if Redis is down
+ * Delivery is at-least-once. Realtime publish is best-effort: if Redis is down
  * the events are still marked published (webhooks still get them, and SSE clients
  * catch up from Postgres via Last-Event-ID when they reconnect), so a Redis outage
  * can never back up the outbox.

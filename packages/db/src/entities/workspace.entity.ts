@@ -9,7 +9,7 @@ import {
 
 /**
  * Mirrors internal-docs/data-model/data-model.md `workspaces` table.
- * Used by the TypeORM migration CLI only — runtime queries go through repositories/workspaces.ts.
+ * Used by the TypeORM migration CLI only: runtime queries go through repositories/workspaces.ts.
  */
 @Entity({ name: "workspaces" })
 export class WorkspaceEntity {

@@ -1,4 +1,4 @@
-/** "Save for later" — product/05-feature-parity.md § Reactions, pins, bookmarks. Private to one member. */
+/** "Save for later": product/05-feature-parity.md § Reactions, pins, bookmarks. Private to one member. */
 export interface Bookmark {
   createdAt: string;
   id: `bkm_${string}`;

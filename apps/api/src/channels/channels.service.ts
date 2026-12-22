@@ -66,8 +66,8 @@ export class ChannelsService {
   }
 
   /**
-   * public/private: named, the creator joins. dm/group_dm: identified by member set
-   * — opening an existing conversation returns it instead of creating a duplicate.
+   * public/private: named, the creator joins. dm/group_dm: identified by member set;
+   * opening an existing conversation returns it instead of creating a duplicate.
    */
   async create(
     actor: WorkspaceActor,
@@ -286,7 +286,7 @@ export class ChannelsService {
     const { channel, isMember } = await this.access.writable(actor, channelId);
     if (channel.type === "dm" || channel.type === "group_dm") {
       throw new ResourceConflictException(
-        "Direct message membership is fixed — open a new conversation instead."
+        "Direct message membership is fixed, open a new conversation instead."
       );
     }
     const self = memberId === actor.member.id;

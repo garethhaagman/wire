@@ -10,7 +10,7 @@ import { ChannelAccessService } from "../channels/channel-access.service.js";
 import { ResourceConflictException } from "../common/errors/api-exception.js";
 import type { WorkspaceActor } from "../permissions/actor.js";
 
-/** Bookmarks are private to their owner — every query is keyed by the caller's member id. */
+/** Bookmarks are private to their owner: every query is keyed by the caller's member id. */
 @Injectable()
 export class BookmarksService {
   constructor(

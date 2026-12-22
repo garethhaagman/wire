@@ -10,7 +10,7 @@ const TYPING_THROTTLE_MS = 3000;
 
 /**
  * Records the heartbeat and reports whether this is an offline→online transition,
- * atomically — so concurrent heartbeats from several devices publish one event.
+ * atomically, so concurrent heartbeats from several devices publish one event.
  */
 const HEARTBEAT_SCRIPT = `
 local previous = redis.call('ZSCORE', KEYS[1], ARGV[1])
@@ -26,7 +26,7 @@ function presenceKey(workspaceId: string): string {
 }
 
 /**
- * Ephemeral presence and typing — never written to Postgres or the event outbox
+ * Ephemeral presence and typing: never written to Postgres or the event outbox
  * (internal-docs/api/events-webhooks.md § Realtime presence). Presence is a sorted
  * set of memberId → last heartbeat per workspace.
  */

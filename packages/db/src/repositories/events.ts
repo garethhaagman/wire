@@ -31,7 +31,7 @@ export interface NewEvent {
   workspaceId: string;
 }
 
-/** Outbox append — call with the same transaction as the change the event describes. */
+/** Outbox append: call with the same transaction as the change the event describes. */
 export async function appendEvents(
   tx: Queryable,
   events: NewEvent[]
@@ -86,7 +86,7 @@ export async function markEventsPublished(
 }
 
 /**
- * Replay for SSE resume / GET .../events — ascending by workspace-wide seq, with the
+ * Replay for SSE resume / GET .../events, ascending by workspace-wide seq, with the
  * channel ACL applied in SQL: workspace-level events, channels the viewer belongs
  * to, and (for non-guests) public channels.
  */

@@ -53,7 +53,7 @@ function parseEventData<T>(data: string): T | null {
 }
 
 /**
- * One SSE connection per workspace, shared by every consumer via context —
+ * One SSE connection per workspace, shared by every consumer via context:
  * durable WireEvents drive query invalidation (see invalidate-for-event.ts),
  * ephemeral frames (presence, typing) fan out to subscribeEphemeral()
  * listeners instead, since they're never meant to touch the query cache

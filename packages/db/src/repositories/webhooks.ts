@@ -146,7 +146,7 @@ export interface ClaimedDelivery {
 
 /**
  * Atomically claims due deliveries with a lease: next_attempt_at is pushed forward
- * so a worker that crashes mid-delivery doesn't strand the job — it becomes due
+ * so a worker that crashes mid-delivery doesn't strand the job: it becomes due
  * again when the lease expires. SKIP LOCKED spreads work across worker replicas.
  */
 export async function claimDueDeliveries(

@@ -1,13 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/query-keys.js";
-import { addReaction, listReactions, removeReaction } from "./api.js";
-
-export function useReactions(messageId: string) {
-  return useQuery({
-    queryKey: queryKeys.reactions.all(messageId),
-    queryFn: () => listReactions(messageId),
-  });
-}
+import { addReaction, removeReaction } from "./api.js";
 
 /**
  * `channelId` is only needed so the message list (which carries

@@ -46,7 +46,7 @@ function toStringArray(
  * Nest's HTTP guard chain (SessionGuard/PermissionsGuard) never runs on a WS
  * upgrade, so this gateway re-derives the same decision by hand on connect:
  * resolve the session the same way SessionGuard does, resolve membership the
- * same way PermissionsGuard does, check the same "read Event" ability — then
+ * same way PermissionsGuard does, check the same "read Event" ability, then
  * either close the socket (1008, before any data is sent) or attach it to
  * RealtimeService exactly like the SSE route does. All ACL/audience/replay
  * logic stays in RealtimeService; this file only does the connection lifecycle

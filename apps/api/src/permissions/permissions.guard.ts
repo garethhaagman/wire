@@ -29,7 +29,7 @@ import {
  * `:workspaceId` or the route's @WorkspaceScope), requires an active membership,
  * and derives the CASL role from the member's role; then checks the route's
  * @RequirePermission. A route with no @RequirePermission (and not @Public()) is a
- * configuration bug, not an open route — see internal-docs/api/permissions.md; the
+ * configuration bug, not an open route (see internal-docs/api/permissions.md); the
  * lint rule is the real enforcement, this guard fails closed as defense in depth.
  *
  * Non-members get 404, not 403, so workspace and channel ids can't be probed.
@@ -56,7 +56,7 @@ export class PermissionsGuard implements CanActivate {
 
     if (!required) {
       this.logger.error(
-        `${context.getClass().name}.${context.getHandler().name} has no @RequirePermission — denying by default`
+        `${context.getClass().name}.${context.getHandler().name} has no @RequirePermission, denying by default`
       );
       throw new ApiException(
         "INTERNAL_ERROR",

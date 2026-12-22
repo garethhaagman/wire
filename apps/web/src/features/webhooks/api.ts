@@ -6,7 +6,7 @@ import { apiFetch, apiFetchEnvelope } from "@/lib/api-client.js";
 import type { OffsetPage, OffsetPageParams } from "@/lib/pagination.js";
 import { buildQueryString } from "@/lib/pagination.js";
 
-export type WebhookEndpointCreated = WebhookEndpoint & { secret: string };
+type WebhookEndpointCreated = WebhookEndpoint & { secret: string };
 
 export async function listWebhookEndpoints(
   workspaceId: string,
@@ -25,15 +25,6 @@ export async function listWebhookEndpoints(
       total_pages: 1,
     },
   };
-}
-
-export function getWebhookEndpoint(
-  workspaceId: string,
-  id: string
-): Promise<WebhookEndpoint> {
-  return apiFetch<WebhookEndpoint>(
-    `/v1/workspaces/${workspaceId}/webhook-endpoints/${id}`
-  );
 }
 
 export function createWebhookEndpoint(

@@ -14,7 +14,7 @@ import { ResponseEnvelopeInterceptor } from "./common/interceptors/response-enve
 import { declarePathParameters } from "./common/openapi/declare-path-parameters.js";
 import { validationExceptionFactory } from "./common/pipes/validation-exception-factory.js";
 
-export interface CreateAppOptions {
+interface CreateAppOptions {
   /** When set (from main.ts), Nest uses the shared pino-backed logger. */
   logger?: LoggerService | false;
 }

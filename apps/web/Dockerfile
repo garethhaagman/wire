@@ -13,6 +13,7 @@ COPY packages/ui/package.json packages/ui/package.json
 COPY packages/ui-config/package.json packages/ui-config/package.json
 COPY packages/config/package.json packages/config/package.json
 COPY packages/db/package.json packages/db/package.json
+COPY packages/observability/package.json packages/observability/package.json
 COPY infra/package.json infra/package.json
 RUN bun install
 

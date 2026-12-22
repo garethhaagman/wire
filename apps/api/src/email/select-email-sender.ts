@@ -6,7 +6,7 @@ import { sendEmailViaResend } from "./resend-email.sender.js";
 /**
  * Zero-config default: no RESEND_API_KEY means every email-sending code path still
  * works end-to-end (logged, not delivered). Set RESEND_API_KEY to switch to real
- * delivery — callers never change, only the sender this returns.
+ * delivery: callers never change, only the sender this returns.
  */
 export function selectEmailSender(env: ApiEnv): SendEmail {
   if (env.RESEND_API_KEY) {
