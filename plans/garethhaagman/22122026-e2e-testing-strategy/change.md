@@ -8,12 +8,47 @@
 
 Wire has no end-to-end tests today. CI runs lint, typecheck, unit tests, and
 Docker builds, but nothing exercises a real Postgres, Redis, Kafka, and
-Debezium together. This document is a plan, not an implementation. It designs
-a composable e2e test architecture, a coverage rubric, and a scenario catalog
-covering auth, multitenancy, channels, messages, reactions, RBAC, and the
-outbox/Kafka/Debezium pipeline. It also proposes how CI shards these tests to
-keep wall-clock time low. No test code ships in this PR; it is the design to
-build against.
+Debezium together, and nothing drives the actual `apps/web` UI in a browser.
+This document is a plan, not an implementation. It designs a composable e2e
+test architecture, a coverage rubric, a scenario catalog, and a four-phase
+rollout: API-level e2e first, browser-level Playwright e2e second, workspace
+import correctness as its own always-on CI third, and load testing as a
+manually-triggered, non-blocking fourth phase. No test code ships in this
+PR; it is the design to build against.
+
+## Phasing
+
+The user asked for this to be comprehensive but explicitly phased, not one
+undifferentiated scope. Four phases, each a separate follow-up
+implementation PR, in this order:
+
+| Phase | Scope | Blocks every PR's CI? | Depends on |
+| --- | --- | --- | --- |
+| **1. API e2e** | Everything in the Scenario catalog below: auth, tenancy, channels, messages, reactions, threads, RBAC, Kafka/Debezium agent pipeline, realtime SSE. Bun-test-driven, HTTP + DB + Kafka assertions, no browser. | Yes, once stable (see Rollout) | Nothing new, uses `apps/api` and existing infra profiles |
+| **2. Browser e2e** | Playwright driving the real `apps/web` UI for the same core user stories (sign up, create channel, send message, react, see RBAC-gated UI states), reusing Phase 1's seeding/fixture approach at the data layer but asserting on rendered UI, not HTTP responses. | Yes, once stable | Phase 1's fixture/seeding helpers (reused, not rebuilt) |
+| **3. Import correctness** | Slack-import pipeline (`internal-docs/import/`) scenarios: mapping-table correctness, dedup, partial-failure resume. Own CI workflow, runs on every PR touching import code, so it's always green and never silently bit-rots, but doesn't block unrelated PRs. | Only for import-path changes (path-filtered workflow) | Phase 1's Postgres/fixture conventions |
+| **4. Load testing** | Capacity/soak testing against the `scaling.md` concurrency targets. Manually triggered (`workflow_dispatch`), never on a PR, never blocking. | No, manual only | A stable Phase 1 suite, so load tests aren't fighting correctness bugs at the same time |
+
+Phase 1 is this document's primary subject, since it is the foundation every
+later phase's fixtures/seeding build on. Phases 2-4 get full designs below
+(not just a one-line deferral) because the user asked for them to be part of
+this comprehensive plan, but each is still its own follow-up PR, scoped and
+built after the phase before it is merged and stable. This sequencing is
+deliberate, not just convenient: Phase 2 reuses Phase 1's data-layer fixtures
+instead of re-inventing seeding at the browser layer, and Phase 4 needs a
+suite that isn't itself flaky before load numbers are trustworthy.
+
+**Not a numbered phase, flagged separately:** `apps/mcp` (the Rust MCP
+server, a thin OpenAPI-derived tool proxy over `apps/api`) has its own
+drift-check CI already (`cargo test` + `cargo run -- check` in the `mcp` CI
+job) but no scenario exercising a real MCP client calling a tool end to end
+against a live API with real auth delegation. This doesn't fit cleanly into
+Phase 1 (different protocol, different app, Rust not Bun) or Phase 2
+(not a browser). It's named here as a known gap rather than silently
+omitted, and is sized like its own small phase once Phases 1-2 are done —
+not detailed further in this document since MCP delegation-token auth
+(`internal-docs/api/auth-tenancy.md`'s "MCP delegation token" row) needs its
+own short design pass first.
 
 ## Why now, and why this shape
 
@@ -84,11 +119,13 @@ rather than its own package.
 Runner: **Bun's built-in test runner** (`bun:test`), the same one
 `packages/ui-config` already uses — no new test framework dependency. Bun
 test supports `describe`/`test`/`beforeAll`/`beforeEach`, concurrent test
-files, and `--timeout`, which covers everything this plan needs. Playwright
-is deliberately not introduced yet: every scenario below is API-level
-(HTTP + DB + Kafka), not browser-level. `apps/web` browser e2e (clicking
-through the actual UI) is a separate, later initiative — see Deferred below
-— and would be the point where Playwright earns its place.
+files, and `--timeout`, which covers everything this phase needs. Playwright
+is deliberately not introduced in Phase 1: every scenario below is
+API-level (HTTP + DB + Kafka), not browser-level. `apps/web` browser e2e
+(clicking through the actual UI) is Phase 2 — see "Phase 2: Playwright
+browser e2e" below — and is where Playwright earns its place, reusing this
+phase's fixtures at the data layer rather than introducing a second,
+competing seeding story.
 
 ## Composability model
 
@@ -522,6 +559,149 @@ into Messages.
   workspace fires concurrently (membership-set filtering, 30s cache +
   `channel.member.*` invalidation).
 
+### Member lifecycle
+
+Partly implied by the RBAC section already, but the lifecycle itself — not
+just the permission check on each step — is its own scenario family:
+
+- Inviting a member by email creates an unclaimed row (`user_id` null); a
+  second invite to the same email in the same workspace is rejected
+  (`RESOURCE_CONFLICT`, the `UNIQUE(workspace_id, lower(email))` constraint),
+  not a duplicate pending invite.
+- An invited-but-unclaimed member signing up with the invited email claims
+  the existing row (keeps their role/display name) rather than creating a
+  second `members` row for the same person — the same claim mechanism the
+  import phase's member mapping also depends on.
+- Deactivating a member (`deactivated_at`) revokes their access on the next
+  request (membership cache invalidation, not just a 60-second wait for TTL
+  expiry) and excludes them from default member listings while preserving
+  their historical messages' attribution.
+- Role changes take effect within the membership cache's TTL window, and a
+  demoted admin immediately loses access to admin-only routes on their next
+  request — fire a request within the same second as the role change and
+  confirm either the old or new permission applies consistently, never a
+  partial/inconsistent state.
+
+### Files
+
+- Uploading a file via `POST /v1/files` (channel-scoped via `bodyChannel`
+  per `permissions.md`) stores the object through the configured storage
+  adapter (`LocalDiskAdapter` in the test environment, matching
+  `apps/api`'s own dev default — no S3/Garage dependency needed for this
+  phase) and the resulting `File` row's `workspace_id`/`channel_id` match
+  the upload's channel.
+- The virus-scan adapter boundary (`ScanAdapter`, currently only
+  `NoopScanAdapter`) is exercised as a seam, not left completely untested
+  just because the real implementation is a no-op: a test-only fake adapter
+  returning `"infected"` confirms the upload pipeline actually branches on
+  the scan result (rejects/quarantines) rather than the field being wired
+  but never read. This is the kind of gap that stays invisible until a real
+  scanner is plugged in and nothing downstream was ever listening.
+- A file attached to a message in a private channel is not fetchable by a
+  non-member via direct file ID (404, consistent with the channel-visibility
+  rule applied elsewhere).
+- Deleting a message that has an attached file does not orphan the storage
+  object in a way that leaks it to a workspace member who shouldn't see it
+  (soft-deleted message, file access re-checked against current membership,
+  not just cached from upload time).
+
+### Search
+
+- A message is findable by its text within the documented eventual-
+  consistency budget (`data-model.md`: "message create → event → index job
+  (eventual, target < 5s P95)") — this is an explicit SLO in the docs, so
+  the test asserts against that budget, not just "eventually findable with
+  no bound."
+- Search results respect channel ACLs: a private-channel message never
+  appears in another member's search results, even when their query text
+  matches exactly — `search_chunks.acl_channel_ids` is the enforcement
+  point, and this is a dedicated scenario precisely because search is a
+  second, easy-to-miss place the same visibility rule must hold, separate
+  from the channel-listing and message-history checks elsewhere in this
+  catalog.
+- Workspace-scoped search (`?workspace_id=`) returns only that workspace's
+  results; omitting it searches every workspace the caller belongs to
+  (`optionalQueryWorkspace`), and a result set spanning two workspaces never
+  leaks a result from a workspace-scoped query's *other* workspace.
+- A soft-deleted message is excluded from search by default, included only
+  with the admin `include_deleted` flag, and a non-admin passing that flag
+  gets it ignored rather than silently honored.
+
+### Pins and bookmarks
+
+- Pinning a message is workspace/channel visible to any member who can see
+  the channel; a member can only remove their own bookmark, never another
+  member's (per `permissions.md`'s "always the caller's own" note on
+  `Bookmark`) — unpinning, by contrast, is channel-member-level per the
+  matrix, not owner-only, so the two deletion rules are tested separately
+  specifically because they differ.
+- Pinning the same message twice is idempotent (no duplicate pin row), same
+  dedup pattern as reactions.
+
+### Webhooks: delivery, retries, and the SSRF guard
+
+Webhooks are fully admin-gated per the permission matrix (already in the
+RBAC section above), but delivery *mechanics* are a distinct, untested-
+elsewhere surface, and include real security-relevant logic that deserves
+explicit coverage rather than being assumed correct because it exists:
+
+- Registering a webhook endpoint returns the signing secret **once**; a
+  subsequent fetch of the same endpoint never includes it in the response
+  body (`webhook-secret-box.ts` exists specifically to encrypt it at rest —
+  confirm the API response, not just the encryption, never leaks it back).
+- A `message.created` event triggers a delivery attempt to the registered
+  URL with a valid HMAC signature derivable from the stored secret.
+- **SSRF guard** (`url-safety.ts`'s `assertPublicHost`): registering or
+  delivering to a URL whose hostname resolves to loopback, private, link-
+  local, CGNAT, or the cloud metadata address (`169.254.169.254`) is
+  refused. This check runs **at delivery time, not just registration time**
+  per the code comment ("DNS can change after an endpoint is created") —
+  the scenario specifically re-points a test DNS entry between registration
+  and delivery to prove the delivery-time check is real and not just
+  registration-time theater. This is exactly the kind of security control
+  that silently rots into a no-op if nothing ever exercises the "DNS
+  changed after registration" path.
+- A failing delivery retries for up to 72h (`scaling.md`'s retention table)
+  and the failure reason lands only on the delivery row's `last_error`,
+  never surfaced in an API response that could leak an internal detail
+  (same "never return raw error messages" rule the API-design skill states
+  generally, worth its own check here since webhook failures are especially
+  likely to carry a third party's raw response body).
+- Finished delivery rows are pruned after 7 days; pending ones are not
+  pruned early even if old, up to the 72h retry ceiling.
+
+### UI config
+
+- A workspace member's own UI config layer (`read`/`update` per the
+  permission matrix) persists and is returned on next fetch; the
+  organization-level layer is read-only to a member and requires admin
+  `manage` to change.
+- `ui_config_locks` actually locks: a field locked at the org layer is not
+  overridable by a workspace-level update, and the attempt either fails
+  explicitly or is silently clamped, whichever the implementation commits
+  to — this is a scenario specifically because "locked" needs an
+  authoritative, tested answer to "what happens if you try anyway."
+
+### Cross-cutting: idempotency and rate limiting
+
+These apply across many endpoints rather than belonging to one feature
+area, so they get their own small scenario family instead of being
+re-asserted inconsistently per controller:
+
+- An `Idempotency-Key` header on a mutating endpoint that has
+  `IdempotencyInterceptor` wired (workspace/organization/member/channel/
+  message/thread/agent creation, per the controllers that use it) makes a
+  retried POST with the same key return the **original** response/resource,
+  not create a second one — fire the same request twice concurrently with
+  the same key and assert exactly one resource exists.
+- An `Idempotency-Key` reused with a **different** request body is rejected
+  or ignored per whatever the interceptor actually commits to (confirm the
+  real behavior once, then hold it as a regression test — this is exactly
+  the kind of edge case worth pinning down rather than leaving ambiguous).
+- Exceeding the rate limit returns `429` with `Retry-After` and the
+  documented `RateLimit-*` headers, and requests below the limit never
+  carry a misleading `Retry-After`.
+
 ## CI integration and parallelization
 
 ### Job shape
@@ -537,7 +717,7 @@ e2e:
   strategy:
     fail-fast: false
     matrix:
-      area: [auth-tenancy, channels-messages, reactions-threads, rbac, agents-kafka, realtime]
+      area: [auth-tenancy, channels-messages, reactions-threads, rbac, resources-misc, agents-kafka, realtime]
   services:
     postgres: ...   # same image/healthcheck as docker-compose.yml's postgres
     redis: ...
@@ -553,7 +733,7 @@ e2e:
     - run: bun run --cwd apps/api e2e -- --area=${{ matrix.area }}
 ```
 
-Six shards, chosen to match the scenario catalog's natural groupings above
+Seven shards, chosen to match the scenario catalog's natural groupings above
 (each bullet-section maps to one matrix value), not an arbitrary split:
 
 | Shard | Needs Kafka/Debezium? | Why grouped together |
@@ -562,13 +742,15 @@ Six shards, chosen to match the scenario catalog's natural groupings above
 | `channels-messages` | No (events axis only, not Kafka) | Core CRUD + the outbox-row assertion, no topic consumer needed |
 | `reactions-threads` | No | Pure Postgres concurrency/constraint behavior |
 | `rbac` | No | Matrix-driven, highest test *count* (every subject × action × role), isolated so a flaky permission test never blocks the Kafka shard's slow setup |
+| `resources-misc` | No | Files, search, pins/bookmarks, member lifecycle, webhooks, UI config, idempotency/rate-limiting — all Postgres(+storage-adapter)-only, grouped together because none individually warrants its own shard but together they're a real chunk of scenario count |
 | `agents-kafka` | Yes | The only shard paying Kafka/Debezium's startup cost, including the `MENTION_TRIGGER_SOURCE` flip scenarios, which get their own nested isolation (see below) |
 | `realtime` | Yes (Redis pub/sub + the same outbox) | SSE fan-out shares the outbox-event precondition with the Kafka shard's assertions, grouped separately because it asserts Redis/SSE, not Kafka consumption |
 
-This keeps the four Kafka-free shards (the large majority of scenarios by
-count: auth, tenancy, channels, messages, reactions, threads, RBAC) off the
-slowest infrastructure entirely, so most of the suite's wall-clock time is
-bounded by Postgres alone, not by Debezium connector registration.
+This keeps the five Kafka-free shards (the large majority of scenarios by
+count: auth, tenancy, channels, messages, reactions, threads, RBAC, files,
+search, pins, bookmarks, members, webhooks, UI config) off the slowest
+infrastructure entirely, so most of the suite's wall-clock time is bounded
+by Postgres alone, not by Debezium connector registration.
 
 ### Why this split over the alternatives
 
@@ -619,10 +801,232 @@ doesn't guarantee matrix execution order strictly, but runner availability
 in practice tends to honor array order closely enough that this is worth
 doing for no cost.
 
+## Phase 2: Playwright browser e2e
+
+Once Phase 1 is merged and its fixture layers are stable, Phase 2 adds a
+real browser suite driving `apps/web` (React 18 + Vite + react-router-dom).
+This is the phase that answers "does a user actually see the right thing,"
+which no amount of API-level testing can answer — Phase 1 can prove a
+private channel returns 404 to a non-member; only a browser test can prove
+the sidebar never renders that channel's name in the first place.
+
+### Where this lives
+
+```
+apps/web/e2e/
+├── support/
+│   ├── fixtures.ts        # Playwright test.extend(), thin wrapper over apps/api/e2e's fixtures
+│   ├── auth.ts            # programmatic sign-in: set the session cookie directly, skip the UI form
+│   └── selectors.ts       # data-testid constants, one source of truth for selectors
+└── scenarios/
+    ├── onboarding.spec.ts       # sign up → create org → create workspace, through the real forms
+    ├── channels.spec.ts         # create channel, public/private visibility in the sidebar
+    ├── messaging.spec.ts        # send, edit, delete, react, reply in thread, all via the UI
+    ├── rbac-visibility.spec.ts  # admin-only UI elements absent/disabled for member/guest
+    └── realtime.spec.ts         # two browser contexts, one posts, the other sees it live via SSE
+```
+
+**Tool: Playwright.** It's the obvious fit once a browser is actually needed
+(multi-browser-context support is required for the realtime scenario above —
+two independently authenticated sessions in one test — and Playwright's
+context model is built for exactly this; Cypress's single-browser-context
+model would need a second worker process for the same test). This was left
+as "a decision for that PR" in earlier drafts of this document; it's settled
+here since the user asked for Phase 2 to be fully planned, not just named.
+
+### Reusing Phase 1's fixtures, not rebuilding them
+
+Phase 2 does **not** reimplement org/workspace/channel seeding. A thin
+adapter in `apps/web/e2e/support/fixtures.ts` calls the exact same
+`withAuthedUser`/`withWorkspace`/`withChannel` functions Phase 1 built in
+`apps/api/e2e/fixtures/`, then hands the browser context a pre-authenticated
+session by setting Better Auth's session cookie directly via
+`context.addCookies()` — never by driving the login form for setup, the same
+"don't exercise the thing under test as your own setup" principle Phase 1
+already applies to HTTP:
+
+```typescript
+// apps/web/e2e/support/fixtures.ts
+import { withWorkspace, withAuthedUser } from "../../../api/e2e/fixtures/tenancy.fixture.js";
+
+export const test = base.extend<{ workspaceCtx: TenancyContext }>({
+  workspaceCtx: async ({ context }, use) => {
+    const ctx = await withWorkspace(await withAuthedUser());
+    await context.addCookies([{ name: "better-auth.session_token", value: ctx.cookie, url: APP_URL }]);
+    await use(ctx);
+  },
+});
+```
+
+This is the concrete reason Phase 1's fixtures live in `apps/api/e2e/` as
+plain exported functions rather than being bundled privately inside a test
+runner config: Phase 2 imports them as a library, so the two phases' seeding
+logic can never drift apart into two different definitions of "a workspace."
+
+### Scenario catalog (browser-specific additions, not a re-test of Phase 1)
+
+Phase 2 scenarios assert **rendering and interaction**, not business logic
+Phase 1 already covers. Each one below is something only a real browser can
+verify:
+
+- **Onboarding, through the real forms**: sign-up form validation messages
+  render correctly for a duplicate email (not just that the API returns
+  `RESOURCE_CONFLICT` — Phase 1 already proves that); the post-signup
+  redirect lands on the right route; a freshly created workspace's default
+  channel is visible immediately with no manual refresh.
+- **Channel visibility in the sidebar**: a private channel the current user
+  isn't in never appears in the sidebar's channel list, not even as a
+  disabled/greyed entry — this is a stronger claim than the API's 404 and
+  can only be checked by asserting the DOM, not the network tab.
+- **RBAC-gated UI elements**: the "archive channel" action is absent (not
+  just disabled) from a member's UI, present for admin/owner; the webhook
+  settings page 403-redirects a member attempting direct navigation to its
+  URL, not just the underlying API call.
+- **Realtime, two browser contexts in one test**: context A posts a message;
+  context B (a different authenticated user, same workspace, same public
+  channel) sees it appear without a page reload, within the fan-out latency
+  budget Phase 1 already established at the API level — this is the one
+  scenario that genuinely cannot be written as an API-only test, since it's
+  asserting the SSE-to-DOM rendering path, not just that an SSE event
+  arrived.
+- **Optimistic UI vs. server truth**: sending a message shows it immediately
+  (optimistic render) and reconciles with the server-assigned `seq`/`id`
+  without a flicker or duplicate entry if the optimistic and real IDs
+  differ.
+- **Thread UI**: opening a thread panel shows replies in order; a broadcast
+  reply appears in both the thread panel and the main channel view without
+  requiring a manual refresh of either.
+
+### CI integration
+
+A seventh (and eighth, if sharded by browser) matrix entry, added only
+**after** Phase 1's six shards are stable and blocking (see Rollout below),
+not alongside them from day one — Playwright suites are slower per-test
+than API-level ones (real browser boot, real paint/layout), so they ride on
+top of an already-trustworthy Phase 1 rather than being debugged
+simultaneously with it:
+
+```yaml
+e2e-browser:
+  name: e2e-browser (${{ matrix.browser }})
+  runs-on: ubuntu-latest
+  strategy:
+    fail-fast: false
+    matrix:
+      browser: [chromium]  # firefox/webkit added later if cross-browser bugs actually surface
+  steps:
+    - uses: actions/checkout@v4
+    - uses: oven-sh/setup-bun@v2
+    - run: bun install --frozen-lockfile
+    - run: bunx playwright install --with-deps chromium
+    - run: docker compose up -d --wait postgres redis
+    - run: bun run db:migrate
+    - run: bunx turbo run dev --filter=@wire/api --filter=@wire/web &  # background, wait-on below
+    - run: bunx wait-on http://localhost:3001/health http://localhost:5173
+    - run: bunx playwright test
+```
+
+Starts with `chromium` only, not a cross-browser matrix from day one — Wire
+has no evidence yet of browser-specific bugs, and `fail-fast: false` plus an
+easy matrix extension means adding `firefox`/`webkit` later is a one-line
+change, not a redesign, once there's a concrete reason to.
+
+## Phase 3: workspace import correctness, as its own always-on CI
+
+`internal-docs/import/` describes Slack-export import: mapping tables
+(`import_mappings`, unique on `(workspace_id, source_system, resource_type,
+source_id)`), dedup, and resumability. This has its own large scenario
+space, deliberately separated from Phase 1's catalog for two reasons: it's a
+big enough surface to deserve its own catalog rather than being squeezed
+into "Messages," and — per the user's framing — it should run as its own
+dedicated CI so import correctness "always works," independent of whether
+other e2e phases are green.
+
+### Why a separate workflow, not another shard of Phase 1
+
+- **Chosen:** a new `.github/workflows/import-e2e.yml`, path-filtered to
+  `apps/api/src/import/**`, `packages/db/src/repositories/import-mappings.ts`
+  (and wherever the import pipeline ultimately lands), plus a manual
+  `workflow_dispatch` trigger. It runs on every PR that touches import code,
+  and is required (blocking) for those PRs specifically, not for unrelated
+  ones.
+- **Rejected:** folding import scenarios into Phase 1's matrix as an eighth
+  `area`. Import tests need their own large fixture (a representative
+  Slack-export fixture file, a fake/sandboxed source system), which is setup
+  cost every unrelated PR running Phase 1's suite would otherwise pay for no
+  benefit. A path-filtered workflow means a PR that never touches import
+  code never waits on it, while a PR that does touch it can't merge with a
+  broken import path — which is the "always works" guarantee the user asked
+  for, scoped to the code that can actually break it.
+
+### Scenario catalog (representative, to be expanded when the import
+pipeline itself is further along — `architecture.md` lists it as planned,
+not running, today)
+
+- Importing a Slack export creates exactly one `import_mappings` row per
+  source entity (member, channel, message, file), never a duplicate on
+  re-import of the same export (idempotency via the table's unique
+  constraint).
+- A partially-failed import (killed mid-run, or re-run after a transient
+  error) resumes from the last successfully mapped entity rather than
+  re-creating already-imported rows or losing track of progress — this is
+  the single highest-value scenario in this phase, since it's the one
+  real-world failure mode ("the import died at 2am, what happens when it's
+  re-run") that's easy to get wrong.
+- Imported message timestamps use Slack's `ts` for `source_created_at` and
+  sort/search correctly against natively-created messages in the same
+  channel (temporal columns per `data-model.md`).
+- An imported member who hasn't claimed their account yet (`user_id` null)
+  claims it on first login by email, exactly like a workspace-invited
+  member's claim flow, and their already-imported messages correctly
+  attribute to the claimed `actor_id` with no re-write of historical rows.
+- Cross-workspace import isolation: importing into Workspace A never creates
+  or touches `import_mappings`/resource rows scoped to Workspace B, even
+  given overlapping Slack-side IDs (`source_id`) across two separate
+  imports.
+
+## Phase 4: load testing, manual-trigger only
+
+The user was explicit that load testing is not initial scope and must never
+run on every PR. This phase exists in the plan so it's sequenced, not
+forgotten, but it ships as its own follow-up PR, after Phase 1 (and ideally
+Phase 2) are stable — load numbers measured against a suite that's itself
+flaky are not trustworthy numbers.
+
+### Why manual-trigger, not scheduled or PR-gated
+
+- **Chosen:** a `workflow_dispatch`-only GitHub Actions workflow
+  (`.github/workflows/load-test.yml`), runnable on demand from the Actions
+  tab or `gh workflow run load-test.yml`, with inputs for target (which
+  environment/branch) and profile (e.g. `baseline`, `message-burst`,
+  `sse-fanout`). Never attached to `pull_request` or `push` triggers.
+- **Rejected:** running on every PR, or on a nightly schedule by default.
+  The user's own words: "we dont need load testing to be run on every pr but
+  manually." A nightly schedule would be a reasonable middle ground in
+  general, but wasn't what was asked for, and this phase can add one later
+  as a non-breaking change to the same workflow file if the team later
+  wants a recurring baseline — starting manual-only is the easy-to-loosen
+  direction, not the easy-to-tighten one.
+- **Tooling**: k6 (scriptable, good Postgres/HTTP/SSE support, no JVM
+  warmup cost unlike Gatling), targeting the concrete numbers
+  `scaling.md` already commits to: per-channel write throughput (row-lock
+  bound, "typically several thousand tx/s"), SSE fan-out capacity ("roughly
+  10-50k idle SSE connections" per replica), and keyset pagination's
+  flat-cost claim (page 1 vs. a far page N under load, not just
+  correctness as Phase 1 checks, but latency under concurrent load).
+- **Where results go**: a short-lived summary artifact attached to the
+  workflow run (k6's own HTML/JSON summary), not a permanent dashboard in
+  this phase — wiring load-test results into the existing Grafana stack
+  (`packages/observability/`) is a reasonable future enhancement but adds
+  scope beyond what was asked for here.
+
 ## Rollout plan (sequencing, not scope for this PR)
 
-This PR is the design only. Suggested build order for the follow-up
-implementation work, smallest-to-largest:
+This PR is the design only. Each phase below is its own follow-up
+implementation PR, built and merged in order — a later phase assumes the
+one before it is already stable, not just started.
+
+### Phase 1: API e2e
 
 1. `apps/api/e2e/support/environment.ts` + `client.ts` + the `auth`/`tenancy`
    fixture layers, with the `auth-tenancy` scenario family as the first
@@ -631,39 +1035,62 @@ implementation work, smallest-to-largest:
 2. `channel`/`rbac` fixture layers + the `channels-messages`, `reactions-
    threads`, and `rbac` scenario families — the largest scenario count, no
    new infra dependency.
-3. `kafka-assertions.ts`/`outbox-assertions.ts` support helpers + the
+3. `resources-misc` scenario family (files, search, pins/bookmarks, member
+   lifecycle, webhooks including the SSRF-guard regression scenario,
+   UI config, idempotency/rate-limiting) — also no new infra dependency
+   beyond what Phase 1 already stood up, so it's sequenced alongside step 2
+   rather than waiting on Kafka.
+4. `kafka-assertions.ts`/`outbox-assertions.ts` support helpers + the
    `agents-kafka` scenario family, including the redelivery-dedup and
    crash-recovery regression scenarios.
-4. `realtime` scenario family (SSE replay, resync, membership filtering).
-5. Wire the six-shard CI matrix into `.github/workflows/ci.yml`, gated as
+5. `realtime` scenario family (SSE replay, resync, membership filtering).
+6. Wire the seven-shard CI matrix into `.github/workflows/ci.yml`, gated as
    non-blocking (`continue-on-error: true`, mirroring the `knip` job's
    precedent) for its first week in CI to catch environmental flakiness
-   before it becomes a merge blocker, then flip to blocking.
+   before it becomes a merge blocker, then flip to blocking. Phase 2 does
+   not start until this flip has happened.
+
+### Phase 2: Playwright browser e2e
+
+1. `apps/web/e2e/support/fixtures.ts`, the thin adapter importing Phase 1's
+   fixture functions, plus `onboarding.spec.ts` and `channels.spec.ts` as
+   the first two working specs, since they cover the broadest surface
+   (routing, forms, sidebar rendering) with the least new infra.
+2. `messaging.spec.ts`, `rbac-visibility.spec.ts` — the scenarios that most
+   directly need a trustworthy Phase 1 underneath them, since they assert
+   UI consequences of business rules Phase 1 already verified at the API
+   level.
+3. `realtime.spec.ts` (two-browser-context scenario) last within this phase,
+   since it's the slowest and most infra-dependent (needs SSE live against
+   a running API, not just a mocked response).
+4. Add the `e2e-browser` matrix job, non-blocking for its first week for the
+   same flakiness-shakeout reason as Phase 1's final step, then flip to
+   blocking.
+
+### Phase 3: import correctness CI
+
+1. Build once the import pipeline itself has landed (currently unbuilt per
+   `architecture.md`): the scenario catalog in "Phase 3" above, plus the
+   path-filtered `import-e2e.yml` workflow. This phase's PR should not be
+   started before the import pipeline exists — there's nothing to test
+   yet, and a premature test suite would just be deleted and rewritten.
+
+### Phase 4: load testing
+
+1. `k6` scripts for the three profiles named above (`baseline`,
+   `message-burst`, `sse-fanout`) plus the manual-trigger workflow. Starts
+   only after Phase 1 (API e2e) is blocking and green for a sustained
+   period, so a load-test failure reliably means a capacity problem, not a
+   pre-existing correctness bug the load test happened to also trip.
 
 ## Deferred, deliberately
 
-- **Browser-level e2e for `apps/web`** (Playwright driving the actual React
-  UI). Everything in this plan is API-level. A real click-through-the-UI
-  suite is valuable but is a separate initiative with its own tooling choice
-  (Playwright is the obvious fit, but that's a decision for that PR, not
-  this one) and its own fixture/auth story (browser session cookies vs. this
-  plan's direct cookie-jar HTTP client). Introducing it here would conflate
-  two different test strategies' design decisions into one document.
-- **Load/soak testing** (the "hundreds of thousands of concurrent users"
-  target in `scaling.md`). This plan's latency assertions (SSE fan-out
-  budget, mention-to-reply budget) are correctness-with-a-budget checks on a
-  single small stack, not a load test. Capacity testing against that target
-  needs its own tooling (k6, Gatling) and its own environment (not CI's
-  shared runners), and is out of scope here.
-- **Workspace import (Slack import) scenarios.** `internal-docs/import/` is
-  real product surface but wasn't included in the catalog above because it
-  has its own large scenario space (mapping tables, dedup, partial-failure
-  resume) that deserves its own catalog section once the import pipeline
-  itself is further along; flagged here so it isn't mistaken for an
-  oversight.
 - **Automations.** Per `architecture.md`, the automations execution engine
   "remains unbuilt." No scenarios are written against unbuilt product
-  surface; this catalog only covers what exists on `main` today.
+  surface; this catalog only covers what exists on `main` today. Once
+  automations ship, they get their own scenario-catalog section (likely
+  folded into Phase 1's scope at that point, since automations are
+  Postgres/HTTP-level like the rest of Phase 1, not a new phase).
 
 ## User input
 
@@ -688,3 +1115,30 @@ decision:
 These two constraints drove, respectively, the area-based CI sharding
 section and the layered fixture-composition model, which are the two
 load-bearing design decisions in this document.
+
+A follow-up round of feedback added the phasing structure and expanded the
+scope, with direct quotes preserved where they set a hard constraint:
+
+> "are there other key areas here which are not covered in the plan? big
+> product gaps or things which should be end to end tested i havent included
+> yet?"
+
+This prompted a codebase pass that surfaced files, search, pins/bookmarks,
+member lifecycle, webhooks (including the SSRF guard and virus-scan seam),
+UI config, idempotency, and rate limiting as real, untested product surface
+— added as the `resources-misc` shard and its scenario families, plus
+`apps/mcp` flagged as a known gap not yet sized into a phase.
+
+> "i thinnk we can also have playwright e2e and those other things include
+> this in the plan make this comprehensive. phase this though."
+
+> "we dont need load testing to be run on every pr but manually and we dont
+> need it initially, the inital scope can be the first pr wit ha separate
+> load testing pr and import test being a separate ci to make sure that
+> always works etc"
+
+These drove the four-phase structure: Phase 1 (this document's primary
+scope) ships first and becomes the foundation Phase 2 (Playwright) reuses;
+Phase 3 (import) is a separate, path-filtered, always-on CI rather than a
+shard of Phase 1's matrix; Phase 4 (load testing) is `workflow_dispatch`-
+only, never attached to `pull_request`, and explicitly out of initial scope.
