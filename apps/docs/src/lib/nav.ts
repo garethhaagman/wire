@@ -3,7 +3,7 @@ export interface NavItem {
   path: string;
 }
 
-export interface NavSection {
+interface NavSection {
   items: NavItem[];
   title: string;
 }

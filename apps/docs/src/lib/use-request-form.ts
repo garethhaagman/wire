@@ -52,7 +52,7 @@ const problemWith = (
   }
 };
 
-export interface RequestForm {
+interface RequestForm {
   fields: FormField[];
   hasNoResponse: boolean;
   isLoading: boolean;

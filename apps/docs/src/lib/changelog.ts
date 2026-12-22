@@ -14,7 +14,7 @@ export interface ChangelogEntry {
   type: string;
 }
 
-export interface ChangelogMonth {
+interface ChangelogMonth {
   entries: ChangelogEntry[];
   id: string;
   label: string;

@@ -2,7 +2,7 @@ import type { ApiOperation, ApiSpec, HttpMethod } from "./openapi.js";
 import type { RequestField, RequestValues } from "./request-fields.js";
 import { requestFields } from "./request-fields.js";
 
-export interface ApiRequest {
+interface ApiRequest {
   body: string | undefined;
   headers: Record<string, string>;
   method: Uppercase<HttpMethod>;
