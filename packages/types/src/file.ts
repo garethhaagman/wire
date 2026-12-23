@@ -1,5 +1,5 @@
 /**
- * Mirrors internal-docs/product/02-core-concepts.md § File. `storageKey` (the
+ * Mirrors documentation/product/02-core-concepts.md § File. `storageKey` (the
  * blob's location in the configured StorageAdapter) is DB-only, deliberately not
  * exposed here, same precedent as WebhookEndpoint omitting secretCiphertext.
  */

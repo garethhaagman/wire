@@ -1,9 +1,8 @@
-import { EmptyState } from "@wire/ui";
+import { EmptyState, useIcon } from "@wire/ui";
 import { Link } from "react-router-dom";
 import { CenteredCardLayout } from "@/components/layouts/centered-card-layout.js";
 import { WorkspaceMark } from "@/components/shell/workspace-mark.js";
 import { useWorkspaces } from "@/features/workspaces/hooks.js";
-import { useIcon } from "@/lib/ui-config/icon-pack.js";
 
 function WorkspaceList({
   workspaces,

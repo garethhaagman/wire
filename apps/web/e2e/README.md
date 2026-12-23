@@ -3,7 +3,7 @@
 Browser-level e2e against the real `apps/web` UI, driving a real running
 `apps/api` underneath it. Reuses Phase 1's fixtures
 (`apps/api/e2e/fixtures/*`) for data setup, see
-`plans/garethhaagman/22122026-e2e-testing-strategy/change.md`.
+`plans/garethhaagman/22122026-e2e-testing-strategy/design.md`.
 
 `playwright.config.ts` does not boot either app itself (`webServer` is
 unset): both apps need a specific boot order and DB migration step that

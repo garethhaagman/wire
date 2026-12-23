@@ -7,17 +7,18 @@
     ".": "./src/index.ts",
     "./components/*": "./src/*.tsx",
     "./hooks/*": "./src/*.ts",
-    "./lib/*": "./src/*.ts"
+    "./lib/*": "./src/*.ts",
+    "./theme.css": "./src/styles/theme.css"
   },
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "scripts": {
     "build-storybook": "storybook build",
-    "check:theme": "bun .storybook/generate-theme-css.ts --check",
+    "check:theme": "bun scripts/generate-theme-css.ts --check",
     "dev": "storybook dev -p 6006 --no-open",
-    "gen:theme": "bun .storybook/generate-theme-css.ts",
+    "gen:theme": "bun scripts/generate-theme-css.ts",
     "lint:wire-rules": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p scripts"
   },
   "dependencies": {
     "@lucasmarkes/hairline": "0.5.1",
@@ -33,19 +34,21 @@
     "@radix-ui/react-slot": "1.2.3",
     "@radix-ui/react-switch": "^1.4.1",
     "@radix-ui/react-tooltip": "^1.4.1",
+    "@wire/ui-config": "workspace:*",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "lucide-react": "^1.77.0",
     "tailwind-merge": "^3.7.1"
   },
   "devDependencies": {
     "@storybook/addon-a11y": "^10.6.9",
     "@storybook/react-vite": "^10.6.9",
     "@tailwindcss/vite": "^4.3.5",
+    "@types/bun": "^1.1.14",
     "@types/react": "^18.3.17",
     "@types/react-dom": "^18.3.5",
     "@wire/eslint-config": "workspace:*",
     "@wire/eslint-plugin-wire-ui": "workspace:*",
-    "@wire/ui-config": "workspace:*",
     "eslint": "^9.17.0",
     "react-dom": "^18.3.1",
     "storybook": "^10.6.9",

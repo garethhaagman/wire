@@ -1,6 +1,6 @@
 # apps/api end-to-end tests
 
-Phase 1 of `plans/garethhaagman/22122026-e2e-testing-strategy/change.md`.
+Phase 1 of `plans/garethhaagman/22122026-e2e-testing-strategy/design.md`.
 Boots a real Nest app (`createApp()`, the same one `main.ts` uses) against a
 real Postgres/Redis (and, for two shards, Kafka + Debezium), and drives it
 over real HTTP. No mocks at the API boundary.

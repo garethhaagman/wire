@@ -13,9 +13,9 @@ export interface PostgresResult {
 }
 
 /**
- * Self-hosted Postgres — see internal-docs/stack/self-hosting.md: this is the one
+ * Self-hosted Postgres — see documentation/stack/self-hosting.md: this is the one
  * durable stateful system in the v1 topology (relational + pgvector + FTS, per
- * internal-docs/stack/architecture.md). No managed RDS/Cloud SQL equivalent.
+ * documentation/stack/architecture.md). No managed RDS/Cloud SQL equivalent.
  */
 export function createPostgres(
   name: string,

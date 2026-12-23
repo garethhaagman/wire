@@ -20,7 +20,7 @@ import {
 import { UiConfigService } from "./ui-config.service.js";
 
 /**
- * Server-resolved config, per internal-docs/ui/config-schema.md "Resolution
+ * Server-resolved config, per documentation/ui/config-schema.md "Resolution
  * happens on the server". Clients never merge base/org/user layers
  * themselves: they GET one already-resolved UiConfig and PATCH their own
  * layer; only an admin can PATCH the org layer and locks.

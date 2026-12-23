@@ -1,12 +1,12 @@
 use rmcp_openapi::ResponseTransformer;
 use serde_json::{Value, json};
 
-/// Rewrites each tool's output schema to describe the response the API actually
-/// sends. The spec documents the bare resource (`MessageDto`, `ChannelDto[]`),
-/// but the API's ResponseEnvelopeInterceptor wraps every body in
-/// `{ success, data, error, meta }`. Without this, rmcp-openapi's generated
-/// schema (`body: oneOf[resource, generic error]`) matches neither branch and
-/// MCP clients that validate `structuredContent` reject every result.
+/// Rewrites each tool's output schema so it accepts both results the API sends:
+/// `{ success, data, error, meta }` with `data` filled in, or with `data: null`
+/// and an `error`. The spec documents only the success envelope, and
+/// rmcp-openapi pairs it with its own generic error shape, which Wire never
+/// sends, so MCP clients that validate `structuredContent` would reject every
+/// failure.
 ///
 /// Responses pass through untouched: `meta` carries the pagination cursor an
 /// agent needs to fetch the next page.
@@ -20,7 +20,7 @@ impl ResponseTransformer for WireEnvelope {
     fn transform_schema(&self, mut schema: Value) -> Value {
         if let Some(body) = schema.pointer_mut("/properties/body") {
             let mut resource = body
-                .pointer("/oneOf/0")
+                .pointer("/oneOf/0/properties/data")
                 .cloned()
                 .unwrap_or_else(|| json!({}));
             allow_null(&mut resource);
@@ -77,12 +77,23 @@ mod tests {
     use super::*;
 
     #[test]
-    fn wraps_the_success_branch_in_the_envelope() {
+    fn keeps_the_documented_data_and_accepts_failures() {
         let generated = json!({
             "type": "object",
             "properties": {
                 "status": { "type": "integer" },
-                "body": { "oneOf": [{ "type": "array" }, { "type": "object", "title": "error" }] }
+                "body": {
+                    "oneOf": [
+                        {
+                            "type": "object",
+                            "properties": {
+                                "success": { "type": "boolean" },
+                                "data": { "type": "array" }
+                            }
+                        },
+                        { "type": "object", "title": "error" }
+                    ]
+                }
             }
         });
 

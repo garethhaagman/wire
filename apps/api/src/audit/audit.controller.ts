@@ -16,8 +16,8 @@ import { AuditEventDto } from "./dto/audit-event.dto.js";
 
 /**
  * Read-only. Any authenticated workspace member may read audit events (explicit
- * product decision, not a default): see internal-docs/api/permissions.md and
- * internal-docs/api/auth-tenancy.md § Audit log. Events appear within ~500ms of
+ * product decision, not a default): see documentation/api/permissions.md and
+ * documentation/api/auth-tenancy.md § Audit log. Events appear within ~500ms of
  * the request (buffered writes).
  */
 @ApiTags("Audit")

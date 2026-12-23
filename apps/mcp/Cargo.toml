@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.90"
 publish = false
-description = "Wire's MCP server: one tool per operation in internal-docs/api/openapi.yaml, served by rmcp-openapi"
+description = "Wire's MCP server: one tool per operation in documentation/api/openapi.yaml, served by rmcp-openapi"
 
 [[bin]]
 name = "wire-mcp"

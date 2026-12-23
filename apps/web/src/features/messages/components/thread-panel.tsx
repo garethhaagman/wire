@@ -1,7 +1,6 @@
-import { Button } from "@wire/ui";
+import { Button, useIcon } from "@wire/ui";
 import { useState } from "react";
 import { useMemberLookup } from "@/features/members/use-member-lookup.js";
-import { useIcon } from "@/lib/ui-config/icon-pack.js";
 import { useMessage, useReplyToThread, useThreadMessages } from "../hooks.js";
 import { MessageItem } from "./message-item.js";
 

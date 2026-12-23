@@ -1,0 +1,24 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
+    "noEmit": true,
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./src/*"]
+    },
+    "types": ["vite/client", "bun"]
+  },
+  "include": [
+    "src",
+    "vite.config.ts",
+    "vite-plugin-content.ts",
+    "vite-plugin-content.test.ts",
+    "vite-plugin-seo.ts",
+    "vite-plugin-seo.test.ts"
+  ]
+}

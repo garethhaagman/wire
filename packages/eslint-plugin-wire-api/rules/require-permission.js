@@ -12,7 +12,7 @@ const HTTP_METHOD_DECORATORS = new Set([
  * Every HTTP-method-decorated controller handler must carry either @RequirePermission
  * (the CASL action/subject it needs) or @Public() (explicitly exempt from auth and
  * permission checks, e.g. health checks). A route with neither is a silent security
- * gap — see internal-docs/api/permissions.md and
+ * gap — see documentation/api/permissions.md and
  * apps/api/src/permissions/permissions.guard.js (which also fails closed at runtime,
  * but this is the fast, pre-merge check).
  *
@@ -28,7 +28,7 @@ export default {
     schema: [],
     messages: {
       missing:
-        "Handler '{{name}}' has @{{httpDecorator}}() but no @RequirePermission(action, subject) or @Public() decorator. Every endpoint must declare what permission it requires — see internal-docs/api/permissions.md.",
+        "Handler '{{name}}' has @{{httpDecorator}}() but no @RequirePermission(action, subject) or @Public() decorator. Every endpoint must declare what permission it requires — see documentation/api/permissions.md.",
     },
   },
   create(context) {

@@ -17,6 +17,7 @@ import {
   ApiHeader,
   ApiOkResponse,
   ApiOperation,
+  ApiQuery,
   ApiTags,
 } from "@nestjs/swagger";
 import type { Member, MemberPreferences } from "@wire/types";
@@ -48,6 +49,13 @@ export class MembersController {
       "List the members of the workspace, optionally filtered by a search term",
   })
   @RequirePermission("read", "Member")
+  @ApiQuery({
+    name: "search",
+    required: false,
+    type: String,
+    description: "Only members whose name or email contains this text",
+    example: "ada",
+  })
   @ApiOkResponse({ type: MemberDto, isArray: true })
   async list(
     @CurrentActor() actor: WorkspaceActor,

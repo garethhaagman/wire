@@ -16,7 +16,7 @@ import {
 /**
  * Sets Deprecation/Sunset/Link headers on routes marked with @Deprecated().
  * Headers only: migration documentation itself lives at the Link target, never
- * substituted by the header alone. See internal-docs/api/versioning.md.
+ * substituted by the header alone. See documentation/api/versioning.md.
  */
 @Injectable()
 export class DeprecationHeadersInterceptor implements NestInterceptor {

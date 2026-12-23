@@ -14,7 +14,7 @@ const RESPONSE_DECORATOR_PATTERN =
  * Every HTTP-method-decorated controller handler must also carry at least one
  * @Api*Response decorator (@ApiOkResponse, @ApiCreatedResponse, @ApiResponse, ...)
  * so the generated OpenAPI spec (apps/api/scripts/export-openapi.ts) never has an
- * undocumented response shape — see internal-docs/api/README.md § OpenAPI as source
+ * undocumented response shape — see documentation/api/README.md § OpenAPI as source
  * of truth.
  *
  * @type {import("eslint").Rule.RuleModule}

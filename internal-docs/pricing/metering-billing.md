@@ -41,7 +41,7 @@ Billing is **org-level** (per `api/auth-tenancy.md`'s Organization → Workspace
 
 ## Self-hosted billing enforcement
 
-For self-hosted deployments, Wire (the vendor) is **not in the request path**: there is no managed metering service to call out to (consistent with [stack/README.md](../stack/README.md)'s no-managed-services stance). Options, in order of how much trust they require:
+For self-hosted deployments, Wire (the vendor) is **not in the request path**: there is no managed metering service to call out to (consistent with [stack/README.md](../../documentation/stack/README.md)'s no-managed-services stance). Options, in order of how much trust they require:
 
 1. **Honor-system community tier**: no enforcement, usage visible to the operator via `GET /v1/audit-events` and an admin dashboard; license terms require truthful self-reporting above free-tier thresholds.
 2. **Periodic license-key check-in**: self-hosted deployment phones home a usage summary (seat count, agent-run count) on a schedule for Team/Enterprise tiers under contract, enforced by license expiry rather than request-time blocking.

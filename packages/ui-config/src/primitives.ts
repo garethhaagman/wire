@@ -39,6 +39,17 @@ export const colorRolesSchema = z.object({
   ring: colorModePairSchema,
   card: colorModePairSchema,
   cardForeground: colorModePairSchema,
+  /**
+   * Status hues (positive, cautionary, informational), for badges and labels.
+   * Optional so configs stored before they existed stay valid; the base
+   * config always sets them, so the resolved theme has them.
+   */
+  success: colorModePairSchema.optional(),
+  successForeground: colorModePairSchema.optional(),
+  warning: colorModePairSchema.optional(),
+  warningForeground: colorModePairSchema.optional(),
+  info: colorModePairSchema.optional(),
+  infoForeground: colorModePairSchema.optional(),
 });
 
 export type ColorRoles = z.infer<typeof colorRolesSchema>;

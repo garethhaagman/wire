@@ -4,7 +4,7 @@ import type { ApiErrorCode } from "@wire/types";
 /**
  * Default mapping from HTTP status to a stable error code for exceptions that
  * don't carry an explicit ApiErrorCode (e.g. Nest's built-in NotFoundException).
- * See internal-docs/api/errors.md for the full status/code table.
+ * See documentation/api/errors.md for the full status/code table.
  */
 export const HTTP_STATUS_TO_ERROR_CODE: Partial<
   Record<HttpStatus, ApiErrorCode>

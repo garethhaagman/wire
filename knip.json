@@ -24,23 +24,26 @@
       "entry": [
         "src/routes/**/*.tsx",
         "src/lib/**/*.ts",
-        "vite-plugin-routes.ts",
-        "scripts/*.ts"
+        "vite-plugin-routes.ts"
       ],
-      "project": ["src/**/*.{ts,tsx}", "scripts/**/*.ts"],
+      "project": ["src/**/*.{ts,tsx}"],
       "ignoreDependencies": ["tailwindcss"]
     },
     "packages/ui-config": {
       "project": ["src/**/*.ts"]
     },
     "packages/ui": {
-      "entry": ["src/*.tsx", "src/*.stories.tsx"],
-      "project": ["src/**/*.{ts,tsx}", ".storybook/**/*.{ts,tsx}"],
+      "entry": ["src/*.tsx", "src/*.stories.tsx", "scripts/*.ts"],
+      "project": [
+        "src/**/*.{ts,tsx}",
+        "scripts/**/*.ts",
+        ".storybook/**/*.{ts,tsx}"
+      ],
       "ignoreDependencies": ["tailwindcss"]
     },
     "apps/docs": {
-      "entry": ["serve.ts"],
-      "project": ["*.ts"]
+      "project": ["*.ts", "src/**/*.{ts,tsx}"],
+      "ignoreDependencies": ["tailwindcss"]
     },
     "apps/mcp": {
       "entry": [],

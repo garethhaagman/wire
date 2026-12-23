@@ -20,7 +20,7 @@ card / cardForeground
 
 ## How a role becomes a utility class
 
-`toTailwindThemeCss()` (`packages/ui-config/src/to-tailwind-theme.ts`) generates `apps/web/src/styles/theme.generated.css` (never hand-edited, via `bun run gen:theme`), which maps each role to a Tailwind color via `@theme inline`: `primary` → `bg-primary`, `text-primary`, `border-primary`, etc. `toCssVariables()` writes the _resolved_ (base→org→user) value for the current session into `--primary` etc. on `<html>` at runtime (`applyTheme()`, `apps/web/src/lib/ui-config/apply-theme.ts`). The utility class and the live value are two separate steps: the class name is static, the color it resolves to is per-session.
+`toTailwindThemeCss()` (`packages/ui-config/src/to-tailwind-theme.ts`) generates `packages/ui/src/styles/theme.generated.css` (never hand-edited, via `bun run gen:theme`), which maps each role to a Tailwind color via `@theme inline`: `primary` → `bg-primary`, `text-primary`, `border-primary`, etc. `toCssVariables()` writes the _resolved_ (base→org→user) value for the current session into `--primary` etc. on `<html>` at runtime (`applyTheme()`, `packages/ui/src/apply-theme.ts`). The utility class and the live value are two separate steps: the class name is static, the color it resolves to is per-session.
 
 This is why a role name, not a palette color, is the only thing a component is ever allowed to reference.
 
@@ -54,4 +54,4 @@ All three are caught by `wire-ui/no-hardcoded-colors` (`packages/eslint-plugin-w
 
 ## Adding a new role
 
-If an actual new semantic role is needed (not just a new use of an existing one), it's a schema change to `colorRolesSchema`, not a one-off class. See `references/customization.md` and `internal-docs/ui/config-schema.md`'s extensibility rules: additive fields are cheap, but they go through the schema, never through a raw Tailwind color utility invented ad hoc.
+If an actual new semantic role is needed (not just a new use of an existing one), it's a schema change to `colorRolesSchema`, not a one-off class. See `references/customization.md` and `documentation/ui/config-schema.md`'s extensibility rules: additive fields are cheap, but they go through the schema, never through a raw Tailwind color utility invented ad hoc.

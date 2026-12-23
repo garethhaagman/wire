@@ -1,4 +1,5 @@
 import {
+  BrandMark,
   Card,
   CardContent,
   CardDescription,
@@ -6,7 +7,6 @@ import {
   CardTitle,
 } from "@wire/ui";
 import type { ReactNode } from "react";
-import { BrandMark } from "@/components/auth/brand-mark.js";
 
 /**
  * One of the two standard page layouts every non-workspace-scoped route must

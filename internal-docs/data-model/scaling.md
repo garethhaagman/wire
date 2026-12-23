@@ -57,7 +57,7 @@ A hot channel (thousands of posts/sec) is bounded by row-lock throughput on its 
 - Slow consumers (more than 1MB unflushed) are disconnected rather than buffered without bound.
 - Capacity: one Node/Bun process comfortably holds roughly 10-50k idle SSE connections. Hundreds of thousands of concurrent users therefore means about 10-30 replicas behind a load balancer with long idle timeouts. If one Redis becomes the bottleneck, shard pub/sub by workspace (Redis Cluster sharded pub/sub, `SSUBSCRIBE`) or move fan-out to NATS/Kafka. The outbox relay is the only producer, so that swap is local.
 
-  **Kafka has, in fact, since been introduced**, but not for this SSE/pub-sub fan-out, which is unchanged and still exactly Redis as described above. Kafka (fed by Debezium CDC on the `events` outbox) is used for a different consumer entirely: `apps/worker`'s agent-mention trigger path, by explicit architectural choice rather than because this section's stated trigger ("if one Redis becomes the bottleneck") ever fired. See [stack/architecture.md](../stack/architecture.md) and "Agent run triggering and execution" below.
+  **Kafka has, in fact, since been introduced**, but not for this SSE/pub-sub fan-out, which is unchanged and still exactly Redis as described above. Kafka (fed by Debezium CDC on the `events` outbox) is used for a different consumer entirely: `apps/worker`'s agent-mention trigger path, by explicit architectural choice rather than because this section's stated trigger ("if one Redis becomes the bottleneck") ever fired. See [stack/architecture.md](../../documentation/stack/architecture.md) and "Agent run triggering and execution" below.
 
 ## Caching
 
@@ -87,7 +87,7 @@ from due where r.id = due.id
 returning r.*
 ```
 
-Two triggering paths converge on this same claim loop: a direct `POST .../agents/:id/runs` inserts the `queued` row synchronously in `apps/api` (unchanged; this path has no outbox event to wait for); a human `@mention` is resolved by `apps/worker` itself, consuming `message.created`/`thread.reply` off Kafka (fed by Debezium CDC on the `events` outbox, see [stack/architecture.md](../stack/architecture.md)) rather than `apps/api` resolving it in-process as before. Kafka's at-least-once redelivery is deduped with a partial unique index, `(triggered_by_message_id, agent_id) where triggered_by_message_id is not null`: a replayed message resolving to the same mention hits `on conflict ... do nothing` rather than creating a second run.
+Two triggering paths converge on this same claim loop: a direct `POST .../agents/:id/runs` inserts the `queued` row synchronously in `apps/api` (unchanged; this path has no outbox event to wait for); a human `@mention` is resolved by `apps/worker` itself, consuming `message.created`/`thread.reply` off Kafka (fed by Debezium CDC on the `events` outbox, see [stack/architecture.md](../../documentation/stack/architecture.md)) rather than `apps/api` resolving it in-process as before. Kafka's at-least-once redelivery is deduped with a partial unique index, `(triggered_by_message_id, agent_id) where triggered_by_message_id is not null`: a replayed message resolving to the same mention hits `on conflict ... do nothing` rather than creating a second run.
 
 ## Retention and background work
 
@@ -100,7 +100,7 @@ Two triggering paths converge on this same claim loop: a direct `POST .../agents
 1. **Now**: single primary plus optional read replica (`DATABASE_READ_URL`), PgBouncer in transaction mode in front once replica count × `DATABASE_POOL_MAX` approaches `max_connections`.
 2. **Partition big tables**: `events` and `audit_events` by time (monthly, native partitioning) for cheap retention; `messages` by hash of `channel_id` or `workspace_id`. Postgres requires unique constraints to include the partition key, so primary keys become composite (`(channel_id, id)` etc.) as part of that migration.
 3. **Shard by workspace**: everything is keyed by `workspace_id`; route each workspace to a shard (Citus, or app-level routing via a workspace → shard directory). Cross-workspace reads (workspace list, global search) fan out by the user's memberships.
-4. **Search**: move to a dedicated index (OpenSearch/Typesense, or pgvector for hybrid) fed from the same outbox; see [retrieval/retrieval.md](../retrieval/retrieval.md).
+4. **Search**: move to a dedicated index (OpenSearch/Typesense, or pgvector for hybrid) fed from the same outbox; see [retrieval/retrieval.md](../../documentation/retrieval/retrieval.md).
 
 ## Not built yet
 

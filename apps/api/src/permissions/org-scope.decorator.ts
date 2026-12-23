@@ -2,7 +2,7 @@ import { Reflector } from "@nestjs/core";
 
 /**
  * Where PermissionsGuard finds the organization a request belongs to. Mirrors
- * WorkspaceScope one layer up the tenancy tree (internal-docs/api/auth-tenancy.md:
+ * WorkspaceScope one layer up the tenancy tree (documentation/api/auth-tenancy.md:
  * Organization -> Workspace). A route declaring this requires an active org
  * membership, non-members get 404 so org ids can't be probed.
  */

@@ -30,6 +30,12 @@ export const baseUiConfig: UiConfig = {
       ring: { light: "#151514", dark: "#ecebe8" },
       card: { light: "#ffffff", dark: "#131312" },
       cardForeground: { light: "#151514", dark: "#ecebe8" },
+      success: { light: "#1f7a3d", dark: "#5cc98a" },
+      successForeground: { light: "#ffffff", dark: "#0d0d0c" },
+      warning: { light: "#9a5a00", dark: "#e8b04a" },
+      warningForeground: { light: "#ffffff", dark: "#0d0d0c" },
+      info: { light: "#2058c9", dark: "#6ea0f5" },
+      infoForeground: { light: "#ffffff", dark: "#0d0d0c" },
     },
     radius: "md",
     typography: {

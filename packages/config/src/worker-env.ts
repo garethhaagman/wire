@@ -31,7 +31,7 @@ export const workerEnvSchema = z.object({
    * apps/api resolves mentions in-process instead and this worker's consumer
    * only logs what it saw without touching agent_runs. Both services must be set
    * to the same value in the same deploy: a half-flipped state means mentions are
-   * dropped or double-handled. See internal-docs/stack/architecture.md.
+   * dropped or double-handled. See documentation/stack/architecture.md.
    */
   MENTION_TRIGGER_SOURCE: z.enum(["inline", "kafka"]).default("kafka"),
   /**

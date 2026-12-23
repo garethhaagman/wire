@@ -9,7 +9,7 @@ const COMMITTED: &str = include_str!("../tools.snapshot.json");
 fn snapshot_matches_the_openapi_spec() {
     assert!(
         COMMITTED == tools_snapshot().unwrap(),
-        "apps/mcp/tools.snapshot.json is out of date with internal-docs/api/openapi.yaml; run `make mcp-generate`"
+        "apps/mcp/tools.snapshot.json is out of date with documentation/api/openapi.yaml; run `make mcp-generate`"
     );
 }
 

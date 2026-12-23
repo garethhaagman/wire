@@ -15,7 +15,7 @@ import { layoutSchema } from "./slots.js";
  * additive). The resolver (resolve.ts) reads this before merge so it can
  * reject or migrate configs written against an older major shape instead of
  * silently misinterpreting them. Additive changes (new optional field, new
- * enum member) do not require a bump — see internal-docs/ui/config-schema.md
+ * enum member) do not require a bump — see documentation/ui/config-schema.md
  * "Versioning and migration".
  */
 export const UI_CONFIG_SCHEMA_VERSION = 1;

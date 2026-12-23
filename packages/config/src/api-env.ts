@@ -105,7 +105,7 @@ export const apiEnvSchema = z
      * apps/api resolves @mentions in-process as it originally did; use it only to
      * roll back off the Kafka pipeline. apps/worker must be set to the same value
      * in the same deploy: a half-flipped state means mentions are silently dropped
-     * or double-handled. See internal-docs/stack/architecture.md.
+     * or double-handled. See documentation/stack/architecture.md.
      */
     MENTION_TRIGGER_SOURCE: z.enum(["inline", "kafka"]).default("kafka"),
     /**
@@ -123,6 +123,11 @@ export const apiEnvSchema = z
     APP_SECRET: optionalString.pipe(z.string().min(32).optional()),
     BETTER_AUTH_URL: z.string().url(),
     WEB_ORIGIN: z.string().url(),
+    /**
+     * Origin of the docs site (apps/docs). Set it to let people sign in there and
+     * send requests from the API reference. Unset means the docs are read-only.
+     */
+    DOCS_ORIGIN: optionalString.pipe(z.string().url().optional()),
     /**
      * Cookie `Domain` for Better Auth when the web app and API share a parent
      * (e.g. `example.com` for app.example.com + api.example.com). Auto-derived
@@ -229,6 +234,13 @@ export const apiEnvSchema = z
   });
 
 export type ApiEnv = z.infer<typeof apiEnvSchema>;
+
+/** Origins allowed to call the API from a browser with the session cookie. */
+export function browserOrigins(
+  env: Pick<ApiEnv, "DOCS_ORIGIN" | "WEB_ORIGIN">
+): string[] {
+  return env.DOCS_ORIGIN ? [env.WEB_ORIGIN, env.DOCS_ORIGIN] : [env.WEB_ORIGIN];
+}
 
 export function claimRequiresVerifiedEmail(env: ApiEnv): boolean {
   return env.MEMBER_CLAIM_REQUIRE_VERIFIED_EMAIL

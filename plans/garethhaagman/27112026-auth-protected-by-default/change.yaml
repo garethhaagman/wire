@@ -1,0 +1,16 @@
+title: Auth protected by default
+date: 2026-11-27
+author: garethhaagman
+type: architectural-decision
+description: Authenticated routes are now the default in the web app. Only `/`, `/login`, and `/signup` stay public. Every other file-based route is wrapped in `RequireSession` in `App`, so a new page cannot ship unsigned-in by accident.
+implementation:
+  - "`apps/web/src/components/auth/public-routes.ts`, explicit allowlist of public path patterns"
+  - "`apps/web/src/components/auth/require-session.tsx`, shared session gate (pending shell → `/login`)"
+  - "`apps/web/src/App.tsx`, wraps non-public routes and `WorkspaceLayout` with `RequireSession`"
+  - "`apps/web/src/routes/workspaces/index.tsx`, removed per-page guard (App owns it now)"
+trade_offs:
+  - chosen: protect-by-default in `App` with a small public allowlist, matches “new routes inherit auth” and keeps login/signup as deliberate exceptions.
+  - rejected: per-route `RequireSession` wrappers, easy to forget on the next page (how `/workspaces` shipped open).
+  - rejected: moving auth into the Vite route codegen, heavier than needed for three public paths and harder to read at the call site.
+user_input:
+  - quote: fix the auth default too with your suggestions

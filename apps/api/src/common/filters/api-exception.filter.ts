@@ -18,7 +18,7 @@ const GENERIC_MESSAGE = "An unexpected error occurred.";
 
 /**
  * Catches every thrown error and maps it to the universal error envelope
- * (internal-docs/api/errors.md). Nothing else in the app should build an error
+ * (documentation/api/errors.md). Nothing else in the app should build an error
  * response body directly.
  */
 @Catch()

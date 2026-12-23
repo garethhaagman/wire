@@ -97,7 +97,7 @@ export async function filterActiveMemberIds(
 
 /**
  * Binds pending invites for this email to the signing-in user (the "claim" step of
- * internal-docs/import/claim-flow.md). Atomic: `user_id is null` in the WHERE means
+ * documentation/import/claim-flow.md). Atomic: `user_id is null` in the WHERE means
  * two concurrent claims can't both win.
  */
 export async function claimInvitesByEmail(

@@ -45,7 +45,7 @@ function parseOrThrow<T>(
 
 /**
  * Org layer lives on `workspaces.ui_config` / `ui_config_locks`, the user layer on
- * `members.ui_config_override` (internal-docs/ui/config-schema.md "Storage").
+ * `members.ui_config_override` (documentation/ui/config-schema.md "Storage").
  * Layers are validated on write and re-validated on read, so a schema change can
  * never make a stored layer crash resolution: an invalid layer is skipped.
  */

@@ -1,9 +1,9 @@
+import { useIcon } from "@wire/ui";
 import { useRef, useState } from "react";
 import { useUploadFile } from "@/features/files/hooks.js";
 import { useCreateMessage } from "@/features/messages/hooks.js";
 import { sendTyping } from "@/features/realtime/api.js";
 import { useWorkspaceShell } from "@/features/workspace-shell/workspace-shell-context.js";
-import { useIcon } from "@/lib/ui-config/icon-pack.js";
 import type { SlotProps } from "../slot-registry.js";
 
 const TYPING_THROTTLE_MS = 3000;

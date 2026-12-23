@@ -1,7 +1,7 @@
 import type { Lock, UiConfig, UiConfigOverride } from "@wire/ui-config";
 
 /**
- * Mirrors internal-docs/ui/config-schema.md. The deep, versioned shape lives
+ * Mirrors documentation/ui/config-schema.md. The deep, versioned shape lives
  * in @wire/ui-config (zod schema + resolver); this file only adds the thin
  * request/response wrappers the HTTP layer needs, following the same split
  * every other resource in this package uses between "domain shape" and

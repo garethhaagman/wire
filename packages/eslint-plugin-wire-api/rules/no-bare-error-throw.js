@@ -8,7 +8,7 @@ const BARE_ERROR_CONSTRUCTORS = new Set(["Error", "TypeError", "RangeError"]);
  * (the filter's @Catch() has no type filter) but always resolves to a generic 500
  * INTERNAL_ERROR, which is almost never what's intended. Throw a NestJS HttpException
  * (NotFoundException, etc.) or @wire's ApiException instead — see
- * internal-docs/api/errors.md.
+ * documentation/api/errors.md.
  *
  * @type {import("eslint").Rule.RuleModule}
  */

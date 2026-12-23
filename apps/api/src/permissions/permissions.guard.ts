@@ -34,7 +34,7 @@ import {
  * `:workspaceId` or the route's @WorkspaceScope), requires an active membership,
  * and derives the CASL role from the member's role; then checks the route's
  * @RequirePermission. A route with no @RequirePermission (and not @Public()) is a
- * configuration bug, not an open route (see internal-docs/api/permissions.md); the
+ * configuration bug, not an open route (see documentation/api/permissions.md); the
  * lint rule is the real enforcement, this guard fails closed as defense in depth.
  *
  * Org-scoped routes (a `:orgId` param or an explicit @OrgScope) additionally

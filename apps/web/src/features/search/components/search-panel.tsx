@@ -1,7 +1,6 @@
-import { EmptyState, Input } from "@wire/ui";
+import { EmptyState, Input, useIcon } from "@wire/ui";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useIcon } from "@/lib/ui-config/icon-pack.js";
 import { useSearch } from "../hooks.js";
 
 const DATE_FORMAT = new Intl.DateTimeFormat(undefined, {

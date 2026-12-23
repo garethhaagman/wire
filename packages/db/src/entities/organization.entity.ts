@@ -7,7 +7,7 @@ import {
 } from "typeorm";
 
 /**
- * Mirrors internal-docs/data-model/data-model.md `organizations` table.
+ * Mirrors documentation/data-model/data-model.md `organizations` table.
  * Used by the TypeORM migration CLI only, runtime queries go through
  * repositories/organizations.ts.
  */

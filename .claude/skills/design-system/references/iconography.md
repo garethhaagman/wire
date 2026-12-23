@@ -8,7 +8,7 @@
 { kind: "lucide" } | { kind: "phosphor" } | { kind: "custom", id, spriteUrl }
 ```
 
-The config only ever says **which pack**; it never bundles icon assets itself. `createIconRegistry(config.theme.iconPack)` (`apps/web/src/lib/ui-config/icon-pack.tsx`) builds the actual `Icon` component the tree calls via `useIcon()`. `custom` resolves to an inline `<svg><use></svg>` against an org's self-hosted sprite sheet: swapping icon sets needs no app rebuild.
+The config only ever says **which pack**; it never bundles icon assets itself. `createIconRegistry(config.theme.iconPack)` (`packages/ui/src/icon-pack.tsx`) builds the actual `Icon` component the tree calls via `useIcon()`. `custom` resolves to an inline `<svg><use></svg>` against an org's self-hosted sprite sheet: swapping icon sets needs no app rebuild.
 
 `apps/web`'s current direct dependency is `lucide-react`, matching `baseUiConfig`'s default (`{ kind: "lucide" }`).
 
@@ -17,7 +17,7 @@ The config only ever says **which pack**; it never bundles icon assets itself. `
 ## Good usage
 
 ```tsx
-import { useIcon } from "@/lib/ui-config/icon-pack.js";
+import { useIcon } from "@wire/ui";
 
 function SendButton() {
   const Icon = useIcon();

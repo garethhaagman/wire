@@ -1,4 +1,4 @@
-/** Mirrors internal-docs/api/events-webhooks.md § Subscriptions */
+/** Mirrors documentation/api/events-webhooks.md § Subscriptions */
 export interface WebhookEndpoint {
   channelFilter: string[] | null;
   createdAt: string;

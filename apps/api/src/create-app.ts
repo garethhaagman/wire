@@ -2,8 +2,8 @@ import "reflect-metadata";
 import { type LoggerService, ValidationPipe } from "@nestjs/common";
 import { NestFactory, Reflector } from "@nestjs/core";
 import type { NestExpressApplication } from "@nestjs/platform-express";
-import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
-import { parseApiEnv } from "@wire/config";
+import { SwaggerModule } from "@nestjs/swagger";
+import { browserOrigins, parseApiEnv } from "@wire/config";
 import { toNodeHandler } from "better-auth/node";
 import { AppModule } from "./app.module.js";
 import type { Auth } from "./auth/auth.config.js";
@@ -11,7 +11,7 @@ import { AUTH_INSTANCE } from "./auth/auth.module.js";
 import { ApiExceptionFilter } from "./common/filters/api-exception.filter.js";
 import { DeprecationHeadersInterceptor } from "./common/interceptors/deprecation-headers.interceptor.js";
 import { ResponseEnvelopeInterceptor } from "./common/interceptors/response-envelope.interceptor.js";
-import { declarePathParameters } from "./common/openapi/declare-path-parameters.js";
+import { buildOpenApiDocument } from "./common/openapi/build-openapi-document.js";
 import { validationExceptionFactory } from "./common/pipes/validation-exception-factory.js";
 
 interface CreateAppOptions {
@@ -39,7 +39,7 @@ export async function createApp(
   }
   app.flushLogs();
 
-  app.enableCors({ origin: env.WEB_ORIGIN, credentials: true });
+  app.enableCors({ origin: browserOrigins(env), credentials: true });
 
   // Better Auth owns raw request/response for its routes; mount before Nest's JSON body
   // parser so the framework doesn't consume the request stream first.
@@ -47,7 +47,7 @@ export async function createApp(
   app.use("/api/auth/*", toNodeHandler(auth));
 
   // Shared API infrastructure: every endpoint gets these for free, per
-  // internal-docs/api/README.md § 13 (build conventions into the framework).
+  // documentation/api/README.md § 13 (build conventions into the framework).
   const reflector = app.get(Reflector);
   app.useGlobalInterceptors(
     new ResponseEnvelopeInterceptor(),
@@ -66,15 +66,7 @@ export async function createApp(
   // Swagger UI is a dev/local convenience, never exposed in production.
   const swaggerEnabled = env.NODE_ENV !== "production";
   if (swaggerEnabled) {
-    const swaggerConfig = new DocumentBuilder()
-      .setTitle("Wire API")
-      .setVersion("0.1.0")
-      .addCookieAuth("better-auth.session_token")
-      .build();
-    const swaggerDocument = declarePathParameters(
-      SwaggerModule.createDocument(app, swaggerConfig)
-    );
-    SwaggerModule.setup("docs", app, swaggerDocument);
+    SwaggerModule.setup("docs", app, buildOpenApiDocument(app));
   }
 
   return app;

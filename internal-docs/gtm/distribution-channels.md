@@ -12,7 +12,7 @@ The single highest-leverage channel available, because it's a product capability
 
 ## 2. Docs-as-product
 
-`api/openapi.yaml` being canonical means a generated, interactive API reference (Stripe/Twilio-style) is nearly free to produce and is often how developers evaluate infra tools before ever talking to anyone. Pair with the generated SDKs ([sdks/](../sdks/)) so "try it" means `npm install @wire/sdk` + a copy-paste snippet, not reading YAML.
+`api/openapi.yaml` being canonical means a generated, interactive API reference (Stripe/Twilio-style) is nearly free to produce and is often how developers evaluate infra tools before ever talking to anyone. Pair with the generated SDKs ([sdks/](../../documentation/sdks)) so "try it" means `npm install @wire/sdk` + a copy-paste snippet, not reading YAML.
 
 ## 3. Open-source surface area
 

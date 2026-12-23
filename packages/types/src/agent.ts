@@ -1,4 +1,4 @@
-/** Mirrors internal-docs/data-model/data-model.md `agents` table */
+/** Mirrors documentation/data-model/data-model.md `agents` table */
 export interface Agent {
   createdAt: string;
   handle: string;
@@ -20,7 +20,7 @@ export interface UpdateAgentRequest {
   status?: "active" | "paused";
 }
 
-/** Mirrors internal-docs/data-model/data-model.md `agent_runs` table */
+/** Mirrors documentation/data-model/data-model.md `agent_runs` table */
 export interface AgentRun {
   agentId: `agt_${string}`;
   /** Retry count from the worker's claim-with-lease loop; not user-facing input. */
@@ -45,7 +45,7 @@ export interface AgentRun {
   workspaceId: string;
 }
 
-/** Mirrors internal-docs/data-model/data-model.md `agent_run_steps` table */
+/** Mirrors documentation/data-model/data-model.md `agent_run_steps` table */
 export interface AgentRunStep {
   createdAt: string;
   data: unknown;

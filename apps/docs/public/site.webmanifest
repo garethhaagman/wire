@@ -1,0 +1,18 @@
+{
+  "name": "Wire docs",
+  "short_name": "Wire docs",
+  "description": "How Wire works, and every endpoint in its API.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a0a0a",
+  "theme_color": "#0a0a0a",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

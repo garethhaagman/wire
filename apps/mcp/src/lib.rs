@@ -1,5 +1,5 @@
 //! Wire's MCP server. Every tool comes from an operation in
-//! `internal-docs/api/openapi.yaml`, turned into an MCP tool by rmcp-openapi:
+//! `documentation/api/openapi.yaml`, turned into an MCP tool by rmcp-openapi:
 //! the tool name is the operation's `operationId`, the description is its
 //! summary, and the input schema is its parameters and request body. Nothing
 //! here defines tools by hand. To add or change a tool, change the API

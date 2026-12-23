@@ -29,7 +29,7 @@ import {
 } from "./dto/webhook-endpoint.dto.js";
 import { WebhooksService } from "./webhooks.service.js";
 
-/** Admin-only: see internal-docs/api/permissions.md, the member role has no
+/** Admin-only: see documentation/api/permissions.md, the member role has no
  * WebhookEndpoint permissions at all. */
 @ApiTags("Webhooks")
 @ApiCookieAuth()

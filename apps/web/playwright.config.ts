@@ -21,7 +21,7 @@ if (existsSync(apiEnvPath)) {
 const APP_URL = process.env.PLAYWRIGHT_APP_URL ?? "http://localhost:5173";
 
 /**
- * Phase 2 of plans/garethhaagman/22122026-e2e-testing-strategy/change.md.
+ * Phase 2 of plans/garethhaagman/22122026-e2e-testing-strategy/design.md.
  * Drives the real apps/web UI against a real running apps/api (started by
  * apps/web/e2e/README.md's setup, same as Phase 1's env, not started by
  * Playwright itself: `webServer` is intentionally unset here, both apps

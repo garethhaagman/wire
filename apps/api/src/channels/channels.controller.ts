@@ -60,15 +60,32 @@ export class ChannelsController {
   })
   @RequirePermission("read", "Channel")
   @ApiQuery({
+    name: "search",
+    required: false,
+    type: String,
+    description: "Only channels whose name contains this text",
+    example: "launch",
+  })
+  @ApiQuery({
     name: "filter[joined]",
     required: false,
-    description: "true = only channels you belong to",
+    type: Boolean,
+    description: "Set to true for only the channels you belong to",
+    example: true,
   })
-  @ApiQuery({ name: "filter[type]", required: false, enum: [...CHANNEL_TYPES] })
+  @ApiQuery({
+    name: "filter[type]",
+    required: false,
+    enum: [...CHANNEL_TYPES],
+    description: "Only channels of this type",
+    example: "public",
+  })
   @ApiQuery({
     name: "filter[archived]",
     required: false,
-    description: "true = include archived channels",
+    type: Boolean,
+    description: "Set to true to include archived channels",
+    example: false,
   })
   @ApiOkResponse({ type: ChannelDto, isArray: true })
   async list(

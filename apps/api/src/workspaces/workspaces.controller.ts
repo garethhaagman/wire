@@ -32,7 +32,7 @@ import {
 import { WorkspacesService } from "./workspaces.service.js";
 
 /**
- * A workspace lives inside an organization (internal-docs/api/auth-tenancy.md:
+ * A workspace lives inside an organization (documentation/api/auth-tenancy.md:
  * Organization -> Workspace -> Channels). Creating one requires an `orgId` the
  * caller is an admin or owner of, enforced in WorkspacesService.
  * Access to a single workspace is gated on membership by PermissionsGuard.

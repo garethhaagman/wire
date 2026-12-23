@@ -17,6 +17,7 @@ import {
   ApiHeader,
   ApiOkResponse,
   ApiOperation,
+  ApiQuery,
   ApiTags,
 } from "@nestjs/swagger";
 import type { Organization, OrgMember, Workspace } from "@wire/types";
@@ -44,7 +45,7 @@ import { OrganizationsService } from "./organizations.service.js";
 
 /**
  * The organization is the tenancy root: it owns workspaces, which own channels and
- * messages (internal-docs/api/auth-tenancy.md). Routes with an `:orgId` param are
+ * messages (documentation/api/auth-tenancy.md). Routes with an `:orgId` param are
  * gated on active org membership by PermissionsGuard; the org-level role checks
  * (admin vs. member) live in OrganizationsService, since CASL derives its role from
  * workspace membership.
@@ -158,6 +159,13 @@ export class OrganizationsController {
       "List the members of the organization, optionally filtered by a search term",
   })
   @RequirePermission("read", "OrgMember")
+  @ApiQuery({
+    name: "search",
+    required: false,
+    type: String,
+    description: "Only members whose name or email contains this text",
+    example: "ada",
+  })
   @ApiOkResponse({ type: OrgMemberDto, isArray: true })
   async listMembers(
     @CurrentOrgActor() actor: OrgActor,

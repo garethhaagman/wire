@@ -1,5 +1,6 @@
 import {
   type ApiEnv,
+  browserOrigins,
   requireEmailVerification,
   resolveAuthCookieDomain,
 } from "@wire/config";
@@ -24,7 +25,7 @@ export function createAuth(env: ApiEnv, pool: Pool, redis?: Redis) {
     database: pool,
     secret: env.BETTER_AUTH_SECRET,
     baseURL: env.BETTER_AUTH_URL,
-    trustedOrigins: [env.WEB_ORIGIN],
+    trustedOrigins: browserOrigins(env),
     emailAndPassword: {
       enabled: true,
       requireEmailVerification: verifyEmail,

@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { UiConfigResource } from "@wire/types";
+import { applyTheme, createIconRegistry, IconRegistryProvider } from "@wire/ui";
 import type { ThemeMode, UiConfig, UiConfigOverride } from "@wire/ui-config";
 import { baseUiConfig } from "@wire/ui-config";
 import type { ReactNode } from "react";
@@ -12,8 +13,6 @@ import {
 } from "react";
 import { apiFetch } from "@/lib/api-client.js";
 import { queryKeys } from "@/lib/query-keys.js";
-import { applyTheme } from "./apply-theme.js";
-import { createIconRegistry, IconRegistryProvider } from "./icon-pack.js";
 
 const THEME_MODE_STORAGE_KEY = "wire:theme-mode";
 
@@ -34,10 +33,10 @@ const UiConfigContext = createContext<UiConfigContextValue | null>(null);
 
 /**
  * Fetches the server-resolved config (base+org+user already merged, per
- * internal-docs/ui/config-schema.md "Resolution happens on the server") for
+ * documentation/ui/config-schema.md "Resolution happens on the server") for
  * the active workspace and applies it. Renders children immediately against
  * `baseUiConfig` while the fetch is in flight (see
- * internal-docs/ui/theming-and-layout.md "No flash, no blank state"): the
+ * documentation/ui/theming-and-layout.md "No flash, no blank state"): the
  * shell is never unstyled, it just re-themes once the real config lands.
  */
 export function UiConfigProvider({

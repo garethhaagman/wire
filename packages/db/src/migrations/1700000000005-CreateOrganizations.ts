@@ -2,7 +2,7 @@ import type { MigrationInterface, QueryRunner } from "typeorm";
 
 /**
  * Introduces the Organization as the real tenancy parent of Workspace
- * (internal-docs/api/auth-tenancy.md: Organization -> Workspace -> Channels).
+ * (documentation/api/auth-tenancy.md: Organization -> Workspace -> Channels).
  *
  * Before this migration `workspaces.org_id` was a loose text column holding the
  * creating user's id (a documented skeleton-scope simplification). Wire is

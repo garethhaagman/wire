@@ -1,7 +1,7 @@
 .DEFAULT_GOAL := help
 COMPOSE := docker compose
 DOCKER_STACK := $(COMPOSE) --profile docker
-ENV_DIRS := apps/api apps/web apps/mcp apps/worker packages/db
+ENV_DIRS := apps/api apps/web apps/docs apps/mcp apps/worker packages/db
 
 .PHONY: help setup env dev dev-api dev-web dev-docs dev-mcp dev-storybook dev-worker \
 	db db-down migrate seed clean \
@@ -28,7 +28,7 @@ dev: env db migrate seed ## Start Postgres + Redis, migrate, seed, then api + we
 	@echo "  web           http://localhost:5173"
 	@echo "  api           http://localhost:3001"
 	@echo "  api docs      http://localhost:3001/docs"
-	@echo "  markdown docs http://localhost:3000"
+	@echo "  docs site     http://localhost:3000"
 	@echo "  storybook     http://localhost:6006"
 	@echo "  mcp (http)    http://127.0.0.1:3002/mcp"
 	@echo ""
@@ -40,7 +40,7 @@ dev-api: env db ## Run only the API (plus Postgres + Redis)
 dev-web: env ## Run only the web app
 	bun run dev:web
 
-dev-docs: ## Run only the docs viewer
+dev-docs: env ## Run only the docs site (documentation + API reference)
 	bun run dev:docs
 
 dev-mcp: env ## Run only the MCP server (expects the API at WIRE_API_URL)
@@ -105,7 +105,7 @@ docker-up: ## Build and start postgres, redis, api, web, docs all in Docker
 	@echo ""
 	@echo "  web           http://localhost:5173"
 	@echo "  api           http://localhost:3001"
-	@echo "  markdown docs http://localhost:3000"
+	@echo "  docs site     http://localhost:3000"
 
 docker-down: ## Stop and remove all containers
 	$(DOCKER_STACK) down

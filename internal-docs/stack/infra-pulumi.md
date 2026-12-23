@@ -25,7 +25,7 @@ infra/
 └── package.json
 ```
 
-This is the target layout. Built so far: `network.ts`, `postgres.ts`, `redis.ts` (no volume, reconstructible state only, see [self-hosting.md](./self-hosting.md)), `apiService.ts`, `webService.ts` and `docsService.ts`, plus a one-shot migrate container in `index.ts`. Postgres and Redis have healthchecks and are waited on; the api starts only after migrations exit. Not yet built: `objectStore.ts`, `queue.ts` (the queue is just Postgres tables, created by migrations), `workerService.ts`, `mcpService.ts`.
+This is the target layout. Built so far: `network.ts`, `postgres.ts`, `redis.ts` (no volume, reconstructible state only, see [self-hosting.md](../../documentation/stack/self-hosting.md)), `apiService.ts`, `webService.ts` and `docsService.ts`, plus a one-shot migrate container in `index.ts`. Postgres and Redis have healthchecks and are waited on; the api starts only after migrations exit. Not yet built: `objectStore.ts`, `queue.ts` (the queue is just Postgres tables, created by migrations), `workerService.ts`, `mcpService.ts`.
 
 `apps/worker` itself now exists and runs in local dev (Docker Compose, `make kafka-up` + `make dev-worker`; see `stack/architecture.md` and `infra/kafka/README.md`), but `workerService.ts` (the Pulumi component that would provision it, plus Kafka and Kafka Connect/Debezium, for a real deployment) is still unbuilt. Don't read the worker's existence in `apps/worker` as implying the production provisioning story is done; it isn't.
 
@@ -50,4 +50,4 @@ Default target is **Docker Compose for single-node / small deployments**, with a
 
 ## Multi-tenancy note
 
-For the hosted-by-Wire offering (if one exists alongside self-hosted, see [pricing/packaging.md](../pricing/packaging.md)), each workspace is a row, not a separate stack: Pulumi provisions the _platform_, not per-customer infrastructure. Self-hosting customers get their own full Pulumi stack per [self-hosting.md](./self-hosting.md). Don't conflate the two deployment models when sizing `infra/` components.
+For the hosted-by-Wire offering (if one exists alongside self-hosted, see [pricing/packaging.md](../pricing/packaging.md)), each workspace is a row, not a separate stack: Pulumi provisions the _platform_, not per-customer infrastructure. Self-hosting customers get their own full Pulumi stack per [self-hosting.md](../../documentation/stack/self-hosting.md). Don't conflate the two deployment models when sizing `infra/` components.

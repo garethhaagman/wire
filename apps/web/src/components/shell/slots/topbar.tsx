@@ -1,6 +1,6 @@
+import { useIcon } from "@wire/ui";
 import { useChannel } from "@/features/channels/hooks.js";
 import { useWorkspaceShell } from "@/features/workspace-shell/workspace-shell-context.js";
-import { useIcon } from "@/lib/ui-config/icon-pack.js";
 import type { SlotProps } from "../slot-registry.js";
 
 export function TopbarDefault(_props: SlotProps): React.JSX.Element {

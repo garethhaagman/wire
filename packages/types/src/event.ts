@@ -1,5 +1,5 @@
 /**
- * Async event envelope: internal-docs/api/events-webhooks.md. Durable events are
+ * Async event envelope: documentation/api/events-webhooks.md. Durable events are
  * written to the outbox in the same transaction as the change they describe, then
  * delivered over SSE and webhooks (at-least-once: dedupe on `id`).
  */

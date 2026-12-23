@@ -255,7 +255,7 @@ export async function deactivateOrgMember(
 
 /**
  * Binds pending org invites for this email to the signing-in user, the org-level
- * equivalent of claimInvitesByEmail (internal-docs/import/claim-flow.md). Atomic:
+ * equivalent of claimInvitesByEmail (documentation/import/claim-flow.md). Atomic:
  * `user_id is null` in the WHERE means two concurrent claims can't both win.
  */
 export async function claimOrgInvitesByEmail(

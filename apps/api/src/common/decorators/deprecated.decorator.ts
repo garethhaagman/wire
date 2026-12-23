@@ -15,7 +15,7 @@ export interface DeprecationMetadata {
 /**
  * Marks a route as deprecated. The deprecation-headers interceptor reads this
  * metadata and sets Deprecation/Sunset/Link on every response from the route;
- * RFC 9745 / RFC 8594, see internal-docs/api/versioning.md.
+ * RFC 9745 / RFC 8594, see documentation/api/versioning.md.
  *
  * Usage: @Deprecated({ since: 1798761600, sunset: "2027-06-30", migrationUrl: "https://docs.wire.example/migrations/v1-workspaces" })
  */

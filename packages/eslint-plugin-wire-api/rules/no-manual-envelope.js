@@ -5,7 +5,7 @@ const ENVELOPE_KEYS = new Set(["success", "data", "error", "meta"]);
 /**
  * Controllers/services must never hand-build the {success, data, error, meta}
  * envelope — that's the job of ResponseEnvelopeInterceptor and ApiExceptionFilter
- * alone (internal-docs/api/README.md § 13: build conventions into the framework,
+ * alone (documentation/api/README.md § 13: build conventions into the framework,
  * not into every handler). A handler returning an object shaped like the envelope
  * gets double-wrapped by the interceptor, corrupting the response.
  *

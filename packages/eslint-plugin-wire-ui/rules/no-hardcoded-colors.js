@@ -17,7 +17,7 @@ const CSS_COLOR_VALUE =
  * Every color must come from the theme tokens (`bg-primary`, `text-muted-foreground`,
  * `var(--border)`), which applyTheme() fills from the resolved UiConfig. A hardcoded
  * palette class or color literal silently ignores an org's or user's theme — see
- * internal-docs/ui/theming-and-layout.md "How resolution becomes pixels".
+ * documentation/ui/theming-and-layout.md "How resolution becomes pixels".
  *
  * Flags Tailwind palette/arbitrary color utilities in any string, and color literals
  * in JSX `style={{ ... }}` objects.
@@ -34,9 +34,9 @@ export default {
     schema: [],
     messages: {
       tailwindColor:
-        "'{{value}}' hardcodes a color and ignores the org/user theme. Use a theme token utility (bg-primary, text-muted-foreground, border-border, ...) — see internal-docs/ui/theming-and-layout.md.",
+        "'{{value}}' hardcodes a color and ignores the org/user theme. Use a theme token utility (bg-primary, text-muted-foreground, border-border, ...) — see documentation/ui/theming-and-layout.md.",
       styleColor:
-        "Inline style color '{{value}}' ignores the org/user theme. Use a theme token (var(--primary)) or a Tailwind token utility instead — see internal-docs/ui/theming-and-layout.md.",
+        "Inline style color '{{value}}' ignores the org/user theme. Use a theme token (var(--primary)) or a Tailwind token utility instead — see documentation/ui/theming-and-layout.md.",
     },
   },
   create(context) {

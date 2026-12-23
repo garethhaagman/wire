@@ -10,12 +10,16 @@ import {
 } from "class-validator";
 
 /**
- * Shared query params for every collection endpoint: internal-docs/api/pagination.md.
+ * Shared query params for every collection endpoint: documentation/api/pagination.md.
  * filter[field]=value params are read directly off the raw query object via
  * parseFilterQuery(req.query), not off this DTO's `filter` property, but `filter`
  * still has to be declared here so the global ValidationPipe's forbidNonWhitelisted
  * doesn't reject it as an unrecognized field; its keys are dynamic per endpoint and
  * can't be given individual DTO properties.
+ *
+ * Every endpoint accepts `sort`, `search` and `filter`, but most ignore them, so
+ * they are left out of the spec here. An endpoint that reads one declares it with
+ * `@ApiQuery`, which keeps the spec to options that do something.
  */
 export class PaginationQueryDto {
   @ApiPropertyOptional({ minimum: 1, default: 1, example: 1 })
@@ -33,26 +37,14 @@ export class PaginationQueryDto {
   @Max(100)
   per_page?: number = 20;
 
-  @ApiPropertyOptional({
-    description: "Field to sort by; prefix with - for descending",
-    example: "-createdAt",
-  })
   @IsOptional()
   @IsString()
   sort?: string;
 
-  @ApiPropertyOptional({ example: "launch" })
   @IsOptional()
   @IsString()
   search?: string;
 
-  @ApiPropertyOptional({
-    type: "object",
-    additionalProperties: { type: "string" },
-    example: { type: "public", joined: "true" },
-    description:
-      "Dynamic filter[field]=value params, see each endpoint's own @ApiQuery filter[...] entries for the fields it supports.",
-  })
   @IsOptional()
   @IsObject()
   filter?: Record<string, string>;

@@ -50,7 +50,7 @@ function toStringArray(
  * either close the socket (1008, before any data is sent) or attach it to
  * RealtimeService exactly like the SSE route does. All ACL/audience/replay
  * logic stays in RealtimeService; this file only does the connection lifecycle
- * and auth for this one transport. See internal-docs/api/events-webhooks.md.
+ * and auth for this one transport. See documentation/api/events-webhooks.md.
  *
  * Connect with ?workspaceId=<id>&after_seq=<seq>&types=a,b&channel_ids=c,d
  */

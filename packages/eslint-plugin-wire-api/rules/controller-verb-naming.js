@@ -1,7 +1,7 @@
 // @ts-check
 
 /**
- * Allowed method-name patterns per HTTP verb, per internal-docs/api/README.md §3-4
+ * Allowed method-name patterns per HTTP verb, per documentation/api/README.md §3-4
  * (nouns not verbs in URLs; consistent handler naming so the pattern is predictable
  * across every resource). Controllers should read as "list/get/create/update/remove",
  * never "getUsers"/"createUser"-style RPC naming leaking into the handler itself.

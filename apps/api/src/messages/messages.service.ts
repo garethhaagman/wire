@@ -155,7 +155,7 @@ export class MessagesService {
     // "kafka" (the default): apps/worker resolves mentions itself, consuming this
     // same message.created/thread.reply event off Kafka via Debezium CDC on the
     // events outbox, so this path stays off; see
-    // internal-docs/stack/architecture.md. "inline" is the legacy/rollback mode
+    // documentation/stack/architecture.md. "inline" is the legacy/rollback mode
     // and must be set on apps/worker too in the same deploy; a half-flipped state
     // means mentions are dropped or double-handled.
     if (this.env.MENTION_TRIGGER_SOURCE === "inline") {

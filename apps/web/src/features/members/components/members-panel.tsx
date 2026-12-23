@@ -8,10 +8,10 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  useIcon,
 } from "@wire/ui";
 import { useState } from "react";
 import { COMPACT_CONTROL_WIDTH_CLASS } from "@/components/shell/shell-layout.js";
-import { useIcon } from "@/lib/ui-config/icon-pack.js";
 import {
   useCreateMember,
   useMembers,

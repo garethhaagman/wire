@@ -81,24 +81,30 @@ export class UpdateMemberRequestDto implements UpdateMemberRequest {
 }
 
 export class MemberPreferencesDto implements MemberPreferences {
-  @ApiProperty({ type: [String] })
+  @ApiProperty({ type: [String], example: ["ch_01jd5x0k8f3v8q2m7n4r6t9w1y"] })
   starredChannelIds!: string[];
 
-  @ApiProperty({ type: [String] })
+  @ApiProperty({ type: [String], example: ["ch_01jd5x0k8f3v8q2m7n4r6t9w1y"] })
   mutedChannelIds!: string[];
 }
 
 export class UpdateMemberPreferencesRequestDto
   implements UpdateMemberPreferencesRequest
 {
-  @ApiPropertyOptional({ type: [String] })
+  @ApiPropertyOptional({
+    type: [String],
+    example: ["ch_01jd5x0k8f3v8q2m7n4r6t9w1y"],
+  })
   @IsOptional()
   @IsArray()
   @ArrayMaxSize(500)
   @IsString({ each: true })
   starredChannelIds?: string[];
 
-  @ApiPropertyOptional({ type: [String] })
+  @ApiPropertyOptional({
+    type: [String],
+    example: ["ch_01jd5x0k8f3v8q2m7n4r6t9w1y"],
+  })
   @IsOptional()
   @IsArray()
   @ArrayMaxSize(500)

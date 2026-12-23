@@ -1,0 +1,31 @@
+title: Comprehensive end-to-end testing strategy
+date: 2026-12-22
+author: garethhaagman
+type: architectural-decision
+description: |-
+  Wire had no end-to-end tests. CI never ran a real Postgres, Redis, Kafka, and Debezium together, and never drove the web UI in a browser. This plan adds composable e2e fixtures, a coverage rubric, a scenario catalog, and a four-phase rollout. Phases 1 and 2 are built and green. Phases 3 and 4 are deferred.
+implementation:
+  - "`apps/api/e2e/`, Phase 1 API e2e: `support/`, `fixtures/`, and `scenarios/`, with 82 scenarios across seven area shards in `.github/workflows/ci.yml`, run against real Postgres, Redis, and Kafka."
+  - "`apps/web/e2e/`, Phase 2 Playwright e2e: 4 specs drive the real web UI against a running API, reusing the Phase 1 fixtures for data setup."
+  - "`apps/api/e2e/support/boot-nest-app.ts`, decorator-bearing Nest boot code split out of `environment.ts` so Playwright's loader can import the fixtures."
+  - "`apps/web/src/features/channels/components/channel-view.tsx`, fixed an infinite render loop that Playwright found in shipping code."
+  - "`apps/api/package.json` and `apps/web/package.json`, pinned `better-auth` to `1.2.12`, the last release on `zod@^3`."
+  - Phase 3 (import correctness) waits for an import pipeline to exist. Phase 4 (load testing) is manual-trigger only and out of the initial scope.
+trade_offs:
+  - chosen: Layered async fixture functions built with direct repository calls, so each test pays only for the preconditions it needs while the path under test still goes through HTTP.
+  - rejected: One "seed everything" fixture. Every test would pay for the full setup, and readers could not tell what a test depends on.
+  - rejected: A fixture DI framework. Bun test has none built in, so it would be a bespoke layer for little gain over plain functions.
+  - chosen: A few long-lived stacks, one per CI shard, with each test creating its own tenant.
+  - rejected: A fresh Postgres, Kafka, and Debezium stack per test. Connector registration takes seconds, which would dominate CI time.
+  - chosen: Area-based CI shards, each its own parallel job, so Kafka scenarios never gate the Postgres-only majority.
+  - rejected: One serial `e2e` job, or sharding by file, which would make every shard pay for the slowest dependency.
+  - chosen: Import correctness as its own path-filtered workflow, and load testing as a `workflow_dispatch`-only workflow.
+  - rejected: Folding import tests into the Phase 1 matrix, or running load tests on every PR or nightly.
+user_input:
+  - note: The user asked for a plan that reflects "a real system" rather than generic e2e advice. These quotes shaped the CI sharding and the layered fixtures.
+  - quote: seeding a test environment consider which tests can be run in parallel so that the ci time is not super slow
+  - quote: there will be many others... sections of the e2e test that are common like auth, which is required by many tests
+  - note: A follow-up round added the phasing and widened the scope.
+  - quote: are there other key areas here which are not covered in the plan? big product gaps or things which should be end to end tested i havent included yet?
+  - quote: i thinnk we can also have playwright e2e and those other things include this in the plan make this comprehensive. phase this though.
+  - quote: we dont need load testing to be run on every pr but manually and we dont need it initially, the inital scope can be the first pr wit ha separate load testing pr and import test being a separate ci to make sure that always works etc

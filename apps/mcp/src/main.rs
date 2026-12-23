@@ -94,7 +94,7 @@ fn check() -> Result<()> {
     let committed = std::fs::read_to_string(SNAPSHOT_PATH).unwrap_or_default();
     if committed != tools_snapshot()? {
         bail!(
-            "tools.snapshot.json is out of date with internal-docs/api/openapi.yaml; run `make mcp-generate`"
+            "tools.snapshot.json is out of date with documentation/api/openapi.yaml; run `make mcp-generate`"
         );
     }
     println!("tools.snapshot.json matches the OpenAPI spec");

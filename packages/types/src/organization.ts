@@ -1,7 +1,7 @@
 /**
- * Mirrors internal-docs/data-model/data-model.md `organizations` table.
+ * Mirrors documentation/data-model/data-model.md `organizations` table.
  * The Organization is the billing/SSO tenant that contains workspaces
- * (internal-docs/api/auth-tenancy.md). Billing and SSO fields are deliberately
+ * (documentation/api/auth-tenancy.md). Billing and SSO fields are deliberately
  * absent: the entity exists to own workspaces, the commercial surface is future scope.
  */
 export interface Organization {

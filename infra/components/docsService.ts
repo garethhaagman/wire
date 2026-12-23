@@ -3,6 +3,7 @@ import * as docker from "@pulumi/docker";
 import type * as pulumi from "@pulumi/pulumi";
 
 export interface DocsServiceArgs {
+  apiUrl: pulumi.Input<string>;
   networkName: pulumi.Input<string>;
   port: pulumi.Input<number>;
 }
@@ -17,6 +18,7 @@ export function createDocsService(
     build: {
       context: repoRoot,
       dockerfile: path.join(repoRoot, "apps/docs/Dockerfile"),
+      args: { VITE_API_URL: args.apiUrl },
     },
     imageName: `${name}-docs:local`,
   });

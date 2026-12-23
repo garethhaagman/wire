@@ -3,7 +3,7 @@
 # docker-compose.yml). Garage is an Apache-2.0 S3-compatible object store used
 # as the local stand-in for S3Adapter (apps/api/src/files/storage/s3-adapter.ts)
 # instead of MinIO, whose server/console releases moved behind AGPLv3 licensing
-# — see internal-docs/product discussion.
+# — see documentation/product discussion.
 #
 # rpc_secret/admin_token below are placeholders — Garage requires rpc_secret to
 # be real 32-byte hex (64 chars) before it will even start; generate your own

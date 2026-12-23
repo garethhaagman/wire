@@ -1,4 +1,4 @@
-/** Mirrors internal-docs/product/02-core-concepts.md § Reaction, pin, bookmark */
+/** Mirrors documentation/product/02-core-concepts.md § Reaction, pin, bookmark */
 export interface Pin {
   channelId: string;
   createdAt: string;
