@@ -25,6 +25,12 @@ const MODEL_CALL_TIMEOUT_MS = 120 * 1000;
 /** Low: unlike a webhook retry, a stale agent reply days later is actively confusing in a live channel. */
 const MAX_ATTEMPTS = 3;
 const GIVE_UP_AFTER_MS = 30 * 60_000;
+/**
+ * agent_runs.error is returned by the API and carried on agent.run.completed events,
+ * so it only ever holds text we wrote (internal-docs/api/errors.md). The real cause
+ * is logged here in the worker.
+ */
+const RUN_FAILED_MESSAGE = "The agent run failed and will not be retried.";
 
 /**
  * Claim-with-lease executor for agent_runs, modeled on
@@ -175,13 +181,16 @@ export class AgentRunExecutor {
     run: AgentRun,
     err: unknown
   ): Promise<void> {
-    const message = err instanceof Error ? err.message : "Unknown model error.";
     const age = Date.now() - new Date(run.createdAt).getTime();
     if (run.attempts >= MAX_ATTEMPTS || age > GIVE_UP_AFTER_MS) {
+      console.error(
+        `agent run ${run.id} failed permanently (attempt ${run.attempts}/${MAX_ATTEMPTS})`,
+        err
+      );
       const failed = await failAgentRun(this.db, {
         id: run.id,
         lockedBy: this.lockedBy,
-        error: message,
+        error: RUN_FAILED_MESSAGE,
       });
       if (failed) {
         await appendEvents(this.db, [

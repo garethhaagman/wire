@@ -36,6 +36,7 @@
         "better-auth": "^1.1.16",
         "class-transformer": "^0.5.1",
         "class-validator": "^0.14.1",
+        "helmet": "^8.0.0",
         "ioredis": "^5.4.2",
         "pg": "^8.13.1",
         "reflect-metadata": "^0.2.2",
@@ -48,6 +49,7 @@
       "devDependencies": {
         "@nestjs/cli": "^10.4.9",
         "@nestjs/schematics": "^10.2.3",
+        "@types/bun": "^1.1.14",
         "@types/express": "^5.0.0",
         "@types/node": "^22.10.2",
         "@types/ws": "^8.18.2",
@@ -168,6 +170,7 @@
       "name": "@wire/eslint-plugin-wire-api",
       "version": "0.1.0",
       "devDependencies": {
+        "@typescript-eslint/parser": "^8.18.0",
         "eslint": "^9.17.0",
       },
     },
@@ -1712,6 +1715,8 @@
     "has-tostringtag": ["has-tostringtag@1.0.2", "", { "dependencies": { "has-symbols": "^1.0.3" } }, "sha512-NqADB8VjPFLM2V0VvHUewwwsw0ZWBaIdgo+ieHtK3hasLz4qeCRjYcqfB6AQrBggRKppKF8L52/VqdVsO47Dlw=="],
 
     "hasown": ["hasown@2.0.4", "", { "dependencies": { "function-bind": "^1.1.2" } }, "sha512-T2UbfbBEF32wiepXIsMlTW9+dDYC6wMh/t/vYA4tuOMKqWz/n3vr1NFSxQiyP+zk2mXsoMA/i/7qV6LKut1t1A=="],
+
+    "helmet": ["helmet@8.3.1", "", {}, "sha512-lanF8Fty4Q28Mg8A6FVPhBTgtEb+grzFhwLyc2VzWqHUN7/i1BAeObw7ChDB4aN+hSQJmF+w+53wYpuEV851lg=="],
 
     "help-me": ["help-me@5.0.0", "", {}, "sha512-7xgomUX6ADmcYzFik0HzAxh/73YlKR9bmFzf51CZwR+b6YtzU2m0u49hQCqV6SvlqIqsaxovfwdvbnsw3b/zpg=="],
 

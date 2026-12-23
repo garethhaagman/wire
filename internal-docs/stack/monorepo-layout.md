@@ -6,7 +6,7 @@
 - **Build orchestration**: Turborepo (task graph, local cache only, no vendor remote cache, keeping "no managed services" true).
 - **TypeScript**: `strict: true` plus `exactOptionalPropertyTypes`, shared via `tsconfig.base.json`; each package runs `tsc --noEmit`.
 - **Lint/format**: [Ultracite](https://www.ultracite.ai) (Biome) at the root for generic lint + format, plus a separate ESLint pass scoped to the repo's own rule plugins (`@wire/eslint-plugin-wire-api`, `@wire/eslint-plugin-wire-ui`) for Wire-specific/architectural rules Biome can't express, knip for unused files/exports.
-- **Testing**: `bun test` (currently only `packages/ui-config`). A contract suite that replays `openapi.yaml` against the running `api` is still planned (ties into [sdks/](../sdks/) drift checks).
+- **Testing**: `bun test` (currently `apps/api`, `packages/ui-config`, and `packages/eslint-plugin-wire-api`). A contract suite that replays `openapi.yaml` against the running `api` is still planned (ties into [sdks/](../sdks/) drift checks).
 
 ## Directory structure
 

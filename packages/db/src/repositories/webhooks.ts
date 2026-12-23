@@ -203,6 +203,13 @@ export async function completeDelivery(
   );
 }
 
+/**
+ * `input.error` is the raw delivery failure (a fetch/TLS/DNS error, or the
+ * receiving endpoint's own response text) and is never surfaced over HTTP: there
+ * is no WebhookDelivery read path today, and if one is added, it must select
+ * specific columns rather than `select *`, and its DTO/type must not include
+ * `last_error` (internal-docs/api/errors.md "Never return raw error messages").
+ */
 export async function failDelivery(
   db: Queryable,
   input: {

@@ -6,7 +6,7 @@ description: >-
   surface. Also use when asked about Wire's API conventions, response envelope,
   error codes, pagination, headers, OpenAPI spec generation, request logging,
   OpenTelemetry, or the local Grafana stack.
-version: "1.7.0"
+version: "1.8.0"
 ---
 
 # Wire API design
@@ -187,6 +187,6 @@ Enforced by `wire-api/require-api-property-example` on every `src/**/dto/*.dto.t
 
 ## Lint enforcement
 
-`@wire/eslint-plugin-wire-api` (`packages/eslint-plugin-wire-api/`) enforces several of the above automatically on every `apps/api` file: `require-api-response` (every HTTP-decorated handler needs an `@Api*Response` decorator, this is what makes the generated spec complete), `require-permission` (every HTTP-decorated handler needs `@RequirePermission` or `@Public()`), `controller-verb-naming`, `no-bare-error-throw`, `no-manual-envelope`, `no-numeric-id`, `require-api-property-example` (every `@ApiProperty`/`@ApiPropertyOptional` in `src/**/dto/*.dto.ts` needs an `example`, `enum`, `oneOf`, or concrete `type`, see "DTO examples" above), `no-em-dash-in-api-description` (no em dash in any OpenAPI-facing `description` string), `no-console-logging` (use Nest Logger / `@wire/observability`, request logs are automatic), and `no-manual-observability` (no per-route logging/tracing interceptors or DIY OTEL SDK). Run `bun run lint` before considering an endpoint done.
+`@wire/eslint-plugin-wire-api` (`packages/eslint-plugin-wire-api/`) enforces several of the above automatically on every `apps/api` file: `require-api-response` (every HTTP-decorated handler needs an `@Api*Response` decorator, this is what makes the generated spec complete), `require-permission` (every HTTP-decorated handler needs `@RequirePermission` or `@Public()`), `controller-verb-naming`, `no-bare-error-throw`, `no-caught-error-in-exception` (no caught error's text in an exception's message or `details`, see "Never return raw error messages" above), `no-manual-envelope`, `no-numeric-id`, `require-api-property-example` (every `@ApiProperty`/`@ApiPropertyOptional` in `src/**/dto/*.dto.ts` needs an `example`, `enum`, `oneOf`, or concrete `type`, see "DTO examples" above), `no-em-dash-in-api-description` (no em dash in any OpenAPI-facing `description` string), `no-console-logging` (use Nest Logger / `@wire/observability`, request logs are automatic), and `no-manual-observability` (no per-route logging/tracing interceptors or DIY OTEL SDK). Run `bun run lint` before considering an endpoint done.
 
 This custom plugin exists specifically because **[Ultracite](https://www.ultracite.ai)/Biome** (the fast first-pass linter+formatter, config at root `biome.jsonc`) can't load custom plugins, it covers generic correctness/style rules only. ESLint + `@wire/eslint-plugin-wire-api` (via `bun run lint:wire-rules`) is where anything Wire-specific lives. `bun run lint` runs both (Biome first, since it's near-instant, then the wire-rules ESLint pass).

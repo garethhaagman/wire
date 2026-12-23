@@ -29,7 +29,9 @@ Defined as `ApiErrorCode` in `@wire/types` (`packages/types/src/envelope.ts`); a
 
 `error.message` and `details[].message` are authored text only. Internal error text (exception messages and stacks, database/Redis errors, third-party response bodies, SQL, file paths) is logged server-side and never sent to the client. Raw messages leak implementation details (schema, infrastructure, dependency versions) and become an accidental contract that SDKs start matching on.
 
-The filter enforces the 5xx half of this: anything that isn't an `ApiException` and has a 5xx status (a bare `Error`, an unexpected library exception, or a Nest/library `HttpException`) is returned as `INTERNAL_ERROR` / `"An unexpected error occurred."`, with the full error logged against the request's `X-Request-ID`. For 4xx, the rule is on the code author: catch expected failures where they happen (e.g. `isUniqueViolation(err, "UQ_…")` → `ResourceConflictException("…already exists.")`), and never interpolate a caught error into the message.
+The filter enforces the 5xx half of this: anything that isn't an `ApiException` and has a 5xx status (a bare `Error`, an unexpected library exception, or a Nest/library `HttpException`) is returned as `INTERNAL_ERROR` / `"An unexpected error occurred."`, with the full error logged against the request's `X-Request-ID`. For 4xx, the rule is on the code author: catch expected failures where they happen (e.g. `isUniqueViolation(err, "UQ_…")` → `ResourceConflictException("…already exists.")`), and never interpolate a caught error into the message. `wire-api/no-caught-error-in-exception` lints for this in both `catch (err)` and `.catch((err) => ...)`, though it can't follow a value through a helper function.
+
+Errors stored for later follow the same rule. For example, `agent_runs.error` holds a fixed message and the worker logs the real cause.
 
 ## Validation errors
 

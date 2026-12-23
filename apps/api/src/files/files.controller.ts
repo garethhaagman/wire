@@ -193,6 +193,9 @@ export class FilesController {
     if (!this.localDisk.verifyToken(key, token)) {
       throw new NotFoundException("Invalid or expired download URL.");
     }
+    // Helmet defaults to same-origin, which would stop the web app (another origin)
+    // from embedding these files. The signed token above is the access control.
+    res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
     const stream = createReadStream(this.localDisk.resolveKey(key));
     stream.on("error", () => res.status(404).end());
     stream.pipe(res);

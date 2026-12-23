@@ -81,6 +81,8 @@ Workspace member roles `owner` and `admin` map to the CASL `admin` role; `member
 
 CASL answers "may this role do this kind of thing"; per-row rules (own message, channel membership, last owner) live in the services. On top of both, `ChannelAccessService` enforces channel visibility: public channels are readable by any non-guest member, private/dm/group_dm channels (and everything, for guests) require channel membership, and an invisible channel is a 404, never a 403.
 
+Agent runs follow the channel they belong to, because a run's prompt and output quote it. Starting a run with a `channelId` needs write access to that channel, and reading runs only returns those in channels the caller can read. Runs with no channel are visible to any member who can read agents.
+
 ### Two decisions worth calling out
 
 - **Audit events are member-readable.** The obvious default ("audit logs are admin-only") was considered and explicitly rejected for this product: any authenticated workspace member can read the workspace's audit trail. If this guide is ever used as a template elsewhere, don't assume this default carries over; it was a deliberate call here.

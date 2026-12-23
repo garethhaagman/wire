@@ -156,34 +156,66 @@ export async function updateAgentRun(
   return rows[0] ? toAgentRun(rows[0]) : null;
 }
 
-export async function findAgentRun(
+/** The workspace member a run is being read on behalf of. */
+export interface AgentRunViewer {
+  /** Guests only see channels they belong to, public ones included. */
+  isGuest: boolean;
+  memberId: string;
+}
+
+/**
+ * Channel ACL for reading runs, the same rule listEventsAfter applies to events. A
+ * run's prompt and output quote the channel it belongs to, so it is only visible to
+ * members who can read that channel. Runs with no channel are workspace-level.
+ * Expects $3 = viewer member id and $4 = viewer is a guest.
+ */
+const VISIBLE_TO_VIEWER = `(
+  r.channel_id is null
+  or exists (select 1 from channel_members cm where cm.channel_id = r.channel_id and cm.member_id = $3)
+  or (not $4::boolean and exists (select 1 from channels c where c.id = r.channel_id and c.type = 'public'))
+)`;
+
+/** Null when the run doesn't exist or belongs to a channel the viewer can't read. */
+export async function findAgentRunForViewer(
   db: Queryable,
   workspaceId: string,
-  id: string
+  id: string,
+  viewer: AgentRunViewer
 ): Promise<AgentRun | null> {
   const { rows } = await db.query<AgentRunRow>(
-    "select * from agent_runs where workspace_id = $1 and id = $2",
-    [workspaceId, id]
+    `select r.* from agent_runs r
+     where r.workspace_id = $1 and r.id = $2 and ${VISIBLE_TO_VIEWER}`,
+    [workspaceId, id, viewer.memberId, viewer.isGuest]
   );
   return rows[0] ? toAgentRun(rows[0]) : null;
 }
 
-export async function listAgentRunsForAgent(
+export async function listAgentRunsForViewer(
   db: Queryable,
-  workspaceId: string,
-  agentId: string,
-  page: number,
-  perPage: number
+  input: {
+    agentId: string;
+    page: number;
+    perPage: number;
+    viewer: AgentRunViewer;
+    workspaceId: string;
+  }
 ): Promise<{ items: AgentRun[]; total: number }> {
+  const where = `r.workspace_id = $1 and r.agent_id = $2 and ${VISIBLE_TO_VIEWER}`;
+  const params = [
+    input.workspaceId,
+    input.agentId,
+    input.viewer.memberId,
+    input.viewer.isGuest,
+  ];
   const [rows, count] = await Promise.all([
     db.query<AgentRunRow>(
-      `select * from agent_runs where workspace_id = $1 and agent_id = $2
-       order by created_at desc limit $3 offset $4`,
-      [workspaceId, agentId, perPage, (page - 1) * perPage]
+      `select r.* from agent_runs r where ${where}
+       order by r.created_at desc limit $5 offset $6`,
+      [...params, input.perPage, (input.page - 1) * input.perPage]
     ),
     db.query<{ total: number }>(
-      "select count(*)::int as total from agent_runs where workspace_id = $1 and agent_id = $2",
-      [workspaceId, agentId]
+      `select count(*)::int as total from agent_runs r where ${where}`,
+      params
     ),
   ]);
   return { items: rows.rows.map(toAgentRun), total: count.rows[0]?.total ?? 0 };

@@ -16,12 +16,14 @@ import {
   ApiTags,
 } from "@nestjs/swagger";
 import {
+  type AgentRunViewer,
   Database,
-  findAgentRun,
+  findAgentRunForViewer,
   listAgentRunSteps,
-  listAgentRunsForAgent,
+  listAgentRunsForViewer,
 } from "@wire/db";
 import type { AgentRun } from "@wire/types";
+import { ChannelAccessService } from "../channels/channel-access.service.js";
 import { PaginatedResult } from "../common/dto/paginated-result.js";
 import { buildPaginationMeta } from "../common/dto/pagination-meta.js";
 import { PaginationQueryDto } from "../common/dto/pagination-query.dto.js";
@@ -35,9 +37,18 @@ import {
   CreateAgentRunRequestDto,
 } from "./dto/agent.dto.js";
 
+function viewerFrom(actor: WorkspaceActor): AgentRunViewer {
+  return {
+    memberId: actor.member.id,
+    isGuest: actor.member.role === "guest",
+  };
+}
+
 /**
  * Nested one level under /agents/:id so a run always resolves through its owning
- * agent (and that agent's existence/ACL) first: see AgentsService.getById.
+ * agent (and that agent's existence/ACL) first: see AgentsService.getById. Reads are
+ * also limited to runs whose channel the caller can read, since a run's prompt and
+ * output quote that channel.
  */
 @ApiTags("Agents")
 @ApiCookieAuth()
@@ -46,7 +57,8 @@ export class AgentRunsController {
   constructor(
     @Inject(Database) private readonly db: Database,
     private readonly agents: AgentsService,
-    private readonly runner: AgentRunnerService
+    private readonly runner: AgentRunnerService,
+    private readonly channelAccess: ChannelAccessService
   ) {}
 
   @Post()
@@ -63,6 +75,13 @@ export class AgentRunsController {
     @Body() body: CreateAgentRunRequestDto
   ): Promise<AgentRun> {
     const agent = await this.agents.getById(actor, agentId);
+    if (body.channelId) {
+      // Posting the agent's reply is equivalent to the triggering actor posting it
+      // themselves: require the same write access MessagesService.post enforces for
+      // humans, so a run can't be used to inject a message into a channel the caller
+      // can't see or write to (e.g. a private channel/DM they aren't a member of).
+      await this.channelAccess.writable(actor, body.channelId);
+    }
     return this.runner.trigger({
       workspaceId: actor.workspaceId,
       agent,
@@ -86,13 +105,13 @@ export class AgentRunsController {
     await this.agents.getById(actor, agentId);
     const page = query.page ?? 1;
     const perPage = query.per_page ?? 20;
-    const { items, total } = await listAgentRunsForAgent(
-      this.db,
-      actor.workspaceId,
+    const { items, total } = await listAgentRunsForViewer(this.db, {
+      workspaceId: actor.workspaceId,
       agentId,
+      viewer: viewerFrom(actor),
       page,
-      perPage
-    );
+      perPage,
+    });
     return new PaginatedResult(
       items,
       buildPaginationMeta(page, perPage, total)
@@ -112,7 +131,12 @@ export class AgentRunsController {
     @Param("runId") runId: string
   ): Promise<AgentRunWithStepsDto> {
     await this.agents.getById(actor, agentId);
-    const run = await findAgentRun(this.db, actor.workspaceId, runId);
+    const run = await findAgentRunForViewer(
+      this.db,
+      actor.workspaceId,
+      runId,
+      viewerFrom(actor)
+    );
     if (!run || run.agentId !== agentId) {
       throw new NotFoundException(`No run with id ${runId}`);
     }

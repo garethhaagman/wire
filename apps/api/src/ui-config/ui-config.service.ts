@@ -17,30 +17,27 @@ import {
   type UiConfigOverride,
   uiConfigOverrideSchema,
 } from "@wire/ui-config";
-import { ZodError } from "zod";
+import type { ZodType, ZodTypeDef } from "zod";
 import { ValidationException } from "../common/errors/api-exception.js";
 import type { WorkspaceActor } from "../permissions/actor.js";
 
 function parseOrThrow<T>(
-  schema: { parse: (input: unknown) => T },
+  schema: ZodType<T, ZodTypeDef, unknown>,
   input: unknown
 ): T {
-  try {
-    return schema.parse(input);
-  } catch (err) {
-    if (err instanceof ZodError) {
-      const validationException = new ValidationException(
-        err.issues.map((issue) => ({
-          field: issue.path.join("."),
-          code: issue.code.toUpperCase(),
-          message: issue.message,
-        }))
-      );
-      validationException.cause = err;
-      throw validationException;
-    }
-    throw err;
+  const result = schema.safeParse(input);
+  if (result.success) {
+    return result.data;
   }
+  const validationException = new ValidationException(
+    result.error.issues.map((issue) => ({
+      field: issue.path.join("."),
+      code: issue.code.toUpperCase(),
+      message: issue.message,
+    }))
+  );
+  validationException.cause = result.error;
+  throw validationException;
 }
 
 /**

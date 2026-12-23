@@ -5,6 +5,7 @@ import type { NestExpressApplication } from "@nestjs/platform-express";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import { parseApiEnv } from "@wire/config";
 import { toNodeHandler } from "better-auth/node";
+import helmet from "helmet";
 import { AppModule } from "./app.module.js";
 import type { Auth } from "./auth/auth.config.js";
 import { AUTH_INSTANCE } from "./auth/auth.module.js";
@@ -41,6 +42,13 @@ export async function createApp(
 
   app.enableCors({ origin: env.WEB_ORIGIN, credentials: true });
 
+  // Swagger UI is a dev/local convenience, never exposed in production.
+  const swaggerEnabled = env.NODE_ENV !== "production";
+
+  // Helmet's default CSP blocks Swagger UI's inline scripts, so it is only off where
+  // Swagger is served. HSTS, nosniff, frameguard, etc. apply everywhere.
+  app.use(helmet({ contentSecurityPolicy: !swaggerEnabled }));
+
   // Better Auth owns raw request/response for its routes; mount before Nest's JSON body
   // parser so the framework doesn't consume the request stream first.
   const auth = app.get<Auth>(AUTH_INSTANCE);
@@ -63,8 +71,6 @@ export async function createApp(
     })
   );
 
-  // Swagger UI is a dev/local convenience, never exposed in production.
-  const swaggerEnabled = env.NODE_ENV !== "production";
   if (swaggerEnabled) {
     const swaggerConfig = new DocumentBuilder()
       .setTitle("Wire API")
