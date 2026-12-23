@@ -17,6 +17,8 @@
     "src",
     "vite.config.ts",
     "vite-plugin-content.ts",
-    "vite-plugin-content.test.ts"
+    "vite-plugin-content.test.ts",
+    "vite-plugin-seo.ts",
+    "vite-plugin-seo.test.ts"
   ]
 }

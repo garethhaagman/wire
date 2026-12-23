@@ -14,6 +14,7 @@ import { filterNavSections } from "@/lib/nav.js";
 import type { ApiOperation } from "@/lib/openapi.js";
 import { filterApiGroups, operationPath } from "@/lib/openapi.js";
 import { MethodBadge } from "./method-badge.js";
+import { LoadingSpinner } from "./page-states.js";
 
 const isTypingTarget = (target: EventTarget | null): boolean =>
   target instanceof HTMLElement &&
@@ -81,7 +82,7 @@ const SearchResults = ({
         </SpotlightGroup>
       ) : null}
       {sections.length > 0 ? (
-        <SpotlightGroup title="Internal docs">
+        <SpotlightGroup title="Documentation">
           {sections.flatMap((section) =>
             section.items.map(({ label, path }) => (
               <SpotlightResult
@@ -109,7 +110,7 @@ const SearchResults = ({
         </SpotlightGroup>
       ) : null}
       {spec.isPending || changelog.isPending ? (
-        <SpotlightMessage>Loading…</SpotlightMessage>
+        <LoadingSpinner className="py-6" />
       ) : null}
       {spec.isError || changelog.isError ? (
         <SpotlightMessage>

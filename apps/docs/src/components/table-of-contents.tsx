@@ -74,7 +74,7 @@ export const TableOfContents = ({
                 "hover:text-foreground focus-visible:ring-ring -ml-px block border-l py-1 text-[0.8125rem] leading-5 focus-visible:ring-2 focus-visible:outline-none",
                 isNested ? "pl-6" : "pl-3",
                 id === activeId
-                  ? "border-foreground text-foreground font-medium"
+                  ? "border-primary text-foreground font-medium"
                   : "text-muted-foreground border-transparent"
               )}
               to={`#${id}`}

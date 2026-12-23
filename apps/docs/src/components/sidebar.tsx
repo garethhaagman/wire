@@ -92,7 +92,7 @@ export const SidebarLink = ({
         className={cn(
           ROW_CLASSES,
           isActive
-            ? "bg-accent text-accent-foreground font-medium"
+            ? "bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary font-medium"
             : "text-muted-foreground"
         )}
         ref={linkRef}
@@ -103,13 +103,3 @@ export const SidebarLink = ({
     </li>
   );
 };
-
-export const SidebarMessage = ({
-  children,
-}: {
-  children: ReactNode;
-}): React.JSX.Element => (
-  <p className="text-muted-foreground px-2 text-xs" role="status">
-    {children}
-  </p>
-);

@@ -75,7 +75,9 @@ const OperationExamples = ({
           language="json"
           title={
             <>
-              <Badge variant="secondary">{response.status}</Badge>
+              <Badge className="rounded-md" variant="secondary">
+                {response.status}
+              </Badge>
               Response
             </>
           }
@@ -97,7 +99,7 @@ const ErrorsSection = ({
           className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 px-4 py-3"
           key={status}
         >
-          <Badge className="w-10" variant="destructive">
+          <Badge className="w-10 rounded-md" variant="destructive">
             {status}
           </Badge>
           <code className="font-mono text-sm font-medium break-words">
@@ -152,7 +154,11 @@ const OperationReference = ({
 
       {responses.map((response) => (
         <OperationSection
-          badge={<Badge variant="secondary">{response.status}</Badge>}
+          badge={
+            <Badge className="rounded-md" variant="secondary">
+              {response.status}
+            </Badge>
+          }
           key={response.status}
           title="Response"
         >
@@ -194,6 +200,12 @@ const EndpointBar = ({
   const isSendable = responses.some((response) => response.schema);
   return (
     <>
+      {requiresAuth ? (
+        <p className="text-muted-foreground mb-2 flex items-center gap-1.5 text-xs font-medium [&_svg]:size-3.5">
+          <Icon name="lock" />
+          Requires authentication
+        </p>
+      ) : null}
       <div className="border-border bg-card flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border p-2 pl-3">
         <MethodBadge method={method} />
         <code className="min-w-0 flex-1 basis-48 font-mono text-sm break-all">
@@ -205,10 +217,6 @@ const EndpointBar = ({
           <RequestDialog apiUrl={API_URL} operation={operation} spec={spec} />
         ) : null}
       </div>
-      <p className="text-muted-foreground mt-2 flex items-center gap-1.5 text-xs [&_svg]:size-3">
-        {requiresAuth ? <Icon name="lock" /> : null}
-        {requiresAuth ? "Requires sign-in" : "No sign-in needed"}
-      </p>
     </>
   );
 };

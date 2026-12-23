@@ -8,21 +8,14 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
   getInitials,
 } from "@wire/ui";
-import { THEME_MODE_LABELS } from "@wire/ui-config";
 import { signOut, useSession } from "@/lib/auth-client.js";
 import { queryKeys } from "@/lib/query-keys.js";
-import type { ThemeMode } from "@/lib/theme.js";
-import { setThemeMode, useIsDark } from "@/lib/theme.js";
+import { AppearanceMenu, AppearanceMenuItems } from "./appearance-menu.js";
 import { SignInDialog } from "./sign-in-dialog.js";
-import { ThemeToggle } from "./theme-toggle.js";
-
-const MODES: ThemeMode[] = ["light", "dark"];
 
 interface AccountUser {
   email: string;
@@ -37,20 +30,19 @@ const AccountMenu = ({
   onLogOut: () => Promise<void>;
   user: AccountUser;
 }): React.JSX.Element => {
-  const isDark = useIsDark();
   const displayName = name || email;
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button
           aria-label="Account menu"
-          className="size-8 rounded-full p-0"
+          className="group size-8 rounded-full p-0 focus-visible:ring-0 focus-visible:ring-offset-0"
           size="sm"
           variant="ghost"
         >
           <Avatar className="size-8">
             {image ? <AvatarImage alt="" src={image} /> : null}
-            <AvatarFallback className="text-xs">
+            <AvatarFallback className="bg-primary/15 text-primary group-hover:bg-primary/25 group-focus-visible:bg-primary/25 group-data-[state=open]:bg-primary/25 text-xs font-medium">
               {getInitials(displayName)}
             </AvatarFallback>
           </Avatar>
@@ -64,18 +56,7 @@ const AccountMenu = ({
           {name ? <span className="truncate font-normal">{email}</span> : null}
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuLabel>Appearance</DropdownMenuLabel>
-        <DropdownMenuRadioGroup value={isDark ? "dark" : "light"}>
-          {MODES.map((mode) => (
-            <DropdownMenuRadioItem
-              key={mode}
-              onSelect={() => setThemeMode(mode)}
-              value={mode}
-            >
-              {THEME_MODE_LABELS[mode]}
-            </DropdownMenuRadioItem>
-          ))}
-        </DropdownMenuRadioGroup>
+        <AppearanceMenuItems />
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => void onLogOut()}>
           Log out
@@ -100,7 +81,7 @@ export const AccountControls = (): React.JSX.Element | null => {
             Sign in
           </Button>
         </SignInDialog>
-        <ThemeToggle />
+        <AppearanceMenu />
       </>
     );
   }

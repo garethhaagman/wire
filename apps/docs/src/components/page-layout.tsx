@@ -1,6 +1,9 @@
 import type { ReactNode } from "react";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
+import { useLocation } from "react-router-dom";
+import { bodyOf, summaryOf } from "@/lib/markdown-text.js";
 import type { AdjacentPages } from "@/lib/nav.js";
+import { setPageMeta } from "@/lib/page-meta.js";
 import { PageFooter, PageTopBar } from "./page-chrome.js";
 import { TableOfContents } from "./table-of-contents.js";
 
@@ -37,6 +40,12 @@ export const PageLayout = ({
   trail: { label: string; path?: string }[];
 }): React.JSX.Element => {
   const contentRef = useRef<HTMLDivElement>(null);
+  const { pathname } = useLocation();
+  const summary = description || summaryOf(bodyOf(markdown)) || title;
+
+  useEffect(() => {
+    setPageMeta({ description: summary, path: pathname, title });
+  }, [pathname, summary, title]);
   return (
     <div className="mx-auto w-full max-w-3xl xl:max-w-none">
       <PageTopBar markdown={markdown} markdownUrl={markdownUrl} trail={trail} />

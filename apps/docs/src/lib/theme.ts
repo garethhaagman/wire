@@ -1,19 +1,49 @@
 import { applyTheme } from "@wire/ui";
-import { baseUiConfig } from "@wire/ui-config";
+import type { AccentPresetId, UiConfig } from "@wire/ui-config";
+import {
+  ACCENT_PRESETS,
+  baseUiConfig,
+  isAccentPresetId,
+} from "@wire/ui-config";
 import { useSyncExternalStore } from "react";
 
 export type ThemeMode = "dark" | "light";
 
-const STORAGE_KEY = "wire-docs:theme:v1";
+/** What is applied: a chosen mode, or the shipped default, which can follow the system. */
+type AppliedMode = UiConfig["theme"]["mode"];
+
+const MODE_KEY = "wire-docs:theme:v1";
+const ACCENT_KEY = "wire-docs:accent:v1";
+const DEFAULT_ACCENT: AccentPresetId = "neutral";
 const listeners = new Set<() => void>();
 
-const savedMode = (): ThemeMode | undefined => {
+const readStorage = (key: string): string | null => {
   try {
-    const value = localStorage.getItem(STORAGE_KEY);
-    return value === "dark" || value === "light" ? value : undefined;
+    return localStorage.getItem(key);
   } catch {
-    // Storage can be blocked. The shipped default still applies.
+    // Storage can be blocked. The shipped default then applies.
+    return null;
   }
+};
+
+const writeStorage = (key: string, value: string): void => {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // The choice then lasts until the page is reloaded.
+  }
+};
+
+const savedMode = (): AppliedMode => {
+  const value = readStorage(MODE_KEY);
+  return value === "dark" || value === "light"
+    ? value
+    : baseUiConfig.theme.mode;
+};
+
+const savedAccent = (): AccentPresetId => {
+  const value = readStorage(ACCENT_KEY);
+  return isAccentPresetId(value) ? value : DEFAULT_ACCENT;
 };
 
 const isDark = (): boolean =>
@@ -24,22 +54,35 @@ const subscribe = (listener: () => void): (() => void) => {
   return () => listeners.delete(listener);
 };
 
-/** Applies the shipped theme in the reader's saved mode, or its default one. */
-export const applySavedTheme = (): void => {
-  const mode = savedMode() ?? baseUiConfig.theme.mode;
-  applyTheme({ ...baseUiConfig, theme: { ...baseUiConfig.theme, mode } });
-};
-
-export const setThemeMode = (mode: ThemeMode): void => {
-  try {
-    localStorage.setItem(STORAGE_KEY, mode);
-  } catch {
-    // The choice then lasts until the page is reloaded.
-  }
-  applyTheme({ ...baseUiConfig, theme: { ...baseUiConfig.theme, mode } });
+const apply = (mode: AppliedMode, accent: AccentPresetId): void => {
+  const { theme } = baseUiConfig;
+  applyTheme({
+    ...baseUiConfig,
+    theme: {
+      ...theme,
+      colors: { ...theme.colors, ...ACCENT_PRESETS[accent].colors },
+      mode,
+    },
+  });
   for (const listener of listeners) {
     listener();
   }
 };
 
+/** Applies the shipped theme with the reader's saved mode and accent. */
+export const applySavedTheme = (): void => apply(savedMode(), savedAccent());
+
+export const setThemeMode = (mode: ThemeMode): void => {
+  writeStorage(MODE_KEY, mode);
+  apply(mode, savedAccent());
+};
+
+export const setAccent = (accent: AccentPresetId): void => {
+  writeStorage(ACCENT_KEY, accent);
+  apply(savedMode(), accent);
+};
+
 export const useIsDark = (): boolean => useSyncExternalStore(subscribe, isDark);
+
+export const useAccent = (): AccentPresetId =>
+  useSyncExternalStore(subscribe, savedAccent);

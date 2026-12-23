@@ -19,6 +19,9 @@ export function toCssVariables(config: UiConfig): {
     keyof ColorRoles,
     ColorRoles[keyof ColorRoles],
   ][]) {
+    if (!pair) {
+      continue;
+    }
     const varName = colorRoleVarName(role);
     light[varName] = pair.light;
     dark[varName] = pair.dark ?? pair.light;

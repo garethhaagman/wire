@@ -1,11 +1,7 @@
 import { groupByMonth } from "@/lib/changelog.js";
 import { useChangelog } from "@/lib/content-queries.js";
-import {
-  Sidebar,
-  SidebarLink,
-  SidebarMessage,
-  SidebarSection,
-} from "./sidebar.js";
+import { LoadingSpinner } from "./page-states.js";
+import { Sidebar, SidebarLink, SidebarSection } from "./sidebar.js";
 
 export const ChangelogSidebar = (): React.JSX.Element => {
   const { data: entries, isPending } = useChangelog();
@@ -23,7 +19,7 @@ export const ChangelogSidebar = (): React.JSX.Element => {
           ))}
         </SidebarSection>
       ))}
-      {isPending ? <SidebarMessage>Loading…</SidebarMessage> : null}
+      {isPending ? <LoadingSpinner className="py-6" /> : null}
     </Sidebar>
   );
 };

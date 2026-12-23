@@ -45,7 +45,9 @@ export type IconName =
   | "archive"
   | "sun"
   | "moon"
-  | "github";
+  | "github"
+  | "external-link"
+  | "menu";
 
 /** Lucide dropped brand logos, so this is its last GitHub mark, drawn in the same style. */
 const GithubIcon = Lucide.createLucideIcon("Github", [
@@ -92,6 +94,8 @@ const lucideIcons: Record<IconName, LucideIcon> = {
   sun: Lucide.Sun,
   moon: Lucide.Moon,
   github: GithubIcon,
+  "external-link": Lucide.ExternalLink,
+  menu: Lucide.Menu,
 };
 
 export const ICON_NAMES = Object.keys(lucideIcons) as IconName[];

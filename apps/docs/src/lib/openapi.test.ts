@@ -80,6 +80,9 @@ describe("schemas", () => {
     expect(describeType({ type: "array", items: messageRef })).toBe(
       "Message[]"
     );
+    expect(
+      describeType({ $ref: "#/components/schemas/ChannelDto", nullable: true })
+    ).toBe("Channel | null");
     expect(describeType({ type: "string", nullable: true })).toBe(
       "string | null"
     );

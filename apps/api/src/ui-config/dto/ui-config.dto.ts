@@ -227,6 +227,48 @@ export class ColorRolesDto implements ColorRoles {
     example: { light: "#151514", dark: "#ecebe8" },
   })
   cardForeground!: ColorModePair;
+
+  @ApiProperty({
+    type: () => ColorModePairDto,
+    required: false,
+    example: { light: "#1f7a3d", dark: "#5cc98a" },
+  })
+  success?: ColorModePair;
+
+  @ApiProperty({
+    type: () => ColorModePairDto,
+    required: false,
+    example: { light: "#ffffff", dark: "#0d0d0c" },
+  })
+  successForeground?: ColorModePair;
+
+  @ApiProperty({
+    type: () => ColorModePairDto,
+    required: false,
+    example: { light: "#9a5a00", dark: "#e8b04a" },
+  })
+  warning?: ColorModePair;
+
+  @ApiProperty({
+    type: () => ColorModePairDto,
+    required: false,
+    example: { light: "#ffffff", dark: "#0d0d0c" },
+  })
+  warningForeground?: ColorModePair;
+
+  @ApiProperty({
+    type: () => ColorModePairDto,
+    required: false,
+    example: { light: "#2058c9", dark: "#6ea0f5" },
+  })
+  info?: ColorModePair;
+
+  @ApiProperty({
+    type: () => ColorModePairDto,
+    required: false,
+    example: { light: "#ffffff", dark: "#0d0d0c" },
+  })
+  infoForeground?: ColorModePair;
 }
 
 /**

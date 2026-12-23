@@ -1,3 +1,4 @@
+export * from "./accent-presets.js";
 export * from "./base-config.js";
 export * from "./extensions.js";
 export * from "./locks.js";

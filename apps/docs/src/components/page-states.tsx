@@ -1,10 +1,42 @@
-import { Button, EmptyState } from "@wire/ui";
+import { Button, cn, EmptyState, useIcon } from "@wire/ui";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
+/** Most content arrives within this, so a fast load never flashes a spinner. */
+const SPINNER_DELAY_MS = 300;
+
+/** A spinning loader that only appears once loading has taken a moment. */
+export const LoadingSpinner = ({
+  className,
+}: {
+  className?: string;
+}): React.JSX.Element => {
+  const Icon = useIcon();
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setIsVisible(true), SPINNER_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  return (
+    <div
+      className={cn("text-muted-foreground flex justify-center", className)}
+      role="status"
+    >
+      {isVisible ? (
+        <Icon
+          className="size-5 animate-spin motion-reduce:animate-none"
+          name="loader"
+        />
+      ) : null}
+      <span className="sr-only">Loading</span>
+    </div>
+  );
+};
+
 export const PageLoading = (): React.JSX.Element => (
-  <p className="text-muted-foreground text-sm" role="status">
-    Loading…
-  </p>
+  <LoadingSpinner className="items-center py-32" />
 );
 
 export const PageError = ({

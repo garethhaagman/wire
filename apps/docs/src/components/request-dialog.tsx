@@ -23,13 +23,15 @@ import { SignInDialog } from "./sign-in-dialog.js";
 
 const ResultView = ({ result }: { result: ApiResult }): React.JSX.Element => (
   <CodeBlock
-    className="max-h-96"
     code={result.body || "(empty body)"}
     hasLineNumbers={result.isJson}
     language={result.isJson ? "json" : "text"}
     title={
       <>
-        <Badge variant={result.isOk ? "secondary" : "destructive"}>
+        <Badge
+          className="rounded-md"
+          variant={result.isOk ? "secondary" : "destructive"}
+        >
           {result.status}
         </Badge>
         <span className="text-muted-foreground">{result.durationMs} ms</span>
@@ -63,36 +65,48 @@ const RequestForm = ({
   };
 
   return (
-    <form className="flex min-w-0 flex-col gap-4" onSubmit={handleSubmit}>
-      <p className="flex items-center gap-2">
-        <MethodBadge method={operation.method} />
-        <code className="min-w-0 font-mono text-xs break-all">
-          {fillPath(operation.path, pathValues)}
-        </code>
-      </p>
-      {fields.map((field) => (
-        <RequestFieldControl
-          field={field}
-          key={field.key}
-          onChange={(value) => setValue(field, value)}
-          options={options[field.key] ?? []}
-          value={values[field.key] ?? ""}
-        />
-      ))}
-      {problem ? (
-        <p className="text-destructive text-sm" role="alert">
-          {problem}
-        </p>
-      ) : null}
-      <Button
-        className="self-start"
-        disabled={form.isSending || form.isRefreshing}
-        type="submit"
-        variant={operation.method === "delete" ? "destructive" : "default"}
+    <div className="grid min-h-0 flex-1 overflow-y-auto lg:grid-cols-2 lg:overflow-hidden">
+      <form
+        className="flex min-w-0 flex-col gap-4 p-6 lg:overflow-y-auto"
+        onSubmit={handleSubmit}
       >
-        {form.isSending ? "Sending" : `Send ${operation.method.toUpperCase()}`}
-      </Button>
-      <div aria-live="polite" className="min-w-0">
+        <p className="flex items-center gap-2">
+          <MethodBadge method={operation.method} />
+          <code className="min-w-0 font-mono text-xs break-all">
+            {fillPath(operation.path, pathValues)}
+          </code>
+        </p>
+        {fields.map((field) => (
+          <RequestFieldControl
+            field={field}
+            key={field.key}
+            onChange={(value) => setValue(field, value)}
+            options={options[field.key] ?? []}
+            value={values[field.key] ?? ""}
+          />
+        ))}
+        {problem ? (
+          <p className="text-destructive text-sm" role="alert">
+            {problem}
+          </p>
+        ) : null}
+        <Button
+          className="self-start"
+          disabled={form.isSending || form.isRefreshing}
+          type="submit"
+          variant={operation.method === "delete" ? "destructive" : "default"}
+        >
+          {form.isSending
+            ? "Sending"
+            : `Send ${operation.method.toUpperCase()}`}
+        </Button>
+      </form>
+      <section
+        aria-label="Response"
+        aria-live="polite"
+        className="border-border bg-background flex min-w-0 flex-col gap-3 border-t p-6 lg:overflow-y-auto lg:border-t-0 lg:border-l"
+      >
+        <h3 className="text-sm font-medium">Response</h3>
         {form.hasNoResponse ? (
           <p className="text-destructive text-sm">
             No response from {apiUrl}. Check that the API is running and that
@@ -100,8 +114,13 @@ const RequestForm = ({
           </p>
         ) : null}
         {result ? <ResultView result={result} /> : null}
-      </div>
-    </form>
+        {result || form.hasNoResponse ? null : (
+          <p className="text-muted-foreground text-sm">
+            Send the request to see the response here.
+          </p>
+        )}
+      </section>
+    </div>
   );
 };
 
@@ -135,8 +154,8 @@ export const RequestDialog = ({
           Try it
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-2xl grid-cols-[minmax(0,1fr)] overflow-y-auto">
-        <DialogHeader>
+      <DialogContent className="inset-0 flex h-dvh max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-none border-0 p-0">
+        <DialogHeader className="border-border border-b px-6 py-4 pr-14">
           <DialogTitle>{operation.title}</DialogTitle>
           <DialogDescription>
             Runs on {apiUrl} with your account and its real data.

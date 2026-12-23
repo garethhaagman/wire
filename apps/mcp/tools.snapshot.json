@@ -4721,6 +4721,70 @@
                                     "dark": "#ecebe8"
                                   }
                                 },
+                                "info": {
+                                  "type": [
+                                    "object",
+                                    "null"
+                                  ],
+                                  "properties": {
+                                    "dark": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "description": "Falls back to `light` when unset.",
+                                      "example": "#ecebe8"
+                                    },
+                                    "light": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "description": "Any valid CSS color (hex, rgb(), oklch(), ...).",
+                                      "example": "#151514"
+                                    }
+                                  },
+                                  "required": [
+                                    "light"
+                                  ],
+                                  "additionalProperties": true,
+                                  "example": {
+                                    "light": "#2058c9",
+                                    "dark": "#6ea0f5"
+                                  }
+                                },
+                                "infoForeground": {
+                                  "type": [
+                                    "object",
+                                    "null"
+                                  ],
+                                  "properties": {
+                                    "dark": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "description": "Falls back to `light` when unset.",
+                                      "example": "#ecebe8"
+                                    },
+                                    "light": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "description": "Any valid CSS color (hex, rgb(), oklch(), ...).",
+                                      "example": "#151514"
+                                    }
+                                  },
+                                  "required": [
+                                    "light"
+                                  ],
+                                  "additionalProperties": true,
+                                  "example": {
+                                    "light": "#ffffff",
+                                    "dark": "#0d0d0c"
+                                  }
+                                },
                                 "muted": {
                                   "type": [
                                     "object",
@@ -4943,6 +5007,134 @@
                                   "example": {
                                     "light": "#151514",
                                     "dark": "#ecebe8"
+                                  }
+                                },
+                                "success": {
+                                  "type": [
+                                    "object",
+                                    "null"
+                                  ],
+                                  "properties": {
+                                    "dark": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "description": "Falls back to `light` when unset.",
+                                      "example": "#ecebe8"
+                                    },
+                                    "light": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "description": "Any valid CSS color (hex, rgb(), oklch(), ...).",
+                                      "example": "#151514"
+                                    }
+                                  },
+                                  "required": [
+                                    "light"
+                                  ],
+                                  "additionalProperties": true,
+                                  "example": {
+                                    "light": "#1f7a3d",
+                                    "dark": "#5cc98a"
+                                  }
+                                },
+                                "successForeground": {
+                                  "type": [
+                                    "object",
+                                    "null"
+                                  ],
+                                  "properties": {
+                                    "dark": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "description": "Falls back to `light` when unset.",
+                                      "example": "#ecebe8"
+                                    },
+                                    "light": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "description": "Any valid CSS color (hex, rgb(), oklch(), ...).",
+                                      "example": "#151514"
+                                    }
+                                  },
+                                  "required": [
+                                    "light"
+                                  ],
+                                  "additionalProperties": true,
+                                  "example": {
+                                    "light": "#ffffff",
+                                    "dark": "#0d0d0c"
+                                  }
+                                },
+                                "warning": {
+                                  "type": [
+                                    "object",
+                                    "null"
+                                  ],
+                                  "properties": {
+                                    "dark": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "description": "Falls back to `light` when unset.",
+                                      "example": "#ecebe8"
+                                    },
+                                    "light": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "description": "Any valid CSS color (hex, rgb(), oklch(), ...).",
+                                      "example": "#151514"
+                                    }
+                                  },
+                                  "required": [
+                                    "light"
+                                  ],
+                                  "additionalProperties": true,
+                                  "example": {
+                                    "light": "#9a5a00",
+                                    "dark": "#e8b04a"
+                                  }
+                                },
+                                "warningForeground": {
+                                  "type": [
+                                    "object",
+                                    "null"
+                                  ],
+                                  "properties": {
+                                    "dark": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "description": "Falls back to `light` when unset.",
+                                      "example": "#ecebe8"
+                                    },
+                                    "light": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "description": "Any valid CSS color (hex, rgb(), oklch(), ...).",
+                                      "example": "#151514"
+                                    }
+                                  },
+                                  "required": [
+                                    "light"
+                                  ],
+                                  "additionalProperties": true,
+                                  "example": {
+                                    "light": "#ffffff",
+                                    "dark": "#0d0d0c"
                                   }
                                 }
                               },
@@ -13231,6 +13423,70 @@
                                     "dark": "#ecebe8"
                                   }
                                 },
+                                "info": {
+                                  "type": [
+                                    "object",
+                                    "null"
+                                  ],
+                                  "properties": {
+                                    "dark": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "description": "Falls back to `light` when unset.",
+                                      "example": "#ecebe8"
+                                    },
+                                    "light": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "description": "Any valid CSS color (hex, rgb(), oklch(), ...).",
+                                      "example": "#151514"
+                                    }
+                                  },
+                                  "required": [
+                                    "light"
+                                  ],
+                                  "additionalProperties": true,
+                                  "example": {
+                                    "light": "#2058c9",
+                                    "dark": "#6ea0f5"
+                                  }
+                                },
+                                "infoForeground": {
+                                  "type": [
+                                    "object",
+                                    "null"
+                                  ],
+                                  "properties": {
+                                    "dark": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "description": "Falls back to `light` when unset.",
+                                      "example": "#ecebe8"
+                                    },
+                                    "light": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "description": "Any valid CSS color (hex, rgb(), oklch(), ...).",
+                                      "example": "#151514"
+                                    }
+                                  },
+                                  "required": [
+                                    "light"
+                                  ],
+                                  "additionalProperties": true,
+                                  "example": {
+                                    "light": "#ffffff",
+                                    "dark": "#0d0d0c"
+                                  }
+                                },
                                 "muted": {
                                   "type": [
                                     "object",
@@ -13453,6 +13709,134 @@
                                   "example": {
                                     "light": "#151514",
                                     "dark": "#ecebe8"
+                                  }
+                                },
+                                "success": {
+                                  "type": [
+                                    "object",
+                                    "null"
+                                  ],
+                                  "properties": {
+                                    "dark": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "description": "Falls back to `light` when unset.",
+                                      "example": "#ecebe8"
+                                    },
+                                    "light": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "description": "Any valid CSS color (hex, rgb(), oklch(), ...).",
+                                      "example": "#151514"
+                                    }
+                                  },
+                                  "required": [
+                                    "light"
+                                  ],
+                                  "additionalProperties": true,
+                                  "example": {
+                                    "light": "#1f7a3d",
+                                    "dark": "#5cc98a"
+                                  }
+                                },
+                                "successForeground": {
+                                  "type": [
+                                    "object",
+                                    "null"
+                                  ],
+                                  "properties": {
+                                    "dark": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "description": "Falls back to `light` when unset.",
+                                      "example": "#ecebe8"
+                                    },
+                                    "light": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "description": "Any valid CSS color (hex, rgb(), oklch(), ...).",
+                                      "example": "#151514"
+                                    }
+                                  },
+                                  "required": [
+                                    "light"
+                                  ],
+                                  "additionalProperties": true,
+                                  "example": {
+                                    "light": "#ffffff",
+                                    "dark": "#0d0d0c"
+                                  }
+                                },
+                                "warning": {
+                                  "type": [
+                                    "object",
+                                    "null"
+                                  ],
+                                  "properties": {
+                                    "dark": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "description": "Falls back to `light` when unset.",
+                                      "example": "#ecebe8"
+                                    },
+                                    "light": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "description": "Any valid CSS color (hex, rgb(), oklch(), ...).",
+                                      "example": "#151514"
+                                    }
+                                  },
+                                  "required": [
+                                    "light"
+                                  ],
+                                  "additionalProperties": true,
+                                  "example": {
+                                    "light": "#9a5a00",
+                                    "dark": "#e8b04a"
+                                  }
+                                },
+                                "warningForeground": {
+                                  "type": [
+                                    "object",
+                                    "null"
+                                  ],
+                                  "properties": {
+                                    "dark": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "description": "Falls back to `light` when unset.",
+                                      "example": "#ecebe8"
+                                    },
+                                    "light": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "description": "Any valid CSS color (hex, rgb(), oklch(), ...).",
+                                      "example": "#151514"
+                                    }
+                                  },
+                                  "required": [
+                                    "light"
+                                  ],
+                                  "additionalProperties": true,
+                                  "example": {
+                                    "light": "#ffffff",
+                                    "dark": "#0d0d0c"
                                   }
                                 }
                               },
@@ -14624,6 +15008,70 @@
                                     "dark": "#ecebe8"
                                   }
                                 },
+                                "info": {
+                                  "type": [
+                                    "object",
+                                    "null"
+                                  ],
+                                  "properties": {
+                                    "dark": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "description": "Falls back to `light` when unset.",
+                                      "example": "#ecebe8"
+                                    },
+                                    "light": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "description": "Any valid CSS color (hex, rgb(), oklch(), ...).",
+                                      "example": "#151514"
+                                    }
+                                  },
+                                  "required": [
+                                    "light"
+                                  ],
+                                  "additionalProperties": true,
+                                  "example": {
+                                    "light": "#2058c9",
+                                    "dark": "#6ea0f5"
+                                  }
+                                },
+                                "infoForeground": {
+                                  "type": [
+                                    "object",
+                                    "null"
+                                  ],
+                                  "properties": {
+                                    "dark": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "description": "Falls back to `light` when unset.",
+                                      "example": "#ecebe8"
+                                    },
+                                    "light": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "description": "Any valid CSS color (hex, rgb(), oklch(), ...).",
+                                      "example": "#151514"
+                                    }
+                                  },
+                                  "required": [
+                                    "light"
+                                  ],
+                                  "additionalProperties": true,
+                                  "example": {
+                                    "light": "#ffffff",
+                                    "dark": "#0d0d0c"
+                                  }
+                                },
                                 "muted": {
                                   "type": [
                                     "object",
@@ -14846,6 +15294,134 @@
                                   "example": {
                                     "light": "#151514",
                                     "dark": "#ecebe8"
+                                  }
+                                },
+                                "success": {
+                                  "type": [
+                                    "object",
+                                    "null"
+                                  ],
+                                  "properties": {
+                                    "dark": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "description": "Falls back to `light` when unset.",
+                                      "example": "#ecebe8"
+                                    },
+                                    "light": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "description": "Any valid CSS color (hex, rgb(), oklch(), ...).",
+                                      "example": "#151514"
+                                    }
+                                  },
+                                  "required": [
+                                    "light"
+                                  ],
+                                  "additionalProperties": true,
+                                  "example": {
+                                    "light": "#1f7a3d",
+                                    "dark": "#5cc98a"
+                                  }
+                                },
+                                "successForeground": {
+                                  "type": [
+                                    "object",
+                                    "null"
+                                  ],
+                                  "properties": {
+                                    "dark": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "description": "Falls back to `light` when unset.",
+                                      "example": "#ecebe8"
+                                    },
+                                    "light": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "description": "Any valid CSS color (hex, rgb(), oklch(), ...).",
+                                      "example": "#151514"
+                                    }
+                                  },
+                                  "required": [
+                                    "light"
+                                  ],
+                                  "additionalProperties": true,
+                                  "example": {
+                                    "light": "#ffffff",
+                                    "dark": "#0d0d0c"
+                                  }
+                                },
+                                "warning": {
+                                  "type": [
+                                    "object",
+                                    "null"
+                                  ],
+                                  "properties": {
+                                    "dark": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "description": "Falls back to `light` when unset.",
+                                      "example": "#ecebe8"
+                                    },
+                                    "light": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "description": "Any valid CSS color (hex, rgb(), oklch(), ...).",
+                                      "example": "#151514"
+                                    }
+                                  },
+                                  "required": [
+                                    "light"
+                                  ],
+                                  "additionalProperties": true,
+                                  "example": {
+                                    "light": "#9a5a00",
+                                    "dark": "#e8b04a"
+                                  }
+                                },
+                                "warningForeground": {
+                                  "type": [
+                                    "object",
+                                    "null"
+                                  ],
+                                  "properties": {
+                                    "dark": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "description": "Falls back to `light` when unset.",
+                                      "example": "#ecebe8"
+                                    },
+                                    "light": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "description": "Any valid CSS color (hex, rgb(), oklch(), ...).",
+                                      "example": "#151514"
+                                    }
+                                  },
+                                  "required": [
+                                    "light"
+                                  ],
+                                  "additionalProperties": true,
+                                  "example": {
+                                    "light": "#ffffff",
+                                    "dark": "#0d0d0c"
                                   }
                                 }
                               },

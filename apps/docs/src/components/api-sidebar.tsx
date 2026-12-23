@@ -2,11 +2,11 @@ import { useLocation } from "react-router-dom";
 import { useApiSpec } from "@/lib/content-queries.js";
 import { operationPath } from "@/lib/openapi.js";
 import { MethodBadge } from "./method-badge.js";
+import { LoadingSpinner } from "./page-states.js";
 import {
   Sidebar,
   SidebarGroup,
   SidebarLink,
-  SidebarMessage,
   SidebarSection,
 } from "./sidebar.js";
 
@@ -43,7 +43,7 @@ export const ApiSidebar = (): React.JSX.Element => {
           })}
         </SidebarSection>
       ) : null}
-      {isPending ? <SidebarMessage>Loading…</SidebarMessage> : null}
+      {isPending ? <LoadingSpinner className="py-6" /> : null}
     </Sidebar>
   );
 };

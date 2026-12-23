@@ -13,6 +13,18 @@ const REHYPE_PLUGINS = [rehypeSlug];
 
 const LANGUAGE_CLASS = /^language-(?<name>.+)$/u;
 
+const ASSET_PREFIX = "../../../../";
+
+/** Images under internal-docs/assets, bundled so the site serves them at hashed URLs. */
+const DOC_ASSETS = new Map(
+  Object.entries(
+    import.meta.glob<string>(
+      "../../../../internal-docs/assets/*.{gif,jpeg,jpg,png,svg,webp}",
+      { eager: true, import: "default", query: "?url" }
+    )
+  ).map(([file, url]) => [`/${file.slice(ASSET_PREFIX.length)}`, url])
+);
+
 /** The text and language of a fenced code block. */
 const fencedBlock = (
   node: ExtraProps["node"]
@@ -83,6 +95,17 @@ const COMPONENTS: Components = {
       <HeadingAnchor id={id} />
     </h4>
   ),
+  img: ({ alt, src }) => {
+    const asset = src ? DOC_ASSETS.get(src) : undefined;
+    return (
+      // biome-ignore lint/correctness/useImageSize: Markdown images carry no dimensions; prose styles keep them within the column
+      <img
+        alt={alt ?? ""}
+        className={asset ? "rounded-lg" : undefined}
+        src={asset ?? src}
+      />
+    );
+  },
   pre: ({ children, node }) => {
     const block = fencedBlock(node);
     if (!block) {

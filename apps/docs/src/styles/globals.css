@@ -35,7 +35,7 @@
   }
 
   .doc-prose a:not(.heading-anchor) {
-    @apply font-medium underline underline-offset-4;
+    @apply decoration-primary font-medium underline underline-offset-4;
   }
 
   .doc-prose .heading-anchor {
@@ -49,6 +49,10 @@
 
   .doc-prose :is(h2, h3, h4):hover .heading-anchor {
     @apply opacity-100;
+  }
+
+  .doc-prose .heading-anchor:hover {
+    @apply text-primary;
   }
 
   .doc-prose ul {

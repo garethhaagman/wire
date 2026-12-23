@@ -68,14 +68,14 @@ export const DocPage = (): React.JSX.Element => {
       key={item.path}
       pages={INTERNAL_PAGES}
       trail={[
-        { label: "Internal docs", path: "/" },
+        { label: "Documentation", path: "/" },
         ...(section ? [{ label: section.title }] : []),
       ]}
     />
   );
 };
 
-/** One full changelog record. */
+/** One full changelog record, or the longer plan beside it. */
 export const ChangelogRecordPage = (): React.JSX.Element => {
   const { pathname } = useLocation();
   const { data: entries, isError, refetch } = useChangelog();
@@ -88,6 +88,20 @@ export const ChangelogRecordPage = (): React.JSX.Element => {
   }
   const pages = entries.map(({ path, title }) => ({ label: title, path }));
   const item = pages.find(({ path }) => path === pathname);
+  const designed = entries.find(({ design }) => design === pathname);
+  if (designed) {
+    return (
+      <DocContent
+        item={{ label: `${designed.title}: design`, path: pathname }}
+        key={pathname}
+        pages={[]}
+        trail={[
+          { label: "Changelog", path: "/changelog" },
+          { label: designed.title, path: designed.path },
+        ]}
+      />
+    );
+  }
   return item ? (
     <DocContent
       item={item}

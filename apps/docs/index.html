@@ -3,22 +3,89 @@
   <head>
     <meta charset="UTF-8">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
-    <title>Wire docs</title>
+
+    <title>Wire docs: guides, API reference and changelog</title>
     <meta
-      content="Wire internal documentation, HTTP API reference and changelog."
+      content="How Wire works, every endpoint in its HTTP API with examples, and what changed in each release."
       name="description"
     >
+    <meta content="Wire" name="author">
     <meta content="noindex, nofollow" name="robots">
     <meta content="#0a0a0a" name="theme-color">
     <meta content="dark light" name="color-scheme">
-    <link href="/llms.txt" rel="alternate" title="llms.txt" type="text/plain">
+    <meta content="Wire docs" name="application-name">
+    <meta content="Wire docs" name="apple-mobile-web-app-title">
+    <meta content="telephone=no" name="format-detection">
+
+    <!-- site-url-meta -->
+    <link href="__WIRE_SITE_URL__/" rel="canonical">
+    <meta content="__WIRE_SITE_URL__/" property="og:url">
+    <link
+      href="__WIRE_SITE_URL__/sitemap.xml"
+      rel="sitemap"
+      type="application/xml"
+    >
+    <!-- end-site-url-meta -->
+
+    <meta content="website" property="og:type">
+    <meta content="Wire docs" property="og:site_name">
+    <meta content="en_US" property="og:locale">
+    <meta
+      content="Wire docs: guides, API reference and changelog"
+      property="og:title"
+    >
+    <meta
+      content="How Wire works, every endpoint in its HTTP API with examples, and what changed in each release."
+      property="og:description"
+    >
+
+    <meta content="summary" name="twitter:card">
+    <meta
+      content="Wire docs: guides, API reference and changelog"
+      name="twitter:title"
+    >
+    <meta
+      content="How Wire works, every endpoint in its HTTP API with examples, and what changed in each release."
+      name="twitter:description"
+    >
+
     <link href="/favicon.svg" rel="icon" type="image/svg+xml">
+    <link color="#0a0a0a" href="/favicon.svg" rel="mask-icon">
+    <link href="/favicon.svg" rel="apple-touch-icon">
+    <link href="/site.webmanifest" rel="manifest">
+    <link href="/llms.txt" rel="describedby">
+    <link href="/llms.txt" rel="alternate" title="llms.txt" type="text/plain">
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "Wire docs",
+        "description": "How Wire works, every endpoint in its HTTP API with examples, and what changed in each release.",
+        "inLanguage": "en",
+        "publisher": { "@type": "Organization", "name": "Wire" }
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
     <noscript>
-      Enable JavaScript to read the Wire docs, or read them as Markdown from
-      <a href="/llms.txt">llms.txt</a>.
+      <main>
+        <h1>Wire docs</h1>
+        <p>
+          How Wire works, every endpoint in its HTTP API with examples, and what
+          changed in each release.
+        </p>
+        <ul>
+          <li><a href="/">Documentation</a></li>
+          <li><a href="/api">API reference</a></li>
+          <li><a href="/changelog">Changelog</a></li>
+        </ul>
+        <p>
+          Enable JavaScript to read the docs, or read every page as Markdown
+          from <a href="/llms.txt">llms.txt</a>.
+        </p>
+      </main>
     </noscript>
     <script src="/src/main.tsx" type="module"></script>
   </body>

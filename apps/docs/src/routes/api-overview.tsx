@@ -24,7 +24,11 @@ export const ApiOverviewPage = (): React.JSX.Element => {
   return (
     <PageLayout
       {...adjacentPages("/api", apiPages(spec))}
-      badge={<Badge variant="outline">{spec.version}</Badge>}
+      badge={
+        <Badge className="rounded-md" variant="outline">
+          v{spec.version}
+        </Badge>
+      }
       markdown={apiOverviewMarkdown(spec)}
       markdownUrl={API_MARKDOWN_URL}
       title={spec.title}

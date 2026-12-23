@@ -3,9 +3,10 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { wireContentPlugin } from "./vite-plugin-content.js";
+import { wireSeoPlugin } from "./vite-plugin-seo.js";
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), wireContentPlugin()],
+  plugins: [react(), tailwindcss(), wireContentPlugin(), wireSeoPlugin()],
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),

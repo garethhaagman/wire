@@ -291,6 +291,11 @@ export const filterApiGroups = (
 
 const refName = (ref: string): string => ref.replace(SCHEMA_REF_PREFIX, "");
 
+const DTO_SUFFIX = /Dto$/u;
+
+/** Schema names come from the API's DTO classes, a suffix readers do not need. */
+const typeName = (ref: string): string => refName(ref).replace(DTO_SUFFIX, "");
+
 /**
  * Follows `$ref` and merges `allOf` one level, keeping what the referencing
  * schema says (description, nullable, example) over what it points at. Nested
@@ -327,11 +332,11 @@ export const resolveSchema = (
   };
 };
 
-/** A short, readable type: `ChannelDto[]`, `"public" | "private"`, `string | null`. */
+/** A short, readable type: `Channel[]`, `"public" | "private"`, `string | null`. */
 export const describeType = (schema: SchemaObject): string => {
   const suffix = schema.nullable ? " | null" : "";
   if (schema.$ref) {
-    return `${refName(schema.$ref)}${suffix}`;
+    return `${typeName(schema.$ref)}${suffix}`;
   }
   if (schema.allOf) {
     return `${schema.allOf.map(describeType).join(" & ")}${suffix}`;

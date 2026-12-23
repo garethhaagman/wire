@@ -74,7 +74,7 @@ paths:
                     type: message.created
                     workspaceId: ws_64d9dea525ae84ef6f7bd361
                     channelId: ch_01jd5x0k8f3v8q2m7n4r6t9w1y
-                    data: &a67
+                    data: &a73
                       messageId: msg_01jd5x0k8f3v8q2m7n4r6t9w1y
                       body: Hello!
                     createdAt: 2026-01-15T09:30:00.000Z
@@ -1642,9 +1642,9 @@ paths:
             schema:
               $ref: "#/components/schemas/UpdateMemberPreferencesRequestDto"
             example:
-              starredChannelIds: &a69
+              starredChannelIds: &a75
                 - ch_01jd5x0k8f3v8q2m7n4r6t9w1y
-              mutedChannelIds: &a70
+              mutedChannelIds: &a76
                 - ch_01jd5x0k8f3v8q2m7n4r6t9w1y
       responses:
         "200":
@@ -2032,7 +2032,7 @@ paths:
               type: public
               topic: Ship it 🚢
               purpose: Coordinating releases and incident response
-              memberIds: &a73
+              memberIds: &a79
                 - mem_64d9dea525ae84ef6f7bd361
       responses:
         "201":
@@ -3637,7 +3637,7 @@ paths:
                       runId: run_64d9dea525ae84ef6f7bd361
                       seq: 0
                       type: model_call
-                      data: &a74
+                      data: &a80
                         provider: anthropic
                         model: claude-sonnet-5
                       createdAt: 2026-01-15T09:30:00.000Z
@@ -4657,10 +4657,10 @@ paths:
               $ref: "#/components/schemas/CreateWebhookEndpointRequestDto"
             example:
               url: https://example.com/webhooks/wire
-              enabledEvents: &a76
+              enabledEvents: &a82
                 - message.created
                 - thread.reply
-              channelFilter: &a77
+              channelFilter: &a83
                 - ch_01jd5x0k8f3v8q2m7n4r6t9w1y
       responses:
         "201":
@@ -5031,7 +5031,7 @@ paths:
                     createdAt: 2026-01-15T09:30:00.000Z
                   uploadUrl: https://wire-files.s3.us-east-1.amazonaws.com/ws_64d9.../blob_01jd5x...?X-Amz-Signature=...
                   method: PUT
-                  headers: &a78
+                  headers: &a84
                     Content-Type: image/png
                 error: null
                 meta: *a4
@@ -5426,17 +5426,35 @@ paths:
                         cardForeground: &a58
                           light: "#151514"
                           dark: "#ecebe8"
+                        success: &a59
+                          light: "#1f7a3d"
+                          dark: "#5cc98a"
+                        successForeground: &a60
+                          light: "#ffffff"
+                          dark: "#0d0d0c"
+                        warning: &a61
+                          light: "#9a5a00"
+                          dark: "#e8b04a"
+                        warningForeground: &a62
+                          light: "#ffffff"
+                          dark: "#0d0d0c"
+                        info: &a63
+                          light: "#2058c9"
+                          dark: "#6ea0f5"
+                        infoForeground: &a64
+                          light: "#ffffff"
+                          dark: "#0d0d0c"
                       radius: md
                       typography:
-                        sans: &a59
+                        sans: &a65
                           kind: system
-                        mono: &a60
+                        mono: &a66
                           kind: system
                         display:
                           kind: system
                         baseSizePx: 16
                         scale: comfortable
-                      iconPack: &a61
+                      iconPack: &a67
                         kind: lucide
                     branding:
                       productName: Wire
@@ -5454,7 +5472,7 @@ paths:
                       - id: default
                         name: Default
                         description: "Standard three-pane layout: nav rail, channel sidebar, main content."
-                        slots: &a62
+                        slots: &a68
                           nav.primary:
                             placement: sidebar-left
                             variant: default
@@ -5464,8 +5482,8 @@ paths:
                             variant: default
                             props: {}
                     activeLayoutId: default
-                    extensions: &a63 {}
-                  warnings: &a64 []
+                    extensions: &a69 {}
+                  warnings: &a70 []
                 error: null
                 meta: *a4
         "401":
@@ -5478,10 +5496,10 @@ paths:
           $ref: "#/components/responses/RateLimitExceeded"
         "500":
           $ref: "#/components/responses/InternalError"
-      security: &a65
+      security: &a71
         - cookie: []
       summary: Get the caller's fully resolved UI configuration
-      tags: &a66
+      tags: &a72
         - UiConfig
   /v1/workspaces/{workspaceId}/ui-config/org:
     patch:
@@ -5500,7 +5518,7 @@ paths:
             schema:
               $ref: "#/components/schemas/UpdateOrgUiConfigRequestDto"
             example:
-              override: &a79
+              override: &a85
                 theme:
                   colors:
                     primary:
@@ -5558,15 +5576,21 @@ paths:
                         ring: *a56
                         card: *a57
                         cardForeground: *a58
+                        success: *a59
+                        successForeground: *a60
+                        warning: *a61
+                        warningForeground: *a62
+                        info: *a63
+                        infoForeground: *a64
                       radius: md
                       typography:
-                        sans: *a59
-                        mono: *a60
+                        sans: *a65
+                        mono: *a66
                         display:
                           kind: system
                         baseSizePx: 16
                         scale: comfortable
-                      iconPack: *a61
+                      iconPack: *a67
                     branding:
                       productName: Wire
                       logo:
@@ -5583,10 +5607,10 @@ paths:
                       - id: default
                         name: Default
                         description: "Standard three-pane layout: nav rail, channel sidebar, main content."
-                        slots: *a62
+                        slots: *a68
                     activeLayoutId: default
-                    extensions: *a63
-                  warnings: *a64
+                    extensions: *a69
+                  warnings: *a70
                 error: null
                 meta: *a4
         "401":
@@ -5601,9 +5625,9 @@ paths:
           $ref: "#/components/responses/RateLimitExceeded"
         "500":
           $ref: "#/components/responses/InternalError"
-      security: *a65
+      security: *a71
       summary: Update the workspace-wide UI configuration layer and locks (admin only)
-      tags: *a66
+      tags: *a72
   /v1/workspaces/{workspaceId}/ui-config/me:
     get:
       operationId: get_my_ui_config_override
@@ -5640,7 +5664,7 @@ paths:
               example:
                 success: true
                 data:
-                  override: &a80
+                  override: &a86
                     theme:
                       mode: dark
                 error: null
@@ -5655,11 +5679,11 @@ paths:
           $ref: "#/components/responses/RateLimitExceeded"
         "500":
           $ref: "#/components/responses/InternalError"
-      security: *a65
+      security: *a71
       summary:
         Get the caller's own stored UI configuration override, unresolved (advanced editors; PATCH
         merges server-side)
-      tags: *a66
+      tags: *a72
     patch:
       operationId: update_my_ui_config
       parameters:
@@ -5676,7 +5700,7 @@ paths:
             schema:
               $ref: "#/components/schemas/UpdateUserUiConfigRequestDto"
             example:
-              override: &a81
+              override: &a87
                 theme:
                   mode: dark
       responses:
@@ -5727,15 +5751,21 @@ paths:
                         ring: *a56
                         card: *a57
                         cardForeground: *a58
+                        success: *a59
+                        successForeground: *a60
+                        warning: *a61
+                        warningForeground: *a62
+                        info: *a63
+                        infoForeground: *a64
                       radius: md
                       typography:
-                        sans: *a59
-                        mono: *a60
+                        sans: *a65
+                        mono: *a66
                         display:
                           kind: system
                         baseSizePx: 16
                         scale: comfortable
-                      iconPack: *a61
+                      iconPack: *a67
                     branding:
                       productName: Wire
                       logo:
@@ -5752,10 +5782,10 @@ paths:
                       - id: default
                         name: Default
                         description: "Standard three-pane layout: nav rail, channel sidebar, main content."
-                        slots: *a62
+                        slots: *a68
                     activeLayoutId: default
-                    extensions: *a63
-                  warnings: *a64
+                    extensions: *a69
+                  warnings: *a70
                 error: null
                 meta: *a4
         "401":
@@ -5770,9 +5800,9 @@ paths:
           $ref: "#/components/responses/RateLimitExceeded"
         "500":
           $ref: "#/components/responses/InternalError"
-      security: *a65
+      security: *a71
       summary: Update the caller's personal UI configuration layer
-      tags: *a66
+      tags: *a72
 info:
   title: Wire API
   description: >
@@ -5889,7 +5919,7 @@ components:
         data:
           type: object
           additionalProperties: true
-          example: *a67
+          example: *a73
           description: Event-type-specific payload, shape depends on `type`.
         createdAt:
           type: string
@@ -6027,7 +6057,7 @@ components:
           example: ada@acme.example
         role:
           type: string
-          enum: &a68
+          enum: &a74
             - owner
             - admin
             - member
@@ -6057,7 +6087,7 @@ components:
           example: Ada Lovelace
         role:
           type: string
-          enum: *a68
+          enum: *a74
       required:
         - email
         - displayName
@@ -6070,7 +6100,7 @@ components:
           example: Ada Lovelace
         role:
           type: string
-          enum: *a68
+          enum: *a74
     CreateWorkspaceRequestDto:
       type: object
       properties:
@@ -6116,7 +6146,7 @@ components:
           example: jordan@example.com
         role:
           type: string
-          enum: &a71
+          enum: &a77
             - owner
             - admin
             - member
@@ -6156,12 +6186,12 @@ components:
       type: object
       properties:
         starredChannelIds:
-          example: *a69
+          example: *a75
           type: array
           items:
             type: string
         mutedChannelIds:
-          example: *a70
+          example: *a76
           type: array
           items:
             type: string
@@ -6176,7 +6206,7 @@ components:
           example: jordan@example.com
         role:
           type: string
-          enum: *a71
+          enum: *a77
       required:
         - displayName
         - email
@@ -6189,7 +6219,7 @@ components:
           example: Jordan Lee
         role:
           type: string
-          enum: *a71
+          enum: *a77
           description: Admin-only
     ChannelDto:
       type: object
@@ -6205,7 +6235,7 @@ components:
           example: general
         type:
           type: string
-          enum: &a72
+          enum: &a78
             - public
             - private
             - dm
@@ -6282,7 +6312,7 @@ components:
           description: Required for public/private channels; ignored for dm/group_dm
         type:
           type: string
-          enum: *a72
+          enum: *a78
         topic:
           type: string
           example: Ship it 🚢
@@ -6291,7 +6321,7 @@ components:
           example: Coordinating releases and incident response
         memberIds:
           description: Initial members besides you; required for dm (1) and group_dm (2-7)
-          example: *a73
+          example: *a79
           type: array
           items:
             type: string
@@ -6550,7 +6580,7 @@ components:
           example: ch_01jd5x0k8f3v8q2m7n4r6t9w1y
         status:
           type: string
-          enum: &a75
+          enum: &a81
             - queued
             - running
             - succeeded
@@ -6640,7 +6670,7 @@ components:
         data:
           type: object
           additionalProperties: true
-          example: *a74
+          example: *a80
         createdAt:
           type: string
           example: 2026-01-15T09:30:00.000Z
@@ -6673,7 +6703,7 @@ components:
           example: ch_01jd5x0k8f3v8q2m7n4r6t9w1y
         status:
           type: string
-          enum: *a75
+          enum: *a81
         input:
           type: object
           additionalProperties: true
@@ -6942,7 +6972,7 @@ components:
           example: https://example.com/webhooks/wire
         enabledEvents:
           type: array
-          example: *a76
+          example: *a82
           description: Event types, or "*" for all
           items:
             type: string
@@ -6972,7 +7002,7 @@ components:
               - "*"
         channelFilter:
           description: Only deliver channel events from these channels
-          example: *a77
+          example: *a83
           type: array
           items:
             type: string
@@ -7156,7 +7186,7 @@ components:
           type: object
           additionalProperties:
             type: string
-          example: *a78
+          example: *a84
       required:
         - file
         - uploadUrl
@@ -7349,6 +7379,30 @@ components:
           example: *a58
           allOf:
             - $ref: "#/components/schemas/ColorModePairDto"
+        success:
+          example: *a59
+          allOf:
+            - $ref: "#/components/schemas/ColorModePairDto"
+        successForeground:
+          example: *a60
+          allOf:
+            - $ref: "#/components/schemas/ColorModePairDto"
+        warning:
+          example: *a61
+          allOf:
+            - $ref: "#/components/schemas/ColorModePairDto"
+        warningForeground:
+          example: *a62
+          allOf:
+            - $ref: "#/components/schemas/ColorModePairDto"
+        info:
+          example: *a63
+          allOf:
+            - $ref: "#/components/schemas/ColorModePairDto"
+        infoForeground:
+          example: *a64
+          allOf:
+            - $ref: "#/components/schemas/ColorModePairDto"
       required:
         - background
         - foreground
@@ -7374,13 +7428,13 @@ components:
             - $ref: "#/components/schemas/SystemFontSourceDto"
             - $ref: "#/components/schemas/GoogleFontSourceDto"
             - $ref: "#/components/schemas/CustomFontSourceDto"
-          example: *a59
+          example: *a65
         mono:
           oneOf:
             - $ref: "#/components/schemas/SystemFontSourceDto"
             - $ref: "#/components/schemas/GoogleFontSourceDto"
             - $ref: "#/components/schemas/CustomFontSourceDto"
-          example: *a60
+          example: *a66
         display:
           oneOf:
             - $ref: "#/components/schemas/SystemFontSourceDto"
@@ -7434,7 +7488,7 @@ components:
             - $ref: "#/components/schemas/LucideIconPackDto"
             - $ref: "#/components/schemas/PhosphorIconPackDto"
             - $ref: "#/components/schemas/CustomIconPackDto"
-          example: *a61
+          example: *a67
       required:
         - mode
         - colors
@@ -7512,7 +7566,7 @@ components:
             "Keyed by slot id (one of: nav.primary, nav.workspaceSwitcher, sidebar.channelList,
             topbar, composer, thread.panel, search.trigger, command.palette). Must include every
             required slot: nav.primary, sidebar.channelList, composer."
-          example: *a62
+          example: *a68
       required:
         - id
         - name
@@ -7541,7 +7595,7 @@ components:
         extensions:
           type: object
           additionalProperties: true
-          example: *a63
+          example: *a69
           description:
             Forward-compatibility staging area for fields not yet promoted to the typed schema, see
             @wire/ui-config's extensions.ts.
@@ -7564,7 +7618,7 @@ components:
           allOf:
             - $ref: "#/components/schemas/UiConfigDto"
         warnings:
-          example: *a64
+          example: *a70
           type: array
           items:
             type: string
@@ -7597,7 +7651,7 @@ components:
           description:
             Deep-partial UiConfig override, validated against @wire/ui-config's
             uiConfigOverrideSchema.
-          example: *a79
+          example: *a85
         locks:
           type: array
           items:
@@ -7614,7 +7668,7 @@ components:
           description:
             The caller's raw stored override (deep-partial UiConfig), empty object if they haven't
             set anything yet.
-          example: *a80
+          example: *a86
       required:
         - override
     UpdateUserUiConfigRequestDto:
@@ -7626,7 +7680,7 @@ components:
           description:
             Deep-partial UiConfig override, validated against @wire/ui-config's
             uiConfigOverrideSchema.
-          example: *a81
+          example: *a87
       required:
         - override
     ApiMeta:
