@@ -1,0 +1,28 @@
+title: Docs for external developers
+date: 2026-12-23
+author: garethhaagman
+type: architectural-decision
+description: |-
+  The docs site now serves external developers. The `internal-docs/` folder is renamed to `documentation/`, and the pages no longer name files, packages, classes or lint rules. Pages about how Wire is built move to a new `internal-docs/` folder that the site does not read. Search engines may now index the site.
+implementation:
+  - "`documentation/`, the old `internal-docs/` folder under a new name. File paths, package names, class names and lint rules are removed from its pages. The rest of the text does not change."
+  - "`internal-docs/`, a new folder that the docs site does not read. It holds go-to-market, pricing, the implementation roadmap, the threat model, the compliance roadmap, the monorepo layout, Pulumi, observability, the UI stack and message scaling. It also holds the implementation sections cut from the permissions, errors, API conventions, theming, UiConfig storage and architecture pages. Its `README.md` explains the folder."
+  - "`documentation/api/openapi.yaml`, the new spec path. The API export, the MCP server, its tests and the CI drift job all use it."
+  - "`apps/docs/src/lib/nav.ts`, drops the moved pages and the empty go-to-market and pricing sections. The docs tests still check that every page is in the sidebar and every link resolves."
+  - "`apps/docs/index.html` and `apps/docs/vite-plugin-seo.ts`, the robots meta tag and `robots.txt` now allow crawling."
+  - "`AGENTS.md` and the API and permissions skills, describe both folders and point at the moved sections."
+trade_offs:
+  - chosen: move internal pages and sections to an unpublished `internal-docs/` folder, because the user wanted them kept in the codebase but off the site.
+  - rejected: delete internal content, because it is still useful to people working on Wire.
+  - chosen: remove code references and keep the rest of each page word for word, because the user asked for minimal changes.
+  - rejected: rewrite the pages for a new audience, because it would change content the user wanted to keep.
+  - chosen: let search engines index the site, because the published pages no longer contain internal material.
+  - rejected: keep `noindex`, because it only made sense while the docs were internal.
+user_input:
+  - note: "The user asked for the docs to be made public-facing:"
+  - quote: can we remove things like file system structured, code file references and internals from the documentaiton. rename this from internal docs in the codebase to just documentaiton. make minimal changes and other wise leave the content unchanged - this should now be consumable by an external developer audience. so you can remove large amounts of stuff if its purely internals otehrwise leave as it is
+  - quote: for those move them to a separate folder that is in the codebase but not included on the site .
+  - note: When asked, the user chose to let search engines index the site, and to leave the README home page and the changelog as they are.
+notes:
+  - title: Related
+    body: The docs site itself is recorded in [React docs site with an OpenAPI reference](../22122026-docs-react-app/change.md).
