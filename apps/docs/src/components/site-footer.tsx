@@ -89,7 +89,7 @@ export const SiteFooter = (): React.JSX.Element => (
       </FooterColumn>
       <FooterColumn title="API reference">
         <FooterLink to="/api">Overview</FooterLink>
-        <FileLink href="/content/internal-docs/api/openapi.yaml">
+        <FileLink href="/content/documentation/api/openapi.yaml">
           OpenAPI spec
         </FileLink>
         <FileLink href={API_MARKDOWN_URL}>As Markdown</FileLink>

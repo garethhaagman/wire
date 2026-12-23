@@ -1,6 +1,6 @@
 # Customization model
 
-Full spec: `internal-docs/ui/theming-and-layout.md`, `internal-docs/ui/config-schema.md`, `internal-docs/ui/admin-policy.md`. This doc is the subset a component/UI decision needs.
+Full spec: `documentation/ui/theming-and-layout.md`, `documentation/ui/config-schema.md`, `documentation/ui/admin-policy.md`. This doc is the subset a component/UI decision needs.
 
 ## Base → org → user, resolved server-side
 

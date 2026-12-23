@@ -86,7 +86,7 @@ export class KafkaMentionConsumer {
         }
 
         if (this.env.MENTION_TRIGGER_SOURCE === "inline") {
-          // Legacy/rollback mode only (see internal-docs/stack/architecture.md):
+          // Legacy/rollback mode only (see documentation/stack/architecture.md):
           // apps/api is resolving mentions in-process, so this consumer must not
           // also insert agent_runs rows or every mention would be handled twice.
           // "kafka" is the default; reaching this branch means someone opted back

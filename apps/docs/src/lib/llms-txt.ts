@@ -9,7 +9,7 @@ import type { ApiSpec } from "./openapi.js";
 
 const INTRO = `# Wire docs
 
-> Internal documentation, HTTP API reference and changelog for Wire, an API-first, AI-native team messaging platform.
+> Documentation, HTTP API reference and changelog for Wire, an API-first, AI-native team messaging platform.
 
 Every link below is a Markdown file, except the OpenAPI spec, which is YAML.`;
 
@@ -56,7 +56,7 @@ export const buildLlmsTxt = ({
       ),
       link(
         "OpenAPI spec",
-        "/content/internal-docs/api/openapi.yaml",
+        "/content/documentation/api/openapi.yaml",
         "The full HTTP API contract in one file."
       ),
     ]),

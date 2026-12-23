@@ -15,11 +15,11 @@ const LANGUAGE_CLASS = /^language-(?<name>.+)$/u;
 
 const ASSET_PREFIX = "../../../../";
 
-/** Images under internal-docs/assets, bundled so the site serves them at hashed URLs. */
+/** Images under documentation/assets, bundled so the site serves them at hashed URLs. */
 const DOC_ASSETS = new Map(
   Object.entries(
     import.meta.glob<string>(
-      "../../../../internal-docs/assets/*.{gif,jpeg,jpg,png,svg,webp}",
+      "../../../../documentation/assets/*.{gif,jpeg,jpg,png,svg,webp}",
       { eager: true, import: "default", query: "?url" }
     )
   ).map(([file, url]) => [`/${file.slice(ASSET_PREFIX.length)}`, url])

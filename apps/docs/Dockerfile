@@ -18,7 +18,7 @@ COPY infra/package.json infra/package.json
 RUN bun install
 
 COPY tsconfig.base.json README.md ./
-COPY internal-docs ./internal-docs
+COPY documentation ./documentation
 COPY plans ./plans
 COPY packages/ui/src ./packages/ui/src
 COPY packages/ui-config/src ./packages/ui-config/src

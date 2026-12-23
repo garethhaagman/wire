@@ -38,7 +38,7 @@ const PACKAGES_UI_PATH = /[/\\]packages[/\\]ui[/\\]/u;
  * `<select>` or a direct `@radix-ui/react-select` import used inline. Both
  * silently drop the themed primitive the same way a hardcoded color drops
  * the org/user theme — see the design-system and ui-component-creator
- * skills, and internal-docs/ui/theming-and-layout.md.
+ * skills, and documentation/ui/theming-and-layout.md.
  *
  * @type {import("eslint").Rule.RuleModule}
  */

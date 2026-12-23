@@ -4,7 +4,7 @@ Feeds `apps/worker`'s agent-mention pipeline. Durable change capture off the
 `events` outbox table (the same table the Redis/webhook relay already drains),
 shipped to Kafka via Debezium's Postgres connector. No application code
 publishes to Kafka directly, so there's no dual-write risk between Postgres and
-the bus. See `internal-docs/stack/architecture.md` for why Kafka was introduced
+the bus. See `documentation/stack/architecture.md` for why Kafka was introduced
 here specifically (an explicit architectural choice, not a load-driven one) and
 what it does and doesn't replace.
 

@@ -81,7 +81,7 @@ Don't add a "Test plan" checkbox you haven't actually verified: an unchecked box
 
 ## Contract changes: document as JSON, before and after
 
-A "contract change" is any change to a request/response shape a caller depends on: a new/removed/renamed field, a changed type, a changed required-ness, a new enum member, a changed status code, a changed error code. If a PR touches any `@wire/types` interface, any DTO, or `internal-docs/api/openapi.yaml`, check whether the shape actually changed (not just its Swagger annotations) and document it.
+A "contract change" is any change to a request/response shape a caller depends on: a new/removed/renamed field, a changed type, a changed required-ness, a new enum member, a changed status code, a changed error code. If a PR touches any `@wire/types` interface, any DTO, or `documentation/api/openapi.yaml`, check whether the shape actually changed (not just its Swagger annotations) and document it.
 
 Show the affected shape as JSON, **before** and **after**, side by side, trimmed to only the fields that changed (not the whole object) plus enough surrounding context to show where they sit:
 
@@ -120,5 +120,5 @@ State plainly whether the change is breaking or non-breaking, and why, the way t
 1. Check `git status` and `git diff` for what will actually be committed (don't write the title/description from memory of what you intended to do).
 2. Stage only the files that belong to this change.
 3. Commit with a title from the table above.
-4. If opening a PR, use `gh pr create --title "..." --body "$(cat <<'EOF' ... EOF)"` with the structure above. Regenerate `internal-docs/api/openapi.yaml` first if a contract change touched it (see the api-design skill).
+4. If opening a PR, use `gh pr create --title "..." --body "$(cat <<'EOF' ... EOF)"` with the structure above. Regenerate `documentation/api/openapi.yaml` first if a contract change touched it (see the api-design skill).
 5. Never invent a "Test plan" step you did not run.

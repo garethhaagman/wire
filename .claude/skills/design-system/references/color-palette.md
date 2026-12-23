@@ -54,4 +54,4 @@ All three are caught by `wire-ui/no-hardcoded-colors` (`packages/eslint-plugin-w
 
 ## Adding a new role
 
-If an actual new semantic role is needed (not just a new use of an existing one), it's a schema change to `colorRolesSchema`, not a one-off class. See `references/customization.md` and `internal-docs/ui/config-schema.md`'s extensibility rules: additive fields are cheap, but they go through the schema, never through a raw Tailwind color utility invented ad hoc.
+If an actual new semantic role is needed (not just a new use of an existing one), it's a schema change to `colorRolesSchema`, not a one-off class. See `references/customization.md` and `documentation/ui/config-schema.md`'s extensibility rules: additive fields are cheap, but they go through the schema, never through a raw Tailwind color utility invented ad hoc.

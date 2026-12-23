@@ -16,9 +16,9 @@ import { SearchResultDto } from "./dto/search-result.dto.js";
 import { SearchService } from "./search.service.js";
 
 /**
- * Keyword search: internal-docs/product/05-feature-parity.md's "GET /search" row.
+ * Keyword search: documentation/product/05-feature-parity.md's "GET /search" row.
  * Results only include messages the caller can read. Semantic/hybrid search is
- * internal-docs/retrieval/retrieval.md.
+ * documentation/retrieval/retrieval.md.
  */
 @ApiTags("Search")
 @ApiCookieAuth()

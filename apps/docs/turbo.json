@@ -6,7 +6,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/README.md",
-        "$TURBO_ROOT$/internal-docs/**",
+        "$TURBO_ROOT$/documentation/**",
         "$TURBO_ROOT$/plans/**"
       ]
     },
@@ -14,7 +14,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/README.md",
-        "$TURBO_ROOT$/internal-docs/**",
+        "$TURBO_ROOT$/documentation/**",
         "$TURBO_ROOT$/plans/**"
       ]
     }

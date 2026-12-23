@@ -10,11 +10,9 @@
 | `X-API-Version`   | Response  | The major API version that served the request (`v1`)                              |
 | `Idempotency-Key` | Request   | Duplicate-execution protection on mutating endpoints                              |
 
-Implementation: `RequestIdMiddleware` (`apps/api/src/common/middleware/request-id.middleware.ts`) handles `X-Request-ID`; `ResponseEnvelopeInterceptor` sets `X-API-Version` on every response.
-
 ## Deprecation headers
 
-When a route is marked `@Deprecated()`, every response from it carries:
+When a route is deprecated, every response from it carries:
 
 ```http
 Deprecation: @1798761600
@@ -28,7 +26,7 @@ Link: <https://docs.wire.example/migrations/v1-workspaces>; rel="deprecation"
 | `Sunset`      | HTTP-date the route stops being served, [RFC 8594](https://www.rfc-editor.org/rfc/rfc8594)                       |
 | `Link`        | Points to migration documentation; never a substitute for it                                                     |
 
-Implementation: `@Deprecated({ since, sunset, migrationUrl })` decorator + `DeprecationHeadersInterceptor` (`apps/api/src/common/decorators/deprecated.decorator.ts`, `apps/api/src/common/interceptors/deprecation-headers.interceptor.ts`). See [versioning.md](./versioning.md) for the full lifecycle.
+See [versioning.md](./versioning.md) for the full lifecycle.
 
 ## Rate limiting and retry headers
 
@@ -49,7 +47,7 @@ RateLimit-Reset: 30
 
 `RateLimit-*` headers are set on **every** response, not just 429s, so clients can monitor their remaining quota proactively.
 
-Implementation: `RateLimitMiddleware` (`apps/api/src/common/middleware/rate-limit.middleware.ts`), a fixed-window limiter in Redis (one atomic Lua `INCR`+`PEXPIRE`), shared across every API replica. Keyed by session (hashed cookie) when present, else IP; `RATE_LIMIT_PER_MINUTE` (default 1000). It fails open: a Redis outage disables limiting rather than the API.
+Limits use a fixed one-minute window, keyed by session when present, else IP, with a default of 1000 requests per minute.
 
 ### SDK retry behavior
 
@@ -65,4 +63,4 @@ POST /v1/workspaces
 Idempotency-Key: a-client-generated-uuid
 ```
 
-A repeated request with the same key and route returns the original response instead of executing again. Implementation: `IdempotencyInterceptor` (`apps/api/src/common/interceptors/idempotency.interceptor.ts`), applied per-route via `@UseInterceptors()` on mutating endpoints, not global, since it only matters where duplicate execution is a real risk. Stored in Redis, scoped per user + method + path, 24h TTL. A request is first claimed with an atomic `SET NX` in-flight marker, so two concurrent requests with the same key can't both execute: the second gets `409` until the first finishes, then replays its response. A failed request releases the key so the client can retry.
+A repeated request with the same key and route returns the original response instead of executing again. It applies to mutating endpoints where duplicate execution is a real risk. Keys are scoped per user + method + path and kept for 24 hours. Two concurrent requests with the same key can't both execute: the second gets `409` until the first finishes, then replays its response. A failed request releases the key so the client can retry.

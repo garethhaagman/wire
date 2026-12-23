@@ -4,7 +4,7 @@ author: garethhaagman
 type: architectural-decision
 description: |-
   Wire now has a real Organization entity. It is the parent of Workspace, as
-  `internal-docs/api/auth-tenancy.md` always described. Before this change
+  `documentation/api/auth-tenancy.md` always described. Before this change
   `workspaces.org_id` was a loose text column holding the creating user's id. Now
   it is a foreign key to a real `organizations` table. Organizations have their own
   members and their own roles.
@@ -41,7 +41,7 @@ implementation:
     caller is an org admin or owner of.
   - "`apps/api/scripts/seed-dev.ts`, seeds an organization before the workspace."
   - |-
-    `internal-docs/`, data model, permissions matrix, and auth-tenancy docs updated
+    `documentation/`, data model, permissions matrix, and auth-tenancy docs updated
     to match.
 trade_offs:
   - chosen: |-

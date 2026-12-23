@@ -1,4 +1,4 @@
-/** Mirrors internal-docs/product/02-core-concepts.md § Channel */
+/** Mirrors documentation/product/02-core-concepts.md § Channel */
 export interface Channel {
   archivedAt: string | null;
   createdAt: string;

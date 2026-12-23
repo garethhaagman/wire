@@ -6,7 +6,7 @@ version: "1.1.0"
 
 # RBAC: roles and permissions
 
-Full reference: `internal-docs/api/permissions.md`. This skill is the scenario playbook, pick the scenario below and follow it exactly.
+Full reference: `documentation/api/permissions.md` (public contract) and `internal-docs/api/permissions.md` (guards, decorators, files). This skill is the scenario playbook, pick the scenario below and follow it exactly.
 
 ## The model in one paragraph
 
@@ -46,7 +46,7 @@ You want to tighten or loosen who can call a route that already has `@RequirePer
    - _Changing which subject/action the route itself represents_ (rare, usually means the route's semantics changed, not just who can call it): update the decorator's arguments directly.
 3. **Never "fix" a permission denial by switching the subject to `"all"` or the action to `"manage"`** on a single route, that's a privilege-escalation shortcut, not a fix. If a route genuinely needs broader access, that's a product decision (see Scenario 3), not a quiet code change.
 4. **Re-verify with a live request**, not just lint/typecheck, permission bugs are behavioral, not structural, and the type system can't catch "member can now do something it shouldn't". Boot the API, sign up two sessions, and hit the route as each role. (See the Verification section below for the exact commands.)
-5. **Update `internal-docs/api/permissions.md`'s matrix table** to match, it's documentation, but it's the thing a future reader trusts; a stale matrix is worse than no matrix.
+5. **Update `documentation/api/permissions.md`'s matrix table** to match, it's documentation, but it's the thing a future reader trusts; a stale matrix is worse than no matrix.
 
 ---
 

@@ -8,7 +8,7 @@ export interface RequestWithId extends Request {
 
 /**
  * Honors a client-supplied X-Request-ID for tracing across systems; otherwise mints
- * one. Echoed on every response per internal-docs/api/headers.md.
+ * one. Echoed on every response per documentation/api/headers.md.
  */
 @Injectable()
 export class RequestIdMiddleware implements NestMiddleware {

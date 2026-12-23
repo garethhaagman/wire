@@ -45,7 +45,7 @@ import { OrganizationsService } from "./organizations.service.js";
 
 /**
  * The organization is the tenancy root: it owns workspaces, which own channels and
- * messages (internal-docs/api/auth-tenancy.md). Routes with an `:orgId` param are
+ * messages (documentation/api/auth-tenancy.md). Routes with an `:orgId` param are
  * gated on active org membership by PermissionsGuard; the org-level role checks
  * (admin vs. member) live in OrganizationsService, since CASL derives its role from
  * workspace membership.

@@ -5,7 +5,7 @@ const NUMERIC_TYPE_KEYWORDS = new Set(["TSNumberKeyword", "TSBigIntKeyword"]);
 
 /**
  * Identifiers must always be strings, even when every value happens to be digits —
- * see internal-docs/api/numeric-data.md. Flags a class property or interface member
+ * see documentation/api/numeric-data.md. Flags a class property or interface member
  * whose name looks like an ID (id, fooId, foo_id) but is typed number/bigint, or a
  * class property decorated with @ApiProperty({ type: Number }) / @IsNumber().
  *
@@ -21,9 +21,9 @@ export default {
     schema: [],
     messages: {
       numericIdType:
-        "'{{name}}' looks like an identifier but is typed '{{typeName}}'. IDs must always be strings — see internal-docs/api/numeric-data.md.",
+        "'{{name}}' looks like an identifier but is typed '{{typeName}}'. IDs must always be strings — see documentation/api/numeric-data.md.",
       numericIdDecorator:
-        "Property '{{name}}' looks like an identifier but is decorated with {{decorator}}, declaring it numeric. IDs must always be strings — see internal-docs/api/numeric-data.md.",
+        "Property '{{name}}' looks like an identifier but is decorated with {{decorator}}, declaring it numeric. IDs must always be strings — see documentation/api/numeric-data.md.",
     },
   },
   create(context) {

@@ -1,6 +1,6 @@
 # Agent harnesses
 
-> **Implementation note:** `packages/harness` (`@wire/harness`) exists now, consumed by `apps/worker`, but it is only `selectModel`: a hardcoded Anthropic-or-mock choice, not the persisted, multi-provider `Harness` entity this doc describes. The mock half is non-production only; without `ANTHROPIC_API_KEY`, `selectModel` throws in production rather than serving fake replies. No `tool_policy`, `system_prompt_template`, `streaming`, or `runner` config exists yet. The package's isolation rule (no dependency on `@wire/db` or `apps/api` internals) is already in place for when the fuller abstraction below is built; see `stack/monorepo-layout.md`'s "Agent/harness isolation".
+> **Implementation note:** today agent runs use a single hardcoded model choice (Anthropic, or a mock outside production), not the persisted, multi-provider `Harness` entity this doc describes. Without `ANTHROPIC_API_KEY`, production refuses to run agents rather than serving fake replies. No `tool_policy`, `system_prompt_template`, `streaming`, or `runner` config exists yet.
 
 ## Harness abstraction
 

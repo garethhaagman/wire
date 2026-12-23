@@ -25,10 +25,10 @@ import { buildLlmsTxt } from "./src/lib/llms-txt.js";
 import { parseApiSpec } from "./src/lib/openapi.js";
 
 const REPO_ROOT = fileURLToPath(new URL("../..", import.meta.url));
-const INTERNAL_DOCS_DIR = resolve(REPO_ROOT, "internal-docs");
+const DOCUMENTATION_DIR = resolve(REPO_ROOT, "documentation");
 const CHANGELOG_DIR = resolve(REPO_ROOT, "plans");
 const README = resolve(REPO_ROOT, "README.md");
-const SPEC_FILE = "internal-docs/api/openapi.yaml";
+const SPEC_FILE = "documentation/api/openapi.yaml";
 const PUBLISHED_EXTENSION = /\.(?:md|yaml)$/u;
 
 const readRepoFile = (file: string): string =>
@@ -54,7 +54,7 @@ export const buildSiteContent = async (): Promise<Map<string, string>> => {
   const designs = new Set(planFiles.filter(isChangelogDesign));
   const repoFiles = [
     "README.md",
-    ...listFiles(INTERNAL_DOCS_DIR).filter((file) =>
+    ...listFiles(DOCUMENTATION_DIR).filter((file) =>
       PUBLISHED_EXTENSION.test(file)
     ),
     ...designs,
@@ -110,13 +110,13 @@ export const buildSiteContent = async (): Promise<Map<string, string>> => {
  * on request in dev, written into `dist` on build.
  *
  * The prefix keeps raw files apart from page routes. A page lives at
- * `/internal-docs/api/errors.md`, so serving the raw file at that same URL
+ * `/documentation/api/errors.md`, so serving the raw file at that same URL
  * would show plain text on every refresh.
  */
 export const wireContentPlugin = (): Plugin => ({
   name: "wire-content",
   configureServer(server) {
-    server.watcher.add([INTERNAL_DOCS_DIR, CHANGELOG_DIR, README]);
+    server.watcher.add([DOCUMENTATION_DIR, CHANGELOG_DIR, README]);
     server.watcher.on("change", (file) => {
       if (PUBLISHED_EXTENSION.test(file)) {
         server.ws.send({ type: "full-reload" });

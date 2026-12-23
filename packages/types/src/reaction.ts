@@ -1,4 +1,4 @@
-/** Mirrors internal-docs/product/02-core-concepts.md § Reaction, pin, bookmark */
+/** Mirrors documentation/product/02-core-concepts.md § Reaction, pin, bookmark */
 export interface Reaction {
   actorId: string;
   createdAt: string;

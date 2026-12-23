@@ -8,7 +8,7 @@ import { NESTED_SLOT_IDS, resolveSlotComponent } from "./slot-registry.js";
  * makes "user-settable layouts, not just one per org" real: swapping
  * `activeLayoutId` (user pref, unless locked by an org policy) changes which
  * `Layout` document drives this render, with zero code change. See
- * internal-docs/ui/theming-and-layout.md "The shell is generic".
+ * documentation/ui/theming-and-layout.md "The shell is generic".
  */
 export function AppShell({
   children,

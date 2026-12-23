@@ -105,7 +105,7 @@ export const apiEnvSchema = z
      * apps/api resolves @mentions in-process as it originally did; use it only to
      * roll back off the Kafka pipeline. apps/worker must be set to the same value
      * in the same deploy: a half-flipped state means mentions are silently dropped
-     * or double-handled. See internal-docs/stack/architecture.md.
+     * or double-handled. See documentation/stack/architecture.md.
      */
     MENTION_TRIGGER_SOURCE: z.enum(["inline", "kafka"]).default("kafka"),
     /**

@@ -20,7 +20,7 @@ interface SearchInput {
  * Keyword search over Postgres full-text (GIN index on messages.search_vector),
  * served from the read replica when one is configured. The channel ACL is applied
  * inside the query. Hybrid/semantic search (embeddings, re-ranking) is the target
- * design in internal-docs/retrieval/retrieval.md.
+ * design in documentation/retrieval/retrieval.md.
  */
 @Injectable()
 export class SearchService {

@@ -13,10 +13,10 @@ const REPO_ROOT = resolve(import.meta.dir, "../../../..");
 const MARKDOWN_LINK = /\]\((?<href>[^)\s]+)\)/gu;
 const FENCED_CODE = /^```[\s\S]*?^```/gmu;
 
-const internalDocs = readdirSync(resolve(REPO_ROOT, "internal-docs"), {
+const documentationPages = readdirSync(resolve(REPO_ROOT, "documentation"), {
   recursive: true,
 })
-  .map((file) => `/internal-docs/${String(file)}`)
+  .map((file) => `/documentation/${String(file)}`)
   .filter((path) => path.endsWith(".md"));
 
 const RECORD_FILE = /\/change\.yaml$/u;
@@ -37,18 +37,20 @@ const existsInRepo = (path: string): boolean =>
     ));
 
 describe("nav", () => {
-  test("lists every internal-docs page exactly once", () => {
+  test("lists every documentation page exactly once", () => {
     const paths = NAV_SECTIONS.flatMap(({ items }) =>
       items.map(({ path }) => path)
     );
-    expect([...paths].sort()).toEqual([...internalDocs].sort());
+    expect([...paths].sort()).toEqual([...documentationPages].sort());
   });
 
   test("filters by page label and by section title", () => {
-    expect(filterNavSections("threat").flatMap(({ items }) => items)).toEqual([
+    expect(
+      filterNavSections("residency").flatMap(({ items }) => items)
+    ).toEqual([
       {
-        label: "Threat model",
-        path: "/internal-docs/security-compliance/threat-model.md",
+        label: "Data residency",
+        path: "/documentation/security-compliance/data-residency.md",
       },
     ]);
     expect(filterNavSections("mcp")[0]?.items.length).toBe(4);
@@ -69,18 +71,18 @@ test("pages link to the ones before and after them", () => {
 describe("doc links", () => {
   test("resolves relative links against the page they are on", () => {
     expect(
-      resolveDocHref("/internal-docs/api/README.md", "./errors.md#codes")
-    ).toBe("/internal-docs/api/errors.md#codes");
-    expect(resolveDocHref("/", "internal-docs/ui/")).toBe(
-      "/internal-docs/ui/README.md"
+      resolveDocHref("/documentation/api/README.md", "./errors.md#codes")
+    ).toBe("/documentation/api/errors.md#codes");
+    expect(resolveDocHref("/", "documentation/ui/")).toBe(
+      "/documentation/ui/README.md"
     );
     expect(
-      resolveDocHref("/internal-docs/ui/README.md", "../../README.md")
+      resolveDocHref("/documentation/ui/README.md", "../../README.md")
     ).toBe("/");
   });
 
   test("sends the spec to the API reference and unpublished files to GitHub", () => {
-    expect(resolveDocHref("/internal-docs/api/README.md", "openapi.yaml")).toBe(
+    expect(resolveDocHref("/documentation/api/README.md", "openapi.yaml")).toBe(
       "/api"
     );
     expect(resolveDocHref("/", "apps/api/src/main.ts")).toBe(
@@ -95,7 +97,7 @@ describe("doc links", () => {
 
   test("every in-app link in the docs points at a page that exists", () => {
     const broken: string[] = [];
-    for (const file of ["/", ...internalDocs, ...changelogFiles]) {
+    for (const file of ["/", ...documentationPages, ...changelogFiles]) {
       const page = file.replace(RECORD_FILE, "/change.md");
       const source = readFileSync(
         resolve(REPO_ROOT, file === "/" ? "README.md" : `.${file}`),
@@ -116,7 +118,7 @@ describe("doc links", () => {
 
   test("the published spec exists where the app fetches it", () => {
     expect(
-      existsSync(resolve(REPO_ROOT, "internal-docs/api/openapi.yaml"))
+      existsSync(resolve(REPO_ROOT, "documentation/api/openapi.yaml"))
     ).toBe(true);
   });
 });

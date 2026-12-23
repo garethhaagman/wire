@@ -7,7 +7,7 @@ import { apiPages, parseApiSpec } from "./src/lib/openapi.js";
 
 const REPO_ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const PLANS_DIR = resolve(REPO_ROOT, "plans");
-const SPEC_FILE = resolve(REPO_ROOT, "internal-docs/api/openapi.yaml");
+const SPEC_FILE = resolve(REPO_ROOT, "documentation/api/openapi.yaml");
 const TRAILING_SLASHES = /\/+$/u;
 const SITE_URL_META_BLOCK =
   /\s*<!-- site-url-meta -->[\s\S]*?<!-- end-site-url-meta -->/u;

@@ -1,6 +1,6 @@
 # Agents as first-class objects
 
-> **Implementation note:** runs are now durably executed by `apps/worker`, which claims `agent_runs` rows with a lease: a crashed worker's claim expires and another worker reclaims the row, rather than the run getting stuck. Mention-triggered runs flow through Kafka/Debezium CDC (see `stack/architecture.md`); direct `POST .../agents/:id/runs` calls still insert synchronously. This does **not** mean the rest of this spec is built: there is no `awaiting_approval`/`cancelled` status, no `parent_run_id` delegation, no `trigger_type` enum, no budgets/policy enforcement, and no persisted `Harness` entity (see `harnesses/harnesses.md`); those remain spec-ahead-of-code.
+> **Implementation note:** runs are now durably executed by a background worker that claims each run with a lease: a crashed worker's claim expires and another worker reclaims the run, rather than the run getting stuck. This does **not** mean the rest of this spec is built: there is no `awaiting_approval`/`cancelled` status, no `parent_run_id` delegation, no `trigger_type` enum, no budgets/policy enforcement, and no persisted `Harness` entity (see [harnesses](../harnesses/harnesses.md)); those remain spec-ahead-of-code.
 
 ## Definition
 

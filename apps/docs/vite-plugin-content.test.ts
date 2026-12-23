@@ -17,13 +17,13 @@ test("every link in llms.txt is a file the site publishes", () => {
 
 test("llms.txt links every page, endpoint and changelog record once", async () => {
   const spec = await parseApiSpec(
-    content.get("content/internal-docs/api/openapi.yaml") ?? ""
+    content.get("content/documentation/api/openapi.yaml") ?? ""
   );
   const expected = [
     "/content/README.md",
     "/content/api.md",
     "/content/changelog.md",
-    "/content/internal-docs/api/openapi.yaml",
+    "/content/documentation/api/openapi.yaml",
     ...NAV_SECTIONS.flatMap(({ items }) =>
       items.map(({ path }) => `/content${path}`)
     ),

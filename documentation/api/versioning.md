@@ -69,11 +69,3 @@ Rules:
 - Continue supporting the endpoint until its announced sunset date, no earlier.
 
 References: [RFC 9745: Deprecation](https://www.rfc-editor.org/rfc/rfc9745), [RFC 8594: Sunset](https://www.rfc-editor.org/rfc/rfc8594).
-
-## Marking a route deprecated (implementation)
-
-`apps/api/src/common/decorators/deprecated.decorator.ts` exposes `@Deprecated({ since, sunset, migrationUrl })`, read by `DeprecationHeadersInterceptor` (registered globally in `create-app.ts`) to set the three headers automatically. Controllers never set these headers by hand.
-
-## Change review gate
-
-Any PR changing a controller/DTO in a way that changes response shape, required fields, or default behavior must declare whether it's additive (safe) or breaking (needs a major version + deprecation window on the old path). The generated `openapi.yaml` diff in the PR is the concrete evidence of what changed; review it alongside the code.

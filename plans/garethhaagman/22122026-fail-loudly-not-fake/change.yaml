@@ -38,7 +38,7 @@ implementation:
     falls back to `BETTER_AUTH_SECRET`, and throws with setup instructions when
     neither is set.
   - |-
-    Docs: `internal-docs/stack/architecture.md` gained a
+    Docs: `documentation/stack/architecture.md` gained a
     `MENTION_TRIGGER_SOURCE` section (a table of who resolves mentions per value,
     plus the half-flipped-state warning). `monorepo-layout.md` and
     `harnesses/harnesses.md` updated for the new `selectModel` shape and

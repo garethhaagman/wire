@@ -9,7 +9,7 @@ import { z } from "zod";
  * without the resolver treating it as invalid and discarding it.
  *
  * Rules enforced by convention, not by this type (document in
- * internal-docs/ui/config-schema.md):
+ * documentation/ui/config-schema.md):
  *  - Keys are kebab-case or camelCase feature identifiers, not dot-paths.
  *  - Values must be JSON-serializable (no functions/class instances).
  *  - Once a key graduates to a typed field elsewhere in the schema, it is

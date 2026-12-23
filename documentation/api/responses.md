@@ -13,7 +13,7 @@ interface ApiResponse<T> {
 }
 ```
 
-Defined in `@wire/types` (`packages/types/src/envelope.ts`), the single canonical definition every service and client imports.
+This is the single canonical shape every endpoint returns.
 
 ## Successful response
 
@@ -88,13 +88,3 @@ See [errors.md](./errors.md) for the full error code list.
 | 503  | Service Unavailable   | Temporary outage            |
 
 **204 is never used.** A `204 No Content` cannot carry a body, which would break the universal envelope guarantee: every response, including deletions, returns `200` with `data: null` instead.
-
-## Implementation (never build this by hand in a controller)
-
-Controllers return plain data; the envelope is applied automatically by `ResponseEnvelopeInterceptor` (`apps/api/src/common/interceptors/response-envelope.interceptor.ts`), registered globally in `create-app.ts`. Errors go through `ApiExceptionFilter` (`apps/api/src/common/filters/api-exception.filter.ts`) the same way.
-
-For paginated collections, return a `PaginatedResult` (`apps/api/src/common/dto/paginated-result.ts`) instead of a raw array; the interceptor reads it to populate `meta.pagination`.
-
-The OpenAPI spec shows the full body too. `apps/api/src/common/openapi/` wraps every documented JSON response in the envelope and builds its example from the `example` on each DTO field when the spec is exported, so controllers and DTOs still describe only the data they return.
-
-`@wire/eslint-plugin-wire-api`'s `no-manual-envelope` rule flags any controller/service that hand-builds an object shaped like the envelope: that always indicates a bug (double-wrapping) rather than intentional code.

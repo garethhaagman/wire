@@ -1,6 +1,6 @@
 /**
  * Builds the Nest app without listening, generates the OpenAPI document from
- * @nestjs/swagger decorators, writes it to internal-docs/api/openapi.yaml, then exits.
+ * @nestjs/swagger decorators, writes it to documentation/api/openapi.yaml, then exits.
  * It needs a valid API env (apps/api/.env) but no running Postgres or Redis. The
  * committed file is a generated artifact - never hand-edit it; change the
  * controllers/DTOs and re-run this script instead. CI's openapi job fails if it's stale.
@@ -21,7 +21,7 @@ const OUTPUT_PATH = path.join(
   "..",
   "..",
   "..",
-  "internal-docs",
+  "documentation",
   "api",
   "openapi.yaml"
 );

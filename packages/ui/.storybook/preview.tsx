@@ -10,7 +10,7 @@ const iconRegistry = createIconRegistry(baseUiConfig.theme.iconPack);
 /**
  * Stories render against `baseUiConfig`, the same terminal fallback
  * `apps/web` renders before any org/user config has resolved (see
- * internal-docs/ui/theming-and-layout.md "No flash, no blank state"). This
+ * documentation/ui/theming-and-layout.md "No flash, no blank state"). This
  * keeps Storybook honest: it shows what every component looks like under the
  * shipped default theme, not a hand-tuned demo palette. Toggle light/dark via
  * the toolbar; it goes through the same applyTheme() the apps use.

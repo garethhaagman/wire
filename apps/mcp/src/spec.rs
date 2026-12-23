@@ -5,7 +5,7 @@ use serde_json::Value;
 /// The spec this binary serves, embedded at build time so the tool list always
 /// matches the commit the server was built from. Regenerate it from the API with
 /// `bun run --cwd apps/api openapi:export`.
-pub const OPENAPI_YAML: &str = include_str!("../../../internal-docs/api/openapi.yaml");
+pub const OPENAPI_YAML: &str = include_str!("../../../documentation/api/openapi.yaml");
 
 const HTTP_METHODS: [&str; 8] = [
     "get", "put", "post", "delete", "options", "head", "patch", "trace",
@@ -14,7 +14,7 @@ const HTTP_METHODS: [&str; 8] = [
 /// Parses the embedded YAML spec into the JSON value rmcp-openapi consumes.
 pub fn load() -> Result<Value> {
     serde_yaml_ng::from_str(OPENAPI_YAML)
-        .context("internal-docs/api/openapi.yaml is not valid YAML")
+        .context("documentation/api/openapi.yaml is not valid YAML")
 }
 
 /// Operation ids marked `x-wire-mcp: { exclude: true }` in the spec, via the

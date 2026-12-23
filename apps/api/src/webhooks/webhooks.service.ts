@@ -24,7 +24,7 @@ const SUBSCRIBABLE = new Set<string>([...WIRE_EVENT_TYPES, "*"]);
 
 /**
  * Endpoint registry. Delivery (signing, retries, backoff) is WebhookDeliveryWorker;
- * jobs are enqueued by the outbox relay. See internal-docs/api/events-webhooks.md.
+ * jobs are enqueued by the outbox relay. See documentation/api/events-webhooks.md.
  */
 @Injectable()
 export class WebhooksService {

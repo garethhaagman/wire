@@ -40,7 +40,7 @@ import {
  * object, is `locks` an array) and UiConfigService re-validates the payload
  * against `uiConfigOverrideSchema`/`lockSchema` from @wire/ui-config before
  * ever merging it: that is the actual source of truth for field-level
- * validation, not this class. See internal-docs/ui/config-schema.md.
+ * validation, not this class. See documentation/ui/config-schema.md.
  *
  * The *response* side (UiConfigDto and everything it nests, below) is not
  * under this deviation: `resolved` is always a complete, fully-merged

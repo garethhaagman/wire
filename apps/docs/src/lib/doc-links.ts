@@ -20,7 +20,7 @@ export const resolveDocHref = (pagePath: string, href: string): string => {
   if (pathname === "/README.md") {
     return `/${hash}`;
   }
-  if (pathname === "/internal-docs/api/openapi.yaml") {
+  if (pathname === "/documentation/api/openapi.yaml") {
     return "/api";
   }
   const file = pathname.slice(1);
@@ -30,7 +30,7 @@ export const resolveDocHref = (pagePath: string, href: string): string => {
   if (isChangelogDesign(file)) {
     return `${pathname}${hash}`;
   }
-  if (!pathname.startsWith("/internal-docs/")) {
+  if (!pathname.startsWith("/documentation/")) {
     return `${REPO_URL}/blob/main${pathname}${hash}`;
   }
   return pathname.endsWith("/")

@@ -25,7 +25,7 @@ async function request<T>(
 }
 ```
 
-`apps/web/src/lib/api-client.ts`'s `apiFetch()` is exactly this pattern for the web app: it's the thing to copy when building any new client, including a standalone SDK package.
+Wire's own web app uses exactly this pattern: it's the thing to copy when building any new client, including a standalone SDK package.
 
 In production this handler should additionally: handle non-JSON and empty responses, handle network failures and timeouts, respect `Retry-After` (see [headers.md](./headers.md)), implement bounded retries, capture request IDs for support correlation, and support API version selection.
 
@@ -44,6 +44,6 @@ The SDK only needs to understand the shared HTTP and response infrastructure, no
 
 ## The architectural principle behind all of this
 
-Build these conventions into the framework rather than relying on every handler to remember them. `apps/api/src/common/` is exactly this: `ResponseEnvelopeInterceptor`, `ApiExceptionFilter`, `ValidationPipe` + `validationExceptionFactory`, `RequestIdMiddleware`, `RateLimitMiddleware`, `DeprecationHeadersInterceptor`, `IdempotencyInterceptor`, `PaginationQueryDto` + `buildPaginationMeta`. A new resource controller only describes _what_ it does (list/get/create plus its own DTOs); the shared infrastructure decides _how_ requests are authenticated, validated, versioned, rate-limited, formatted, and returned. `@wire/eslint-plugin-wire-api` enforces the boundary: see [../../packages/eslint-plugin-wire-api](../../packages/eslint-plugin-wire-api).
+Build these conventions into the framework rather than relying on every handler to remember them. Wire's API does exactly this: each resource only describes _what_ it does (list/get/create plus its own request and response shapes); shared infrastructure decides _how_ requests are authenticated, validated, versioned, rate-limited, formatted, and returned.
 
 That separation is what makes the API scalable, maintainable, and easy to integrate with any SDK.

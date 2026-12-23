@@ -11,9 +11,9 @@ version: "1.7.0"
 
 # Wire API design
 
-Every endpoint in `apps/api` follows one set of conventions so an SDK only ever needs one generic HTTP handler. The full reasoning lives in `internal-docs/api/`, this skill is the condensed, actionable version for building a new endpoint correctly on the first pass.
+Every endpoint in `apps/api` follows one set of conventions so an SDK only ever needs one generic HTTP handler. The full reasoning lives in `documentation/api/`, this skill is the condensed, actionable version for building a new endpoint correctly on the first pass.
 
-**The OpenAPI spec (`internal-docs/api/openapi.yaml`) is generated, never hand-edited.** It's produced by `apps/api/scripts/export-openapi.ts` from `@nestjs/swagger` decorators on the real controllers. After adding or changing a controller/DTO, regenerate it:
+**The OpenAPI spec (`documentation/api/openapi.yaml`) is generated, never hand-edited.** It's produced by `apps/api/scripts/export-openapi.ts` from `@nestjs/swagger` decorators on the real controllers. After adding or changing a controller/DTO, regenerate it:
 
 ```sh
 cd apps/api && DATABASE_URL=... bun run openapi:export
@@ -23,7 +23,7 @@ The export (`apps/api/src/common/openapi/`) also adds the response envelope, a f
 
 ## Adding a new resource, checklist
 
-Use `internal-docs/api/workspaces` (well, `apps/api/src/workspaces/`) as the reference shape. For a resource `Foo`:
+Use `apps/api/src/workspaces/` as the reference shape. For a resource `Foo`:
 
 1. **Types** (`packages/types/src/foo.ts`): `Foo` interface with a prefixed string-literal `id` (`` `foo_${string}` ``), `CreateFooRequest`. Export from `packages/types/src/index.ts`.
 2. **DTOs** (`apps/api/src/foo/dto/foo.dto.ts`): a Swagger-only class per type implementing the `@wire/types` interface, decorated with `@ApiProperty()`. The request DTO gets `class-validator` decorators (`@IsString()`, `@Length()`, etc.), this is what actually validates incoming requests via the global `ValidationPipe`. See "DTO examples" below, every `@ApiProperty` needs a concrete example/enum/typed reference, not just a bare type.
@@ -36,7 +36,7 @@ Use `internal-docs/api/workspaces` (well, `apps/api/src/workspaces/`) as the ref
 
 ## Versioning
 
-URL-based major versions only (`/v1`, `/v2`), no calendar versioning is implemented. A breaking change (removed/renamed field, changed type, new required field, changed response structure) needs a major bump with a deprecation window on the old path; everything else (new endpoint, new optional field, new response field) ships freely within `/v1`. Full lifecycle: `internal-docs/api/versioning.md`.
+URL-based major versions only (`/v1`, `/v2`), no calendar versioning is implemented. A breaking change (removed/renamed field, changed type, new required field, changed response structure) needs a major bump with a deprecation window on the old path; everything else (new endpoint, new optional field, new response field) ships freely within `/v1`. Full lifecycle: `documentation/api/versioning.md`.
 
 Mark a deprecated route with `@Deprecated({ since, sunset, migrationUrl })` (`apps/api/src/common/decorators/deprecated.decorator.ts`), never set `Deprecation`/`Sunset`/`Link` headers by hand.
 
@@ -55,7 +55,7 @@ Mark a deprecated route with `@Deprecated({ since, sunset, migrationUrl })` (`ap
 | `@Patch()`  | `update`, `patch...`                 |
 | `@Delete()` | `remove`, `delete...`                |
 
-Full detail: `internal-docs/api/naming-and-verbs.md`.
+Full detail: `documentation/api/naming-and-verbs.md`.
 
 ## Response envelope, never build this by hand
 
@@ -65,7 +65,7 @@ For a paginated list, return `new PaginatedResult(items, buildPaginationMeta(pag
 
 204 is never used, deletions return 200 with `data: null`, so the envelope guarantee never breaks.
 
-`wire-api/no-manual-envelope` lints for accidental hand-built envelopes (a classic double-wrapping bug). Full detail: `internal-docs/api/responses.md`.
+`wire-api/no-manual-envelope` lints for accidental hand-built envelopes (a classic double-wrapping bug). Full detail: `documentation/api/responses.md` and `internal-docs/api/implementation.md`.
 
 ## Permissions, every endpoint declares one
 
@@ -80,7 +80,7 @@ create(@Body() body: CreateMessageRequestDto): Message { ... }
 
 Two roles compose from the same permission vocabulary via CASL's `AbilityBuilder` (`apps/api/src/permissions/ability.factory.ts`): `admin` gets `can("manage", "all")` (everything); `member` gets an explicit, curated subset per subject, there's no implicit grant, so a new subject with no `member` rule means members get nothing on it until you add one. Use `@Public()` only for routes that must work with no session at all (health checks), it is not a "low privilege" tier, it skips both `SessionGuard` and `PermissionsGuard` entirely.
 
-Full detail, the complete admin/member permission matrix, and a known gap in role resolution for workspace-less routes: `internal-docs/api/permissions.md`.
+Full detail, the complete admin/member permission matrix, and a known gap in role resolution for workspace-less routes: `documentation/api/permissions.md`.
 
 ## Errors, always use a stable code
 
@@ -100,7 +100,7 @@ Full detail, the complete admin/member permission matrix, and a known gap in rol
 - Every 5xx reaches the client as `"An unexpected error occurred."`, `ApiExceptionFilter` enforces this for anything that isn't an `ApiException` (including Nest/library `HttpException`s with a 5xx status). Don't try to be helpful in a 5xx message; the `request_id` in `meta` is what support uses to find the logged cause.
 - The same applies to stored errors surfaced later (e.g. a webhook delivery's `last_error`): return a code or a summary we wrote, never the raw upstream text.
 
-Full detail: `internal-docs/api/errors.md`.
+Full detail: `documentation/api/errors.md`.
 
 ## Observability, automatic, do not re-wire
 
@@ -146,11 +146,11 @@ Full detail: `internal-docs/api/observability.md`, package README under `package
 - Rate-limit headers (`RateLimit-Limit/Remaining/Reset`, `Retry-After` on 429) are set globally by `RateLimitMiddleware`, nothing to add per-endpoint.
 - Deprecation headers come from the `@Deprecated()` decorator above.
 
-Full detail: `internal-docs/api/headers.md`.
+Full detail: `documentation/api/headers.md`.
 
 ## Pagination, filtering, sorting
 
-Collection endpoints take `@Query() query: PaginationQueryDto` (`page`, `per_page`, `sort`, `search`, all optional, typed and validated). Dynamic `filter[field]=value` params aren't bindable by a fixed DTO; read them with `parseFilterQuery(req.query)`. `sort`, `search` and `filter` are accepted everywhere but left out of the spec, so declare each one the endpoint really reads with `@ApiQuery`, using `enum` or `type: Boolean` for fixed values. Full detail: `internal-docs/api/pagination.md`.
+Collection endpoints take `@Query() query: PaginationQueryDto` (`page`, `per_page`, `sort`, `search`, all optional, typed and validated). Dynamic `filter[field]=value` params aren't bindable by a fixed DTO; read them with `parseFilterQuery(req.query)`. `sort`, `search` and `filter` are accepted everywhere but left out of the spec, so declare each one the endpoint really reads with `@ApiQuery`, using `enum` or `type: Boolean` for fixed values. Full detail: `documentation/api/pagination.md`.
 
 ## Numeric data, number vs. string
 
@@ -164,7 +164,7 @@ Default to a JSON number. Use a string only when the value needs exact represent
 | Financial amounts                                                                | **String**, or an integer minor-units field (`amount_minor: 1999` for £19.99) |
 | IDs, reference numbers, phone numbers, postcodes                                 | **String**, always, even if all-digit                                         |
 
-Never stringify an ordinary number to dodge floating-point worries, that's not what the string exception is for. Never let a field's type vary between number and string depending on its value. Full detail: `internal-docs/api/numeric-data.md`.
+Never stringify an ordinary number to dodge floating-point worries, that's not what the string exception is for. Never let a field's type vary between number and string depending on its value. Full detail: `documentation/api/numeric-data.md`.
 
 All `@wire/types` resource IDs are already string-literal template types (`` `ws_${string}` ``, etc.), a new resource must follow the same pattern, never a numeric ID. `wire-api/no-numeric-id` lints for an ID-shaped DTO property (`id`, `*Id`, `*_id`) typed `number` or decorated `@ApiProperty({ type: Number })` / `@IsNumber()`.
 
@@ -185,7 +185,7 @@ Enforced by `wire-api/require-api-property-example` on every `src/**/dto/*.dto.t
 
 ## SDK-facing client code
 
-`apps/web/src/lib/api-client.ts`'s `apiFetch<T>()` is the reference "one generic handler" pattern, copy it, don't reinvent response-unwrapping logic per call site. Full detail: `internal-docs/api/sdk-architecture.md`.
+`apps/web/src/lib/api-client.ts`'s `apiFetch<T>()` is the reference "one generic handler" pattern, copy it, don't reinvent response-unwrapping logic per call site. Full detail: `documentation/api/sdk-architecture.md`.
 
 ## Lint enforcement
 

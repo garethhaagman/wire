@@ -9,7 +9,7 @@ import { ScopeResolverService } from "./scope-resolver.service.js";
 /**
  * Registers SessionGuard and PermissionsGuard as global APP_GUARDs, in that
  * order: global guards run in registration order (see
- * internal-docs/api/permissions.md), and PermissionsGuard depends on
+ * documentation/api/permissions.md), and PermissionsGuard depends on
  * req.session already being populated by SessionGuard. Both skip routes marked
  * @Public(). Global so services can invalidate cached memberships.
  */

@@ -1,4 +1,4 @@
-/** Mirrors internal-docs/api/auth-tenancy.md § Audit log (read-only, no create type). */
+/** Mirrors documentation/api/auth-tenancy.md § Audit log (read-only, no create type). */
 export interface AuditEvent {
   action: string;
   actorId: string;

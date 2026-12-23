@@ -7,7 +7,7 @@ import { useLastChannel } from "@/lib/ui-config/last-channel-state.js";
 /**
  * Proof point for the config-driven shell: the entire nav/sidebar/topbar/
  * composer arrangement comes from the workspace's resolved UiConfig via
- * WorkspaceLayout, not from this component. See internal-docs/ui/ for the
+ * WorkspaceLayout, not from this component. See documentation/ui/ for the
  * full design. Only reachable transiently: on mount this redirects to the
  * last channel the user had open (or the first joined channel, if none was
  * recorded yet) so the app never idles on a channel-less state. The empty

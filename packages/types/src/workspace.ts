@@ -1,7 +1,7 @@
 /**
- * Mirrors internal-docs/data-model/data-model.md `workspaces` table.
+ * Mirrors documentation/data-model/data-model.md `workspaces` table.
  * `orgId` references a real Organization (see organization.ts); it is the
- * tenancy parent per internal-docs/api/auth-tenancy.md.
+ * tenancy parent per documentation/api/auth-tenancy.md.
  */
 export interface Workspace {
   createdAt: string;

@@ -28,7 +28,7 @@ Types are dotted namespaces; payload schemas are in OpenAPI components under `We
 
 ### How delivery works
 
-Every mutation writes its events to an `events` outbox table **in the same transaction** as the change, so an event exists if and only if the change committed. A relay (`OutboxRelayService`, any number of replicas, `FOR UPDATE SKIP LOCKED`) moves committed events to Redis pub/sub for SSE fan-out and into `webhook_deliveries` jobs for `WebhookDeliveryWorker`. Delivery is at-least-once on both paths: dedupe on `id`.
+Every mutation writes its events to an `events` outbox table **in the same transaction** as the change, so an event exists if and only if the change committed. A relay then delivers committed events to SSE subscribers and webhook endpoints. Delivery is at-least-once on both paths: dedupe on `id`.
 
 ## Core event types (v0.1)
 

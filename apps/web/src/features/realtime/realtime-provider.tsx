@@ -57,7 +57,7 @@ function parseEventData<T>(data: string): T | null {
  * durable WireEvents drive query invalidation (see invalidate-for-event.ts),
  * ephemeral frames (presence, typing) fan out to subscribeEphemeral()
  * listeners instead, since they're never meant to touch the query cache
- * (internal-docs/api/events-webhooks.md "ephemeral, never persisted").
+ * (documentation/api/events-webhooks.md "ephemeral, never persisted").
  */
 export function RealtimeProvider({
   workspaceId,

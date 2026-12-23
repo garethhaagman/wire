@@ -228,7 +228,7 @@ const toApiSpec = (document: OpenApiDocument): ApiSpec => {
 };
 
 export const parseApiSpec = async (source: string): Promise<ApiSpec> => {
-  // Loaded on demand so readers of the internal docs never download the parser.
+  // Loaded on demand so readers of the documentation never download the parser.
   const { parse } = await import("yaml");
   // The generated spec reuses anchors for tags and security on every
   // operation, which trips the parser's default alias limit.

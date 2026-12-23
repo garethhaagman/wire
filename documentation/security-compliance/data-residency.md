@@ -2,14 +2,14 @@
 
 ## What's already specified
 
-`api/auth-tenancy.md` defines `data_region` as a workspace setting (`us`, `eu`) that "pins storage and search," with `X-Wire-Region` echoed on responses. That's the _policy_ surface. This doc covers the _enforcement_ surface, which matters more once the stack is self-hosted-by-default ([stack/](../stack/)) rather than a multi-region managed cloud.
+`api/auth-tenancy.md` defines `data_region` as a workspace setting (`us`, `eu`) that "pins storage and search," with `X-Wire-Region` echoed on responses. That's the _policy_ surface. This doc covers the _enforcement_ surface, which matters more once the stack is self-hosted-by-default ([stack](../stack/README.md)) rather than a multi-region managed cloud.
 
 ## Self-hosted changes what "region pinning" means
 
 In a managed multi-region SaaS, `data_region` would route to a regional database cluster Wire operates. In Wire's self-hosted model, **each self-hosted deployment is already regionally scoped by where the operator runs it**: a customer in the EU self-hosting in their own EU datacenter satisfies residency by construction, with no Wire-side region router needed. `data_region` still matters for:
 
-- **The hosted tier**, if one exists (open question in `pricing/packaging.md`): there, Wire does need real regional infrastructure separation.
-- **Enterprises self-hosting across multiple regions from one Wire deployment** (e.g. a single org with EU and US workspaces on infra they run in both regions): here `data_region` becomes a routing hint the operator's own Pulumi topology must honor (separate Postgres instances per region, workspace-to-instance mapping), not something Wire's application layer can enforce on infra it doesn't control.
+- **The hosted tier**, if one exists: there, Wire does need real regional infrastructure separation.
+- **Enterprises self-hosting across multiple regions from one Wire deployment** (e.g. a single org with EU and US workspaces on infra they run in both regions): here `data_region` becomes a routing hint the operator's own infrastructure must honor (separate Postgres instances per region, workspace-to-instance mapping), not something Wire's application layer can enforce on infra it doesn't control.
 
 **Gap**: the spec doesn't say which of these is the primary scenario. Resolve before building region-routing logic: it's a materially different engineering task (one Postgres connection string vs. a sharding/routing layer) depending on the answer.
 
@@ -23,7 +23,7 @@ The common case (one self-hosted deployment serving one org's multiple workspace
 | **Noisy-neighbor resource caps**  | Workspace-level rate limits exist for automations (1000/min)      | No documented cap on agent-run concurrency, search query load, or storage per workspace sharing one self-hosted Postgres instance: a single workspace's runaway agent could degrade every other workspace on the same deployment |
 | **Search/vector index isolation** | `acl_channel_ids` on `search_chunks` (`data-model/data-model.md`) | Confirmed row-level, which is good, but `pgvector` index performance on a shared table across many workspaces should be load-tested; may need per-workspace partitioning if a deployment hosts many large workspaces             |
 
-Recommend adding RLS policies to the `packages/db` migration set ([stack/monorepo-layout.md](../stack/monorepo-layout.md)) as a baseline hardening step: cheap to add now, expensive to retrofit after data exists.
+Recommend adding RLS policies to the database migrations as a baseline hardening step: cheap to add now, expensive to retrofit after data exists.
 
 ## Legal hold and data residency interaction
 

@@ -13,7 +13,7 @@ const PROPERTY_DECORATOR_NAMES = new Set([
  * "object" shape with `additionalProperties`). `description` and `nullable` alone
  * don't count — they explain the field but don't show a consumer what a real value
  * looks like, which is the actual gap this rule exists to close (see
- * internal-docs/ui/config-schema.md's UiConfigResourceDto history for the original
+ * documentation/ui/config-schema.md's UiConfigResourceDto history for the original
  * case: `resolved`/`override` rendered as opaque `type: object` with nothing to
  * generate a client against).
  *

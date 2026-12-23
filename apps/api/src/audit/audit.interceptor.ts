@@ -17,7 +17,7 @@ const UNAUDITED_SUBJECTS = new Set(["Presence"]);
 
 /**
  * Records every successful mutating request on a workspace-scoped route,
- * interceptor-level so no handler can forget to (internal-docs/api/auth-tenancy.md
+ * interceptor-level so no handler can forget to (documentation/api/auth-tenancy.md
  * § Audit log). Resource and action come from the route's @RequirePermission; the
  * resource id from the response body's `id`, else the route's own id param.
  */

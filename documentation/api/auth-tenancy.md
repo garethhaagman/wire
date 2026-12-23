@@ -77,21 +77,19 @@ Organizations carry their own role vocabulary, separate from workspace roles.
 An organization always keeps at least one active owner, the same invariant
 workspaces hold. On an org-scoped route, `owner` and `admin` map to the CASL
 `admin` role, scoped to that organization. Checks that need the exact role,
-granting the owner role and the last-owner rule, live in `OrganizationsService`.
+granting the owner role and the last-owner rule, are checked against the caller's
+exact org role.
 
 ## Multi-workspace
 
 Target: a JWT `ws` claim for the active workspace, switched via
 `POST /v1/session/workspace`.
 
-**Not implemented.** Sessions today are Better Auth opaque cookies
-(`apps/api/src/auth/auth.config.ts`), with no JWT issued anywhere in the API, so
-there is no token to carry a `ws` claim. Clients instead address a workspace
-explicitly per request, via the `:workspaceId` path parameter that
-`PermissionsGuard` resolves membership against. Multi-workspace access works
-today, what is missing is a server-side notion of _active_ workspace. Adding the
-claim means introducing JWT issuance alongside the cookie session; tracked as
-follow-up, see `plans/garethhaagman/22122026-org-workspace-tenancy/change.yaml`.
+**Not implemented.** Sessions today are opaque cookies, with no JWT issued
+anywhere in the API, so there is no token to carry a `ws` claim. Clients instead
+address a workspace explicitly per request, via the `:workspaceId` path
+parameter, and membership is checked against it. Multi-workspace access works
+today, what is missing is a server-side notion of _active_ workspace.
 
 ## Audit log
 
@@ -103,4 +101,4 @@ Workspace setting `data_region` (e.g. `us`, `eu`) pins storage and search.
 
 ## Response shape
 
-Auth failures (missing/invalid credentials, insufficient permissions) go through the same universal envelope as every other endpoint: `AUTHENTICATION_ERROR` / `PERMISSION_DENIED`, see [errors.md](./errors.md). `SessionGuard` (`apps/api/src/auth/session.guard.ts`) is what throws these for session-authenticated routes.
+Auth failures (missing/invalid credentials, insufficient permissions) go through the same universal envelope as every other endpoint: `AUTHENTICATION_ERROR` / `PERMISSION_DENIED`, see [errors.md](./errors.md).

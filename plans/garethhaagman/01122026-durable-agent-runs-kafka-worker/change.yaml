@@ -44,11 +44,11 @@ implementation:
     with the outbox event router SMT, plus `wal_level=logical` on the postgres
     service. New `make kafka-up`/`kafka-down`/`kafka-logs` targets.
   - |-
-    Docs updated: `internal-docs/stack/architecture.md`,
+    Docs updated: `documentation/stack/architecture.md`,
     `internal-docs/data-model/scaling.md`,
     `internal-docs/stack/monorepo-layout.md`,
-    `internal-docs/stack/infra-pulumi.md`, `internal-docs/product/03-agents.md`,
-    `internal-docs/harnesses/harnesses.md`.
+    `internal-docs/stack/infra-pulumi.md`, `documentation/product/03-agents.md`,
+    `documentation/harnesses/harnesses.md`.
 trade_offs:
   - chosen: |-
       Kafka + Debezium CDC off the `events` outbox, feeding a new

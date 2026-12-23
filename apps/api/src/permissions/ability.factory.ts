@@ -5,7 +5,7 @@ import type { AppAbility, Role } from "./permission.types.js";
  * Builds a CASL ability for a role. admin gets `manage all` (every action on every
  * subject); member gets a curated subset reflecting what a regular workspace
  * member should be able to do without admin privileges, see
- * internal-docs/api/permissions.md for the full rationale per subject.
+ * documentation/api/permissions.md for the full rationale per subject.
  *
  * Instance-level rules ("only your own message", "only yourself") are enforced in
  * the owning service against the resolved actor, not here: CASL decides whether
@@ -86,7 +86,7 @@ export function defineAbilityFor(role: Role): AppAbility {
 
   can("read", "Search");
 
-  // Per explicit product decision (see internal-docs/api/permissions.md): any
+  // Per explicit product decision (see documentation/api/permissions.md): any
   // authenticated workspace member may read audit events, not just admins.
   can("read", "AuditEvent");
 
@@ -96,7 +96,7 @@ export function defineAbilityFor(role: Role): AppAbility {
   // Every member can read the resolved UI config and update their own
   // personal layer. Only admin can write the org layer / locks (enforced in
   // UiConfigService, not by CASL, since CASL has no notion of "org layer vs
-  // user layer" within one subject). See internal-docs/ui/config-schema.md.
+  // user layer" within one subject). See documentation/ui/config-schema.md.
   can("read", "UiConfig");
   can("update", "UiConfig");
 

@@ -12,7 +12,7 @@ Wire is an **API-first**, **AI-native** team messaging platform. Humans, softwar
 [![Bun](https://img.shields.io/badge/Bun-1.3-000000?logo=bun&logoColor=white)](https://bun.sh)
 [![Turborepo](https://img.shields.io/badge/Turborepo-2-EF4444?logo=turborepo&logoColor=white)](https://turborepo.com)
 
-![Wire: communication for the AI era](internal-docs/assets/wire-banner.jpg)
+![Wire: communication for the AI era](documentation/assets/wire-banner.jpg)
 
 ## Principles
 
@@ -37,7 +37,7 @@ flowchart LR
 
     subgraph wire["Wire"]
         web["web (React + Vite)\nTailwind + shadcn shell"]
-        docs["docs (React + Vite)\ninternal docs +\nAPI reference"]
+        docs["docs (React + Vite)\ndocumentation +\nAPI reference"]
         api["api (NestJS)\nREST + SSE, auth, RBAC"]
         worker["worker (Bun)\nagent-run executor,\nmention consumer"]
         postgres[("Postgres\nsystem of record +\noutbox table")]
@@ -61,7 +61,7 @@ flowchart LR
     worker -- "reads/writes\nagent runs, messages" --> postgres
 ```
 
-`packages/ui` ships as a design-system package (`@wire/ui`), consumed by `web` and previewed in Storybook; it has no runtime service of its own. `apps/mcp` is the OpenAPI-derived MCP server (`wire-mcp`). `apps/worker` consumes agent-mention events off a Kafka topic fed by Debezium CDC on Postgres's outbox table (opt-in via `make kafka-up` / the `kafka` compose profile; see [infra/kafka/README.md](./infra/kafka/README.md)) and executes agent runs with the Anthropic API via `@wire/harness`. See [internal-docs/stack/architecture.md](./internal-docs/stack/architecture.md) for the full target architecture.
+`packages/ui` ships as a design-system package (`@wire/ui`), consumed by `web` and previewed in Storybook; it has no runtime service of its own. `apps/mcp` is the OpenAPI-derived MCP server (`wire-mcp`). `apps/worker` consumes agent-mention events off a Kafka topic fed by Debezium CDC on Postgres's outbox table (opt-in via `make kafka-up` / the `kafka` compose profile; see [infra/kafka/README.md](./infra/kafka/README.md)) and executes agent runs with the Anthropic API via `@wire/harness`. See [documentation/stack/architecture.md](./documentation/stack/architecture.md) for the full target architecture.
 
 ## Setup
 
@@ -114,7 +114,7 @@ You end up with your Slack channels, people and message history in Wire, so sear
 2. Upload the zip to Wire. Wire creates the workspace, channels and members, and keeps the original dates on every message.
 3. Your team signs in to Wire with the same email they used in Slack, and their account is waiting for them.
 
-Details: [Workspace import](./internal-docs/import/workspace-import.md) and [How people claim their accounts](./internal-docs/import/claim-flow.md).
+Details: [Workspace import](./documentation/import/workspace-import.md) and [How people claim their accounts](./documentation/import/claim-flow.md).
 
 ### API and webhooks
 
@@ -124,7 +124,7 @@ Another system can read and post messages, and Wire tells it when something happ
 2. Add a webhook endpoint with the address Wire should notify, and choose the events you care about, such as new messages.
 3. Post messages, manage channels and start agent runs through the API.
 
-Details: [Events and webhooks](./internal-docs/api/events-webhooks.md), [Sign-in and access](./internal-docs/api/auth-tenancy.md), and the API reference.
+Details: [Events and webhooks](./documentation/api/events-webhooks.md), [Sign-in and access](./documentation/api/auth-tenancy.md), and the API reference.
 
 ### MCP
 
@@ -134,7 +134,7 @@ Your AI assistant can search Wire, post messages and run agents for you.
 2. Sign it in to your workspace. It can only see and do what your account allows.
 3. Ask the assistant to, for example, "search Wire for the launch plan" or "post a summary in #general".
 
-Details: [MCP overview](./internal-docs/mcp/mcp.md) and [Available tools](./internal-docs/mcp/tools.md).
+Details: [MCP overview](./documentation/mcp/mcp.md) and [Available tools](./documentation/mcp/tools.md).
 
 ### Agents
 
@@ -144,4 +144,4 @@ Your team gets an AI agent they can work with in Wire.
 2. Choose what it runs on: the model, the tools it may use, and its instructions.
 3. Start a run, through the API or your AI assistant, and follow its progress until it finishes.
 
-Details: [Agent harnesses](./internal-docs/harnesses/harnesses.md).
+Details: [Agent harnesses](./documentation/harnesses/harnesses.md).

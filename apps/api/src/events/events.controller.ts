@@ -43,7 +43,7 @@ import { HEARTBEAT_MS, RealtimeService } from "./realtime.service.js";
 import { SseSink } from "./sse-sink.js";
 
 /**
- * Realtime surface: internal-docs/api/events-webhooks.md. Durable events come from
+ * Realtime surface: documentation/api/events-webhooks.md. Durable events come from
  * the transactional outbox (replayable); presence and typing are ephemeral.
  */
 @ApiTags("Events")

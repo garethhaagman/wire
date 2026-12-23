@@ -4,14 +4,14 @@ This file provides guidance to AI coding agents (Claude Code, Cursor, etc.) when
 
 ## What this is
 
-Wire is an **API-first, AI-native** team messaging platform (Slack-like), where humans, services, and agents are peer actors in shared workspaces. The contract for the whole system is the OpenAPI spec generated from the NestJS API, every client (web app, MCP server, agent harnesses) consumes that same surface. See `README.md` for the full principles table and architecture diagram, and `internal-docs/stack/architecture.md` for target architecture including planned-but-not-built services (`worker`, `object-store`).
+Wire is an **API-first, AI-native** team messaging platform (Slack-like), where humans, services, and agents are peer actors in shared workspaces. The contract for the whole system is the OpenAPI spec generated from the NestJS API, every client (web app, MCP server, agent harnesses) consumes that same surface. See `README.md` for the full principles table and architecture diagram, and `documentation/stack/architecture.md` for target architecture including planned-but-not-built services (`worker`, `object-store`).
 
 Bun workspaces monorepo, orchestrated by Turborepo:
 
 - `apps/api`, NestJS REST+SSE API (the system of record for all writes; even first-party code never bypasses it).
 - `apps/web`, React 18 + Vite + React Router + Tailwind v4 + TanStack Query.
 - `apps/mcp`, Rust MCP server (`wire-mcp`), one tool per OpenAPI operation, generated via `rmcp-openapi` from the committed spec.
-- `apps/docs`, React 18 + Vite docs site: `internal-docs/` markdown, an API reference rendered from the committed OpenAPI spec (sign in there to send requests), a changelog built from `plans/`, and `/llms.txt` with a link to every page as Markdown. Add a new `internal-docs/` page to `src/lib/nav.ts` (a test fails if you forget).
+- `apps/docs`, React 18 + Vite docs site: `documentation/` markdown, an API reference rendered from the committed OpenAPI spec (sign in there to send requests), a changelog built from `plans/`, and `/llms.txt` with a link to every page as Markdown. Add a new `documentation/` page to `src/lib/nav.ts` (a test fails if you forget).
 - `packages/db`, TypeORM entities, repositories, and raw-SQL migrations against Postgres.
 - `packages/types`, `@wire/types`, shared TS interfaces/DTO contracts used by both api and web.
 - `packages/ui` / `packages/ui-config`, `@wire/ui` design-system components (Storybook-previewed, no runtime service) and the token/theming layer.
@@ -67,7 +67,7 @@ This repo encodes most of its conventions as **Claude Code skills** (`.claude/sk
 - **`react-doctor`**, lint/accessibility/bundle/architecture triage for React code; also backs `bun run doctor`.
 - **`humanizer`**, **`writing-guidelines`**, **`web-design-guidelines`**, prose and UI-copy/accessibility review passes.
 
-`internal-docs/` holds the longer-form design docs these skills condense (api conventions, data model, retrieval, automations, import, gtm, security-compliance), consult it for the "why" behind a convention, not as the first stop for "how do I build X."
+`documentation/` holds the longer-form design docs these skills condense (api conventions, data model, retrieval, automations, import, security), written for external developers and published on the docs site; consult it for the "why" behind a convention, not as the first stop for "how do I build X." `internal-docs/` is not published: it holds how Wire is built (file paths, packages, lint rules, infra) and internal planning (gtm, pricing, roadmap, threat model). Keep code references out of `documentation/` and put them in `internal-docs/` instead.
 
 ## Code style
 

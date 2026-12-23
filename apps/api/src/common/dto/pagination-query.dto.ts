@@ -10,7 +10,7 @@ import {
 } from "class-validator";
 
 /**
- * Shared query params for every collection endpoint: internal-docs/api/pagination.md.
+ * Shared query params for every collection endpoint: documentation/api/pagination.md.
  * filter[field]=value params are read directly off the raw query object via
  * parseFilterQuery(req.query), not off this DTO's `filter` property, but `filter`
  * still has to be declared here so the global ValidationPipe's forbidNonWhitelisted

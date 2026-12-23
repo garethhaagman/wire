@@ -121,7 +121,7 @@ jobs:
       - run: bun run --cwd apps/api openapi:export
       - name: Fail if the committed spec is stale
         run: |
-          if ! git diff --exit-code -- internal-docs/api/openapi.yaml; then
+          if ! git diff --exit-code -- documentation/api/openapi.yaml; then
             echo "::error::openapi.yaml is stale. Run 'bun run --cwd apps/api openapi:export', then 'make mcp-generate', and commit both."
             exit 1
           fi

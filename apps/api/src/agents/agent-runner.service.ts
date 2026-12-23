@@ -18,7 +18,7 @@ interface TriggerRunInput {
  * AgentRunExecutor claims status='queued' rows via a lease (see
  * packages/db/src/repositories/agent-runs.ts's claimAgentRuns) regardless of
  * whether they were created here or by apps/worker's own mention-resolution path;
- * this is "exactly one execution code path," per internal-docs/stack/architecture.md.
+ * this is "exactly one execution code path," per documentation/stack/architecture.md.
  *
  * This path has no outbox event to wait for and its whole contract is "return the
  * queued row in the response," so unlike mention-triggered runs it keeps inserting

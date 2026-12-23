@@ -122,7 +122,7 @@ implementation PR, in this order:
 | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | **1. API e2e**            | Everything in the Scenario catalog below: auth, tenancy, channels, messages, reactions, threads, RBAC, Kafka/Debezium agent pipeline, realtime SSE. Bun-test-driven, HTTP + DB + Kafka assertions, no browser.                                                    | Yes, once stable (see Rollout)                        | Nothing new, uses `apps/api` and existing infra profiles                                |
 | **2. Browser e2e**        | Playwright driving the real `apps/web` UI for the same core user stories (sign up, create channel, send message, react, see RBAC-gated UI states), reusing Phase 1's seeding/fixture approach at the data layer but asserting on rendered UI, not HTTP responses. | Yes, once stable                                      | Phase 1's fixture/seeding helpers (reused, not rebuilt)                                 |
-| **3. Import correctness** | Slack-import pipeline (`internal-docs/import/`) scenarios: mapping-table correctness, dedup, partial-failure resume. Own CI workflow, runs on every PR touching import code, so it's always green and never silently bit-rots, but doesn't block unrelated PRs.   | Only for import-path changes (path-filtered workflow) | Phase 1's Postgres/fixture conventions                                                  |
+| **3. Import correctness** | Slack-import pipeline (`documentation/import/`) scenarios: mapping-table correctness, dedup, partial-failure resume. Own CI workflow, runs on every PR touching import code, so it's always green and never silently bit-rots, but doesn't block unrelated PRs.   | Only for import-path changes (path-filtered workflow) | Phase 1's Postgres/fixture conventions                                                  |
 | **4. Load testing**       | Capacity/soak testing against the `scaling.md` concurrency targets. Manually triggered (`workflow_dispatch`), never on a PR, never blocking.                                                                                                                      | No, manual only                                       | A stable Phase 1 suite, so load tests aren't fighting correctness bugs at the same time |
 
 Phase 1 is this document's primary subject, since it is the foundation every
@@ -143,12 +143,12 @@ Phase 1 (different protocol, different app, Rust not Bun) or Phase 2
 (not a browser). It's named here as a known gap rather than silently
 omitted, and is sized like its own small phase once Phases 1-2 are done,
 not detailed further in this document since MCP delegation-token auth
-(`internal-docs/api/auth-tenancy.md`'s "MCP delegation token" row) needs its
+(`documentation/api/auth-tenancy.md`'s "MCP delegation token" row) needs its
 own short design pass first.
 
 ## Why now, and why this shape
 
-`internal-docs/stack/architecture.md` describes a system with real
+`documentation/stack/architecture.md` describes a system with real
 distributed-systems failure modes: per-channel sequence locks, at-least-once
 Kafka delivery deduped by a partial unique index, Redis as reconstructible
 cache sitting beside Postgres as source of truth, 404-vs-403 tenant isolation.
@@ -558,7 +558,7 @@ fully in parallel within their shard (see CI section); everything not marked
 
 ### RBAC: the permission matrix as an executable contract
 
-This area deliberately mirrors `internal-docs/api/permissions.md`'s table
+This area deliberately mirrors `documentation/api/permissions.md`'s table
 structure, each row of that table becomes a parametrized test family, so the
 matrix and its test coverage can be diffed against each other by a future
 reader.
@@ -574,7 +574,7 @@ reader.
   INTERNAL_ERROR`, never a silent allow, this is a **regression guard**,
   not a per-route check: one scenario that walks every registered route
   (introspected from the generated OpenAPI spec,
-  `internal-docs/api/openapi.yaml`) and confirms each non-`@Public()` path
+  `documentation/api/openapi.yaml`) and confirms each non-`@Public()` path
   returns either a clean 2xx/4xx or the specific `INTERNAL_ERROR` shape,
   never an unhandled exception/stack trace leak.
 - Webhook endpoints: `member` gets zero permissions (not even `read`),
@@ -1041,7 +1041,7 @@ change, not a redesign, once there's a concrete reason to.
 
 ## Phase 3: workspace import correctness, as its own always-on CI
 
-`internal-docs/import/` describes Slack-export import: mapping tables
+`documentation/import/` describes Slack-export import: mapping tables
 (`import_mappings`, unique on `(workspace_id, source_system, resource_type,
 source_id)`), dedup, and resumability. This has its own large scenario
 space, deliberately separated from Phase 1's catalog for two reasons: it's a

@@ -13,7 +13,7 @@ import {
 
 const SPEC_PATH = resolve(
   import.meta.dir,
-  "../../../../internal-docs/api/openapi.yaml"
+  "../../../../documentation/api/openapi.yaml"
 );
 
 const schemas: Record<string, SchemaObject> = {

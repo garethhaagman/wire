@@ -27,7 +27,7 @@ function presenceKey(workspaceId: string): string {
 
 /**
  * Ephemeral presence and typing: never written to Postgres or the event outbox
- * (internal-docs/api/events-webhooks.md § Realtime presence). Presence is a sorted
+ * (documentation/api/events-webhooks.md § Realtime presence). Presence is a sorted
  * set of memberId → last heartbeat per workspace.
  */
 @Injectable()

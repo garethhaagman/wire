@@ -20,11 +20,11 @@ Wire treats conversation as the system of record. Agents are members with the sa
 
 ## Documentation
 
-- [Product vision](https://raw.githubusercontent.com/garethhaagman/wire/main/internal-docs/product/01-vision.md): Why Wire exists and what it optimizes for
-- [API overview](https://raw.githubusercontent.com/garethhaagman/wire/main/internal-docs/api/README.md): REST + SSE surface and contract rules
-- [OpenAPI spec](https://raw.githubusercontent.com/garethhaagman/wire/main/internal-docs/api/openapi.yaml): Canonical machine-readable API contract
-- [MCP](https://raw.githubusercontent.com/garethhaagman/wire/main/internal-docs/mcp/README.md): MCP server setup and tool surface
-- [Events and webhooks](https://raw.githubusercontent.com/garethhaagman/wire/main/internal-docs/api/events-webhooks.md): Durable WireEvent envelope
+- [Product vision](https://raw.githubusercontent.com/garethhaagman/wire/main/documentation/product/01-vision.md): Why Wire exists and what it optimizes for
+- [API overview](https://raw.githubusercontent.com/garethhaagman/wire/main/documentation/api/README.md): REST + SSE surface and contract rules
+- [OpenAPI spec](https://raw.githubusercontent.com/garethhaagman/wire/main/documentation/api/openapi.yaml): Canonical machine-readable API contract
+- [MCP](https://raw.githubusercontent.com/garethhaagman/wire/main/documentation/mcp/README.md): MCP server setup and tool surface
+- [Events and webhooks](https://raw.githubusercontent.com/garethhaagman/wire/main/documentation/api/events-webhooks.md): Durable WireEvent envelope
 
 ## For agents and developers
 

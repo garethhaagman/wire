@@ -15,7 +15,7 @@ const fetchText = async (url: string): Promise<string> => {
 };
 
 const fetchApiSpec = async (): Promise<ApiSpec> =>
-  parseApiSpec(await fetchText("/content/internal-docs/api/openapi.yaml"));
+  parseApiSpec(await fetchText("/content/documentation/api/openapi.yaml"));
 
 const fetchChangelog = async (): Promise<ChangelogEntry[]> =>
   JSON.parse(await fetchText("/content/changelog.json")) as ChangelogEntry[];

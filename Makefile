@@ -40,7 +40,7 @@ dev-api: env db ## Run only the API (plus Postgres + Redis)
 dev-web: env ## Run only the web app
 	bun run dev:web
 
-dev-docs: env ## Run only the docs site (internal docs + API reference)
+dev-docs: env ## Run only the docs site (documentation + API reference)
 	bun run dev:docs
 
 dev-mcp: env ## Run only the MCP server (expects the API at WIRE_API_URL)

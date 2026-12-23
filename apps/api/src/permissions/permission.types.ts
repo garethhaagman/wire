@@ -3,7 +3,7 @@ import type { MongoAbility } from "@casl/ability";
 /**
  * CASL action/subject vocabulary for every resource in apps/api. One subject per
  * controller; "all" is CASL's special wildcard subject used only for the admin
- * role's manage-everything rule. See internal-docs/api/permissions.md.
+ * role's manage-everything rule. See documentation/api/permissions.md.
  */
 export type PermissionAction =
   | "manage"

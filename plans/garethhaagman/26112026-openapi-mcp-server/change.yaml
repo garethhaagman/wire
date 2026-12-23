@@ -4,7 +4,7 @@ author: garethhaagman
 type: feature
 description: Wire now ships a Rust MCP server under `apps/mcp`. Every tool comes from an operation in the committed OpenAPI spec. Controllers declare snake_case `operationId` values and summaries so agents get stable tool names. CI fails when the tool snapshot drifts from the spec.
 implementation:
-  - "`apps/mcp`, thin wrapper around `rmcp-openapi` that embeds `internal-docs/api/openapi.yaml`, serves stdio or streamable HTTP, and signs in with Better Auth"
+  - "`apps/mcp`, thin wrapper around `rmcp-openapi` that embeds `documentation/api/openapi.yaml`, serves stdio or streamable HTTP, and signs in with Better Auth"
   - "`apps/mcp/tools.snapshot.json` plus `wire-mcp check` / `generate`, CI job for rustfmt, clippy, tests, and OpenAPI drift"
   - "`@ApiOperation({ operationId, summary })` on every HTTP handler, enforced by `wire-api/require-api-operation`"
   - "`@ExcludeFromMcp()` (`x-wire-mcp.exclude`) for streams and raw byte routes agents cannot call as JSON tools"

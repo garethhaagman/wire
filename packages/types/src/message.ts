@@ -1,4 +1,4 @@
-/** Mirrors internal-docs/data-model/data-model.md `messages` table */
+/** Mirrors documentation/data-model/data-model.md `messages` table */
 export interface Message {
   actorId: string;
   actorType: "human" | "agent" | "system";

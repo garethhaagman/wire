@@ -47,7 +47,7 @@ export async function createApp(
   app.use("/api/auth/*", toNodeHandler(auth));
 
   // Shared API infrastructure: every endpoint gets these for free, per
-  // internal-docs/api/README.md § 13 (build conventions into the framework).
+  // documentation/api/README.md § 13 (build conventions into the framework).
   const reflector = app.get(Reflector);
   app.useGlobalInterceptors(
     new ResponseEnvelopeInterceptor(),

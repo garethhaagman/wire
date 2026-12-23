@@ -1,4 +1,4 @@
-/** Mirrors internal-docs/product/02-core-concepts.md § Member */
+/** Mirrors documentation/product/02-core-concepts.md § Member */
 export interface Member {
   createdAt: string;
   displayName: string;

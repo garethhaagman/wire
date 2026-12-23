@@ -16,7 +16,7 @@ This is a real operational commitment: Wire (the company) or the self-hosting cu
 
 ## Minimum viable operator footprint
 
-For the default Compose target (per [infra-pulumi.md](./infra-pulumi.md)):
+For the default Docker Compose target:
 
 - 1 host for `api` + `mcp-server` + reverse proxy. Today the outbox relay and webhook delivery run inside `api` (`RUN_WORKERS=true`, the default); in larger deployments set it to `false` on request-serving replicas and run a few dedicated worker replicas instead.
 - 1 host (or same host, smaller deployments) for `postgres` with a persistent volume and a scheduled `pg_dump` (or `pgBackRest`) to the object store.
@@ -24,7 +24,7 @@ For the default Compose target (per [infra-pulumi.md](./infra-pulumi.md)):
 - 1 host for `worker` (once it exists), scaled horizontally by running more containers against the same Postgres-backed queue.
 - 1 object-store node (MinIO single-node is fine below a certain scale; cluster mode for HA).
 
-Three to four hosts total for a production-credible small deployment. This should be explicit in sales/demo material: it is a real differentiator against "you need a whole platform team" framings of self-hosting, see [gtm/distribution-channels.md](../gtm/distribution-channels.md).
+Three to four hosts total for a production-credible small deployment.
 
 ## Backup and restore
 
@@ -34,7 +34,7 @@ Three to four hosts total for a production-credible small deployment. This shoul
 
 ## Upgrades
 
-Container images are tagged with the same calendar/semver scheme as the API (see [api/versioning.md](../api/versioning.md)). `pulumi up` with a new image tag is the upgrade path; Postgres migrations run as a pre-deploy job (`packages/db/migrations`) with a documented rollback script per migration: no forward-only migrations without a tested down-path, because self-hosted operators cannot call a vendor to recover a bad migration.
+Container images are tagged with the same calendar/semver scheme as the API (see [api/versioning.md](../api/versioning.md)). `pulumi up` with a new image tag is the upgrade path; Postgres migrations run as a pre-deploy job with a documented rollback script per migration: no forward-only migrations without a tested down-path, because self-hosted operators cannot call a vendor to recover a bad migration.
 
 ## Air-gapped / offline installs
 

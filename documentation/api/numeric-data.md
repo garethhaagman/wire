@@ -28,7 +28,7 @@ The ±(2⁵³ − 1) boundary is the JavaScript/IEEE 754 safe-integer limit, not
 1. Never stringify ordinary numbers: `2`, `2.2`, `0.002` are JSON numbers, full stop.
 2. Never return unsafe integers (outside ±(2⁵³ − 1)) as JSON numbers: serialize as a string.
 3. Never rely on floating-point arithmetic for exact decimal calculations: use decimal arithmetic or integer minor units (`amount_minor: 1999` for £19.99, not `amount: 19.99`).
-4. Never treat identifiers as numbers, even all-digit ones: `Workspace["id"]` is `` `ws_${string}` ``, never a bare number, and this holds for every resource ID in the system (see `packages/types/src/*.ts`).
+4. Never treat identifiers as numbers, even all-digit ones: `Workspace["id"]` is `` `ws_${string}` ``, never a bare number, and this holds for every resource ID in the system.
 5. Never use a string as a rounding workaround: define explicit precision/rounding rules in the service layer instead of pushing the ambiguity onto the client via string formatting.
 6. Never return `NaN` or `Infinity`: neither is valid JSON. Document and return an explicit error or sentinel instead (e.g. omit the field, or a documented `null`).
 7. Keep the type consistent per field across every response: a field must never alternate between number and string depending on its value. (This is the main failure mode the mandatory-string-for-unsafe-integers rule exists to avoid turning into: don't make a field "usually a number, sometimes a string.")
@@ -61,18 +61,11 @@ Incorrect:
 }
 ```
 
-## Applying this in Wire's DTOs
+## Applying this in Wire
 
-- Every `@wire/types` resource ID is already a string-literal template type (`` `ws_${string}` ``, `` `agt_${string}` ``, etc.): never introduce a numeric ID field.
-- `@ApiProperty()` on a DTO field for an ID must declare `type: String` (or let it infer from the TS `string` type), never `type: Number`, even temporarily.
-- If a future resource needs a genuinely large integer (e.g. a token count, byte count, or sequence number that could exceed 2⁵³ − 1), type it as `string` in both `@wire/types` and the DTO, and document it in that resource's field table.
+- Every resource ID is a prefixed string (`` `ws_${string}` ``, `` `agt_${string}` ``, etc.), never a numeric ID field.
+- If a resource needs a genuinely large integer (e.g. a token count, byte count, or sequence number that could exceed 2⁵³ − 1), it is typed as `string`, and documented in that resource's field table.
 - Money fields follow Stripe/PayPal convention: an integer minor-unit field (`amount_minor`) is preferred over a decimal string when the currency's minor unit is well-defined; use a decimal string (`"19.99"`) only when minor units don't apply cleanly.
-
-## Lint enforcement
-
-`@wire/eslint-plugin-wire-api`'s `no-numeric-id` rule flags any DTO class property named like an ID (`id`, `*Id`, `*_id`) typed as `number` or decorated with `@ApiProperty({ type: Number })`/`@IsNumber()`. See [../../packages/eslint-plugin-wire-api](../../packages/eslint-plugin-wire-api).
-
-Precision/rounding and the `NaN`/`Infinity` rules aren't statically checkable by a lint rule; they're runtime data concerns, caught by tests and code review, not the linter. The ID-typing rule is the one static guarantee this doc's rules reduce to.
 
 ## References
 
