@@ -16,8 +16,8 @@ test("the sitemap uses full URLs and escapes them", () => {
   );
 });
 
-test("robots.txt asks every crawler to stay out", () => {
-  expect(buildRobotsTxt(undefined)).toContain("User-agent: *\nDisallow: /");
+test("robots.txt lets every crawler in", () => {
+  expect(buildRobotsTxt(undefined)).toContain("User-agent: *\nAllow: /");
 });
 
 test("robots.txt names the sitemap only when the site URL is known", () => {

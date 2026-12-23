@@ -25,7 +25,7 @@ implementation:
   - "`apps/docs/src/components/site-footer.tsx`, a full-width footer with the logo, the tagline and grouped links."
   - "`apps/docs/src/components/request-dialog.tsx`, the request form opens full screen, with the response beside it."
   - "`plans/*/change.yaml`, change-log records are now YAML. The docs build checks each one against a schema and fails with the file and each problem. Long plans go in a `design.md` beside the record. The change-log skill and its template now describe this format."
-  - "`apps/docs/vite-plugin-seo.ts`, writes `robots.txt` and, when `VITE_SITE_URL` is set, `sitemap.xml`. Every page gets its own title and description. The site stays marked noindex."
+  - "`apps/docs/vite-plugin-seo.ts`, writes `robots.txt` and, when `VITE_SITE_URL` is set, `sitemap.xml`. Every page gets its own title and description, and search engines may index the site."
   - "`README.md`, gains a banner image and quick integration paths. The docs site bundles images from `documentation/assets/`."
   - "`internal-docs/` is renamed to `documentation/` and rewritten for external developers: file paths, package names, class names and lint rules are removed, and the rest of the text is unchanged. Every reference in the repo, including the OpenAPI export path, the MCP server and CI, now points at the new folder."
   - "Pages that describe how Wire is built, or internal planning, move to a new `internal-docs/` folder the site does not read: go-to-market, pricing, the implementation roadmap, the threat model and compliance roadmap, the monorepo layout, Pulumi, observability, the UI stack and message scaling. Implementation sections cut from mixed pages (permissions, errors, API conventions, theming, UiConfig storage, architecture) move there too, so nothing is lost."
@@ -36,7 +36,7 @@ trade_offs:
   - rejected: a header switch, because the user asked to remove it.
   - chosen: shared theme and icon code in `@wire/ui`, because a second app now needs it.
   - rejected: copies of that code in `apps/docs`, because the copies would drift apart.
-  - chosen: one deployment for both sections, because the current docs service already exists. The site must stay private, because a public site would expose the internal docs too.
+  - chosen: one deployment for both sections, because the current docs service already exists. Internal pages live in `internal-docs/`, which the site does not read, so the site can be public.
   - rejected: a separate public API site, because nobody asked for public hosting yet.
   - chosen: the existing Storybook in `packages/ui`, because it already covers the design system.
   - chosen: examples built from the DTO fields at export, because the fields already have them. **Rejected:** examples written by hand for each endpoint, because they would go out of date.
@@ -49,7 +49,8 @@ trade_offs:
   - chosen: accent presets that override `primary` and `ring` at run time, because every component that uses the primary colour then follows the accent with no extra code.
   - chosen: YAML records with a schema check in the build, because a record that breaks the template now fails CI instead of rendering badly.
   - rejected: keeping Markdown records, because their sections were only found by matching headings, and a missing heading silently dropped content.
-  - chosen: "SEO meta, a sitemap and `robots.txt`, but with `noindex` and `Disallow: /`, because the user chose to keep the internal docs out of search results."
+  - chosen: "SEO meta, a sitemap and a `robots.txt` that allows crawling, because the docs are now written for external developers."
+  - rejected: "`noindex` and `Disallow: /`, which the site used while the docs were internal."
   - chosen: moving internal pages and sections to an unpublished `internal-docs/` folder, because the user wanted them kept in the codebase but off the site.
   - rejected: deleting internal content outright, because it is still useful to people working on Wire.
 user_input:
@@ -87,3 +88,4 @@ user_input:
   - note: "The user asked for the docs to be made public-facing:"
   - quote: can we remove things like file system structured, code file references and internals from the documentaiton. rename this from internal docs in the codebase to just documentaiton. make minimal changes and other wise leave the content unchanged - this should now be consumable by an external developer audience. so you can remove large amounts of stuff if its purely internals otehrwise leave as it is
   - quote: for those move them to a separate folder that is in the codebase but not included on the site .
+  - note: Once the docs were external, the user chose to let search engines index the site.

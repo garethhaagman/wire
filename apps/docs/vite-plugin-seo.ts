@@ -61,14 +61,13 @@ export const buildSitemap = (siteUrl: string, paths: string[]): string => {
 };
 
 /**
- * The docs describe internal design, so crawlers are asked to stay out. A
- * sitemap needs full URLs, so robots.txt names one only when the site URL is known.
+ * A sitemap needs full URLs, so robots.txt names one only when the site URL is
+ * known.
  */
 export const buildRobotsTxt = (siteUrl: string | undefined): string =>
   [
-    "# Wire docs are internal: please do not crawl or index them.",
     "User-agent: *",
-    "Disallow: /",
+    "Allow: /",
     ...(siteUrl ? ["", `Sitemap: ${siteUrl}/sitemap.xml`] : []),
     "",
   ].join("\n");
