@@ -8,6 +8,7 @@ import {
   CHANGELOG_MARKDOWN_URL,
   changelogMarkdown,
   entryAnchor,
+  entryTypeLabel,
   formatEntryDate,
   groupByMonth,
 } from "@/lib/changelog.js";
@@ -17,7 +18,7 @@ import { usePage } from "@/lib/use-page.js";
 const Entry = ({ entry }: { entry: ChangelogEntry }): React.JSX.Element => (
   <article className="grid gap-3 py-8 sm:grid-cols-[7rem_minmax(0,1fr)] sm:gap-6">
     <div>
-      <Badge className="sm:sticky sm:top-28" variant="outline">
+      <Badge className="rounded-md sm:sticky sm:top-28" variant="outline">
         <time dateTime={entry.date}>{formatEntryDate(entry.date)}</time>
       </Badge>
     </div>
@@ -31,7 +32,7 @@ const Entry = ({ entry }: { entry: ChangelogEntry }): React.JSX.Element => (
         </Link>
       </h3>
       <p className="text-muted-foreground mt-1 mb-4 text-xs">
-        {entry.type} by {entry.author}
+        {entryTypeLabel(entry)} by {entry.author}
       </p>
       <Markdown pagePath={entry.path} source={entry.summary} />
     </div>

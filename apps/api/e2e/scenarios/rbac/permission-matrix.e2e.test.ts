@@ -148,7 +148,7 @@ describe("rbac: permission matrix as an executable contract", () => {
     // owner.user is already the org owner by construction; call an
     // org-scoped, no-workspace-param route and confirm it isn't denied by
     // falling through to the CASL "member" default, the exact bug fixed in
-    // 22122026-org-workspace-tenancy/change.md.
+    // 22122026-org-workspace-tenancy/change.yaml.
     const res = await owner.client.post<unknown>(
       `/v1/organizations/${owner.org.id}/members`,
       {

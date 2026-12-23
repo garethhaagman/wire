@@ -77,9 +77,12 @@ export const buildLlmsTxt = ({
     ),
     section(
       "Changelog",
-      changelog.map(({ date, path, summary, title }) =>
-        link(title, contentUrlFor(path), `${date}. ${summaryOf(summary)}`)
-      )
+      changelog.flatMap(({ date, design, path, summary, title }) => [
+        link(title, contentUrlFor(path), `${date}. ${summaryOf(summary)}`),
+        ...(design
+          ? [link(`${title}: design`, contentUrlFor(design), "The full plan.")]
+          : []),
+      ])
     ),
   ];
   return `${blocks.join("\n\n")}\n`;

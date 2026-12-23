@@ -1,17 +1,17 @@
 import { contentUrlFor } from "./content-url.js";
-import { titleOf } from "./markdown-text.js";
 
 /** One record from the repo's change log, written by the change-log skill. */
 export interface ChangelogEntry {
   author: string;
   /** `YYYY-MM-DD`. */
   date: string;
-  /** Also the record's path in the repo. */
+  /** The page of the longer plan, when there is one. */
+  design?: string;
   path: string;
   /** Markdown. */
   summary: string;
   title: string;
-  type: string;
+  type: (typeof RECORD_TYPES)[number];
 }
 
 interface ChangelogMonth {
@@ -20,15 +20,14 @@ interface ChangelogMonth {
   label: string;
 }
 
-const RECORD_FILE =
-  /^plans\/(?<author>[^/]+)\/(?<day>\d{2})(?<month>\d{2})(?<year>\d{4})-[^/]+\/change\.md$/u;
-const TYPE = /^\*\*Type:\*\* (?<type>.+)$/mu;
-const DESCRIPTION =
-  /^## Description of change\n(?<description>[\s\S]*?)(?=^## |(?![\s\S]))/mu;
+const RECORD_FILE = /^plans\/[^/]+\/\d{8}-[^/]+\/change\.yaml$/u;
+const DESIGN_FILE = /^plans\/[^/]+\/\d{8}-[^/]+\/design\.md$/u;
+const YAML_EXTENSION = /\.yaml$/u;
 
-const TYPE_LABELS: Record<string, string> = {
+export const RECORD_TYPES = ["architectural-decision", "feature"] as const;
+
+const TYPE_LABELS: Record<ChangelogEntry["type"], string> = {
   "architectural-decision": "Architecture",
-  bugfix: "Bug fix",
   feature: "Feature",
 };
 
@@ -45,29 +44,16 @@ const DAY_FORMAT = new Intl.DateTimeFormat("en", {
 export const isChangelogRecord = (file: string): boolean =>
   RECORD_FILE.test(file);
 
-/** Fails on a record that does not follow the template, so the build names it. */
-export const parseChangelogEntry = (
-  file: string,
-  source: string
-): ChangelogEntry => {
-  const name = RECORD_FILE.exec(file)?.groups;
-  const title = titleOf(source);
-  const summary = DESCRIPTION.exec(source)?.groups?.description?.trim();
-  if (!(name && title && summary)) {
-    throw new Error(
-      `${file} does not follow .claude/skills/change-log/templates/change.md`
-    );
-  }
-  const type = TYPE.exec(source)?.groups?.type?.trim() ?? "";
-  return {
-    author: name.author ?? "",
-    date: `${name.year}-${name.month}-${name.day}`,
-    path: `/${file}`,
-    summary,
-    title,
-    type: TYPE_LABELS[type] ?? type,
-  };
-};
+/** A longer plan that sits beside its record. */
+export const isChangelogDesign = (file: string): boolean =>
+  DESIGN_FILE.test(file);
+
+/** Records are YAML in the repo and Markdown on the site. */
+export const recordPagePath = (file: string): string =>
+  `/${file.replace(YAML_EXTENSION, ".md")}`;
+
+export const entryTypeLabel = ({ type }: ChangelogEntry): string =>
+  TYPE_LABELS[type];
 
 export const newestFirst = (entries: ChangelogEntry[]): ChangelogEntry[] =>
   [...entries].sort(

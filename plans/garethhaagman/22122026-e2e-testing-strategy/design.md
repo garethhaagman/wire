@@ -1,9 +1,5 @@
 # Comprehensive end-to-end testing strategy
 
-**Date:** 22 December 2026
-**Author:** garethhaagman
-**Type:** architectural-decision
-
 ## Description of change
 
 Wire had no end-to-end tests before this PR. CI ran lint, typecheck, unit
@@ -1204,54 +1200,3 @@ one before it is already stable, not just started.
   automations ship, they get their own scenario-catalog section (likely
   folded into Phase 1's scope at that point, since automations are
   Postgres/HTTP-level like the rest of Phase 1, not a new phase).
-
-## User input
-
-No user input beyond the original request, this plan was produced
-autonomously based on a direct survey of the current codebase (CI config,
-`internal-docs/stack/architecture.md`, `internal-docs/data-model/*.md`,
-`internal-docs/api/permissions.md`, `.claude/skills/api-design/`,
-`.claude/skills/rbac-permissions/`, `apps/api/scripts/seed-dev.ts`,
-`infra/kafka/`, and `apps/worker/src/kafka-consumer.ts`), since the user
-asked for the plan to reflect "a real system" rather than generic e2e
-testing advice.
-
-The user's own framing is preserved verbatim where it shaped a structural
-decision:
-
-> "seeding a test environment consider which tests can be run in parallel so
-> that the ci time is not super slow"
-
-> "there will be many others... sections of the e2e test that are common
-> like auth, which is required by many tests"
-
-These two constraints drove, respectively, the area-based CI sharding
-section and the layered fixture-composition model, which are the two
-load-bearing design decisions in this document.
-
-A follow-up round of feedback added the phasing structure and expanded the
-scope, with direct quotes preserved where they set a hard constraint:
-
-> "are there other key areas here which are not covered in the plan? big
-> product gaps or things which should be end to end tested i havent included
-> yet?"
-
-This prompted a codebase pass that surfaced files, search, pins/bookmarks,
-member lifecycle, webhooks (including the SSRF guard and virus-scan seam),
-UI config, idempotency, and rate limiting as real, untested product surface,
-added as the `resources-misc` shard and its scenario families, plus
-`apps/mcp` flagged as a known gap not yet sized into a phase.
-
-> "i thinnk we can also have playwright e2e and those other things include
-> this in the plan make this comprehensive. phase this though."
-
-> "we dont need load testing to be run on every pr but manually and we dont
-> need it initially, the inital scope can be the first pr wit ha separate
-> load testing pr and import test being a separate ci to make sure that
-> always works etc"
-
-These drove the four-phase structure: Phase 1 (this document's primary
-scope) ships first and becomes the foundation Phase 2 (Playwright) reuses;
-Phase 3 (import) is a separate, path-filtered, always-on CI rather than a
-shard of Phase 1's matrix; Phase 4 (load testing) is `workflow_dispatch`-
-only, never attached to `pull_request`, and explicitly out of initial scope.

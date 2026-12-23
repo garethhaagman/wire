@@ -19,11 +19,22 @@ const internalDocs = readdirSync(resolve(REPO_ROOT, "internal-docs"), {
   .map((file) => `/internal-docs/${String(file)}`)
   .filter((path) => path.endsWith(".md"));
 
-const changelogRecords = readdirSync(resolve(REPO_ROOT, "plans"), {
+const RECORD_FILE = /\/change\.yaml$/u;
+const RECORD_PAGE = /\/change\.md$/u;
+
+const changelogFiles = readdirSync(resolve(REPO_ROOT, "plans"), {
   recursive: true,
 })
   .map((file) => `/plans/${String(file)}`)
-  .filter((path) => path.endsWith("/change.md"));
+  .filter((path) => RECORD_FILE.test(path) || path.endsWith("/design.md"));
+
+/** Records are YAML in the repo and pages at `change.md` on the site. */
+const existsInRepo = (path: string): boolean =>
+  existsSync(resolve(REPO_ROOT, `.${path}`)) ||
+  (RECORD_PAGE.test(path) &&
+    existsSync(
+      resolve(REPO_ROOT, `.${path.replace(RECORD_PAGE, "/change.yaml")}`)
+    ));
 
 describe("nav", () => {
   test("lists every internal-docs page exactly once", () => {
@@ -84,15 +95,17 @@ describe("doc links", () => {
 
   test("every in-app link in the docs points at a page that exists", () => {
     const broken: string[] = [];
-    for (const page of ["/", ...internalDocs, ...changelogRecords]) {
-      const file = resolve(REPO_ROOT, page === "/" ? "README.md" : `.${page}`);
-      const source = readFileSync(file, "utf8").replace(FENCED_CODE, "");
+    for (const file of ["/", ...internalDocs, ...changelogFiles]) {
+      const page = file.replace(RECORD_FILE, "/change.md");
+      const source = readFileSync(
+        resolve(REPO_ROOT, file === "/" ? "README.md" : `.${file}`),
+        "utf8"
+      ).replace(FENCED_CODE, "");
       for (const { groups } of source.matchAll(MARKDOWN_LINK)) {
         const target = resolveDocHref(page, groups?.href ?? "");
         const [path = ""] = target.split("#");
         const isInApp = path.startsWith("/") && path !== "/api";
-        const isPublished =
-          findNavItem(path) ?? existsSync(resolve(REPO_ROOT, `.${path}`));
+        const isPublished = findNavItem(path) ?? existsInRepo(path);
         if (isInApp && !isPublished) {
           broken.push(`${page} -> ${groups?.href}`);
         }

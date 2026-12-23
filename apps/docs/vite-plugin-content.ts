@@ -11,10 +11,16 @@ import {
 import {
   CHANGELOG_MARKDOWN_URL,
   changelogMarkdown,
+  isChangelogDesign,
   isChangelogRecord,
   newestFirst,
-  parseChangelogEntry,
 } from "./src/lib/changelog.js";
+import {
+  parseChangelogRecord,
+  recordMarkdown,
+  toChangelogEntry,
+} from "./src/lib/changelog-record.js";
+import { contentUrlFor } from "./src/lib/content-url.js";
 import { buildLlmsTxt } from "./src/lib/llms-txt.js";
 import { parseApiSpec } from "./src/lib/openapi.js";
 
@@ -44,20 +50,35 @@ const listFiles = (directory: string): string[] =>
  * files or source.
  */
 export const buildSiteContent = async (): Promise<Map<string, string>> => {
-  const records = listFiles(CHANGELOG_DIR).filter(isChangelogRecord);
+  const planFiles = listFiles(CHANGELOG_DIR);
+  const designs = new Set(planFiles.filter(isChangelogDesign));
   const repoFiles = [
     "README.md",
     ...listFiles(INTERNAL_DOCS_DIR).filter((file) =>
       PUBLISHED_EXTENSION.test(file)
     ),
-    ...records,
+    ...designs,
   ];
   const content = new Map(
     repoFiles.map((file) => [`content/${file}`, readRepoFile(file)])
   );
 
   const changelog = newestFirst(
-    records.map((file) => parseChangelogEntry(file, readRepoFile(file)))
+    planFiles.filter(isChangelogRecord).map((file) => {
+      const record = parseChangelogRecord(file, readRepoFile(file));
+      const design = file.replace("change.yaml", "design.md");
+      const hasDesign = designs.has(design);
+      const entry = toChangelogEntry(
+        file,
+        record,
+        hasDesign ? design : undefined
+      );
+      content.set(
+        contentUrlFor(entry.path).slice(1),
+        recordMarkdown(record, hasDesign)
+      );
+      return entry;
+    })
   );
   content.set("content/changelog.json", JSON.stringify(changelog));
   content.set(CHANGELOG_MARKDOWN_URL.slice(1), changelogMarkdown(changelog));

@@ -167,7 +167,7 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bunx turbo run test
 
-  # Phase 1 of plans/garethhaagman/22122026-e2e-testing-strategy/change.md.
+  # Phase 1 of plans/garethhaagman/22122026-e2e-testing-strategy/design.md.
   # Five Kafka-free shards sharing one job definition via a matrix, each a
   # separate GitHub Actions runner (parallel, not serial, same reasoning the
   # docker-build job below already documents). Non-blocking
@@ -305,7 +305,7 @@ jobs:
           RUN_WORKERS: ${{ matrix.area == 'realtime' && 'true' || 'false' }}
           MENTION_TRIGGER_SOURCE: kafka
 
-  # Phase 2 of plans/garethhaagman/22122026-e2e-testing-strategy/change.md.
+  # Phase 2 of plans/garethhaagman/22122026-e2e-testing-strategy/design.md.
   # Browser-level e2e against the real apps/web UI, driving a real running
   # apps/api underneath it (same Postgres/Redis as the e2e matrix above, no
   # Kafka: no current Playwright spec needs it). A single shard today (4

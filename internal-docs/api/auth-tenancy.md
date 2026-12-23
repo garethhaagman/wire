@@ -91,7 +91,7 @@ explicitly per request, via the `:workspaceId` path parameter that
 `PermissionsGuard` resolves membership against. Multi-workspace access works
 today, what is missing is a server-side notion of _active_ workspace. Adding the
 claim means introducing JWT issuance alongside the cookie session; tracked as
-follow-up, see `plans/garethhaagman/22122026-org-workspace-tenancy/change.md`.
+follow-up, see `plans/garethhaagman/22122026-org-workspace-tenancy/change.yaml`.
 
 ## Audit log
 

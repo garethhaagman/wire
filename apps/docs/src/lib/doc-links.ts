@@ -1,4 +1,8 @@
-import { isChangelogRecord } from "./changelog.js";
+import {
+  isChangelogDesign,
+  isChangelogRecord,
+  recordPagePath,
+} from "./changelog.js";
 
 export const REPO_URL = "https://github.com/garethhaagman/wire";
 const HAS_SCHEME = /^[a-z][a-z\d+.-]*:/iu;
@@ -19,7 +23,11 @@ export const resolveDocHref = (pagePath: string, href: string): string => {
   if (pathname === "/internal-docs/api/openapi.yaml") {
     return "/api";
   }
-  if (isChangelogRecord(pathname.slice(1))) {
+  const file = pathname.slice(1);
+  if (isChangelogRecord(file)) {
+    return `${recordPagePath(file)}${hash}`;
+  }
+  if (isChangelogDesign(file)) {
     return `${pathname}${hash}`;
   }
   if (!pathname.startsWith("/internal-docs/")) {
